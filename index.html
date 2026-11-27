@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006A60">
+  <meta name="application-name" content="Edsizer">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/edsizer.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <meta name="description" content="Edsizer is a free online image editor and mobile app design studio. Create app screens, mockups, icons and store screenshots, then export your assets.">
+  <meta name="keywords" content="free image editor, online image resizer, mobile app design, app mockup generator, app store screenshot maker, icon maker, batch image converter, image editor online, app prototype builder, Edsizer">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Edsizer — Free Creative Asset Studio">
+  <meta property="og:description" content="Edit images, design mobile screens, create mockups and export launch-ready app assets.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Edsizer","applicationCategory":"DesignApplication","operatingSystem":"Web","description":"Free browser-based image editing, mobile app mockups, app icon creation and store asset design tools."}</script>
+  <title>Edsizer — Asset Studio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!--
+    DEVELOPMENT BUILD — save as index.html.
+
+    Added in this version:
+    Exposure, shadows, highlights, temperature, tint, vibrance, sharpen,
+    emboss, edge detection, multiple editable text/shape layers, brush erase,
+    layer ordering/opacity/blending, zoom, project backups, adaptive Android
+    resource ZIP, iOS icon asset catalog ZIP, multi-size exports, and preflight.
+
+    Important engineering boundary:
+    AI inference, secure accounts, billing, cloud collaboration, PSD parsing,
+    video editing and ICC-managed print output are not implemented or faked.
+    Their requirements are documented in the integrations workspace.
+
+    The PWA manifest, icons and service worker are provided as separate files.
+    Offline app-shell caching is available after the first successful load;
+    this does not guarantee app-store acceptance.
+No image uploads. Google Fonts makes external font requests.
+    Test on HTTPS or localhost before deploying to Hostinger.
+  -->
+
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=8">
+  <link rel="stylesheet" href="assets/css/polish.css?v=8">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="icon-crop" viewBox="0 0 24 24"><path d="M6 3v15h15M3 6h15v15"/></symbol>
+    <symbol id="icon-adjust" viewBox="0 0 24 24"><path d="M5 3v18M12 3v18M19 3v18M2 8h6m1 8h6m1-10h6"/></symbol>
+    <symbol id="icon-layer" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 3h9v11H3z"/></symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⌗</span>
+      edsizer
+      <span class="brand-caption">PRODUCT ASSET STUDIO</span>
+    </div>
+    <div class="row">
+      <span class="privacy">Private by design</span>
+      <button class="button" id="share-app" type="button">Share app</button>
+      <button class="button" id="install-app" type="button" hidden>Install</button>
+      <button class="button" id="open-image">Open image</button>
+      <button class="button primary" id="header-export">Export ↓</button>
+    </div>
+  </header>
+  <div class="shell">
+    <nav class="sidebar" aria-label="Workspaces">
+      <p class="label">Your workspace</p>
+      <button class="nav active" data-workspace="home"><svg><use href="#icon-grid"/></svg>Home</button>
+      <button class="nav" data-workspace="templates"><svg><use href="#icon-spark"/></svg>Templates</button>
+      <button class="nav" data-workspace="mockups"><svg><use href="#icon-phone"/></svg>Mobile mockups</button>
+      <button class="nav" data-workspace="flow"><svg><use href="#icon-grid"/></svg>App Flow Builder</button>
+      <button class="nav" data-workspace="editor"><svg><use href="#icon-image"/></svg>Image editor</button>
+      <button class="nav" data-workspace="store"><svg><use href="#icon-phone"/></svg>Store Studio</button>
+      <button class="nav" data-workspace="icons"><svg><use href="#icon-grid"/></svg>Icon Studio</button>
+      <button class="nav" data-workspace="batch"><svg><use href="#icon-layer"/></svg>Batch Studio</button>
+      <button class="nav" data-workspace="projects"><svg><use href="#icon-folder"/></svg>Projects & brand</button>
+      <button class="nav" data-workspace="integrations"><svg><use href="#icon-spark"/></svg>Integrations</button>
+      <div class="sidebar-note">
+        <strong>Your work stays local.</strong><br>
+        <button class="button" data-workspace="help">Help center</button>
+      </div>
+    </nav>
+
+    <main>
+      <header class="page-heading">
+        <div>
+          <p class="label eyebrow">Design once. Export everywhere.</p>
+          <h1 id="workspace-title">Your everyday image studio.</h1>
+          <p class="subtitle" id="workspace-subtitle">Precise tools. Flexible output. A little less repetition.</p>
+        </div>
+        <div class="row">
+          <span class="badge">LOCAL-FIRST BUILD</span>
+          <button class="button" id="project-save">Save backup</button>
+        </div>
+      </header>
+       
+<section id="editor-page" class="page" hidden>
+        <div class="editor">
+          <nav class="tools" aria-label="Image tools">
+            <button class="tool active" data-tool="size"><svg><use href="#icon-image"/></svg>Resize</button>
+            <button class="tool" data-tool="crop"><svg><use href="#icon-crop"/></svg>Crop</button>
+            <button class="tool" data-tool="adjust"><svg><use href="#icon-adjust"/></svg>Adjust</button>
+            <button class="tool" data-tool="effects"><svg><use href="#icon-spark"/></svg>Effects</button>
+            <button class="tool" data-tool="layers"><svg><use href="#icon-layer"/></svg>Layers</button>
+            <button class="tool" data-tool="brush"><svg><use href="#icon-crop"/></svg>Erase</button>
+          </nav>
+
+          <div class="canvas-column">
+            <div class="documentbar">
+              <span id="document-name">Untitled workspace</span>
+              <span class="save-state" id="autosave-state" role="status" aria-live="polite">Local autosave ready</span>
+              <div class="row">
+                <button class="button" id="undo" aria-label="Undo" disabled>↶</button>
+                <button class="button" id="redo" aria-label="Redo" disabled>↷</button>
+                <button class="button" id="reset">Reset</button>
+              </div>
+            </div>
+
+            <div class="stage" id="stage">
+              <div class="empty" id="empty">
+                <div class="empty-visual" aria-hidden="true"><svg><use href="#icon-image"/></svg></div>
+                <h2>Your image. Your way.</h2>
+                <p>Drop a file, paste an image, or start with a sample.<br>Your next launch starts here.</p>
+                <div class="row" style="justify-content:center">
+                  <button class="button primary" id="choose-image">Choose image</button>
+                  <button class="button" id="sample-image">Try sample</button>
+                </div>
+                <small>PNG, JPG, WebP, SVG, GIF, BMP & AVIF*<br>*Browser-dependent. Animations become still images.</small>
+              </div>
+              <div class="canvas-holder" id="canvas-holder" hidden>
+                <canvas id="canvas" tabindex="0" aria-label="Image preview. Use numeric crop fields for keyboard cropping."></canvas>
+                <div class="crop-box" id="crop-box" hidden></div>
+              </div>
+            </div>
+
+            <div class="status">
+              <span id="image-status">No image selected</span>
+              <div class="row">
+                <button class="button" id="zoom-out" aria-label="Zoom out">−</button>
+                <span id="zoom-status">Fit</span>
+                <button class="button" id="zoom-in" aria-label="Zoom in">＋</button>
+                <button class="button" id="zoom-fit">Fit</button>
+              </div>
+            </div>
+          </div>
+<aside class="inspector" aria-label="Tool settings">
+            <p class="label">Tool properties</p>
+
+            <div id="image-panels">
+              <section class="panel" data-panel="size">
+                <h2>The right dimensions.</h2>
+                <p class="description">Crop, scale, and create social-ready output.</p>
+                <div class="field"><label for="size-preset">Preset</label><select id="size-preset">
+                  <option value="">Custom</option>
+                  <option value="1080,1080">Social square · 1080 × 1080</option>
+                  <option value="1080,1920">Story · 1080 × 1920</option>
+                  <option value="1200,630">Social preview · 1200 × 630</option>
+                  <option value="1280,720">Thumbnail · 1280 × 720</option>
+                </select></div>
+                <div class="pair">
+                  <div class="field"><label for="width">Width · px</label><input id="width" type="number" min="1" max="8192"></div>
+                  <div class="field"><label for="height">Height · px</label><input id="height" type="number" min="1" max="8192"></div>
+                </div>
+                <label class="check"><input id="aspect-lock" type="checkbox" checked>Lock aspect ratio</label>
+                <div class="field"><label for="fit-mode">Placement</label><select id="fit-mode"><option value="contain">Fit with padding</option><option value="cover">Fill with center crop</option><option value="stretch">Stretch</option></select></div>
+                <button class="button soft full" id="resize-image">Apply dimensions</button>
+                <div class="pair" style="margin-top:12px"><button class="button" id="rotate-image">Rotate 90°</button><button class="button" id="flip-image">Flip horizontal</button></div>
+              </section>
+<section class="panel" data-panel="crop" hidden>
+                <h2>Keep the good part.</h2>
+                <p class="description">Drag a region, or enter exact coordinates.</p>
+                <div class="pair">
+                  <div class="field"><label for="crop-x">X</label><input id="crop-x" type="number" min="0" value="0"></div>
+                  <div class="field"><label for="crop-y">Y</label><input id="crop-y" type="number" min="0" value="0"></div>
+                  <div class="field"><label for="crop-w">Width</label><input id="crop-w" type="number" min="1" value="100"></div>
+                  <div class="field"><label for="crop-h">Height</label><input id="crop-h" type="number" min="1" value="100"></div>
+                </div>
+                <button class="button soft full" id="crop-image">Crop to region</button>
+                <button class="button full" id="cut-region" style="margin-top:9px">Erase region</button>
+                <p class="hint">Cropping changes the base image. Overlay coordinates remain relative to the new canvas.</p>
+              </section>
+
+              <section class="panel" data-panel="adjust" hidden>
+                <h2>Light, color, balance.</h2>
+                <p class="description">Editable adjustments, rendered locally.</p>
+                <div id="adjustment-controls"></div>
+                <button class="button soft full" id="reset-adjustments">Reset adjustments</button>
+              </section>
+
+              <section class="panel" data-panel="effects" hidden>
+                <h2>A little character.</h2>
+                <p class="description">Texture and pixel-level finishing.</p>
+                <div class="field"><label for="filter-style">Style</label><select id="filter-style"><option value="none">Original</option><option value="mono">Monochrome</option><option value="sepia">Sepia</option><option value="duotone">Brand duotone</option><option value="invert">Invert</option><option value="emboss">Emboss</option><option value="edges">Edge detection</option></select></div>
+                <div id="effect-controls"></div>
+              </section>
+
+              <section class="panel" data-panel="layers" hidden>
+                <h2>Your design, in layers.</h2>
+                <p class="description">Text and shapes remain editable in project files.</p>
+                <div class="pair"><button class="button soft" id="add-text">＋ Text</button><button class="button" id="add-shape">＋ Shape</button></div>
+                <ul class="layer-list" id="layer-list" aria-label="Layers"></ul>
+                <div id="layer-properties" hidden>
+                  <div class="field"><label for="layer-content">Text / label</label><textarea id="layer-content" rows="2"></textarea></div>
+                  <div class="pair">
+                    <div class="field"><label for="layer-color">Color</label><input id="layer-color" type="color"></div>
+                    <div class="field"><label for="layer-kind">Shape</label><select id="layer-kind"><option value="rectangle">Rectangle</option><option value="ellipse">Ellipse</option></select></div>
+                  </div>
+                  <div id="layer-sliders"></div>
+                  <div class="field"><label for="layer-blend">Blend mode</label><select id="layer-blend"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="difference">Difference</option></select></div>
+                  <div class="pair"><button class="button" id="layer-up">Bring forward</button><button class="button" id="layer-down">Send back</button></div>
+                  <div class="pair" style="margin-top:9px"><button class="button" id="layer-duplicate">Duplicate</button><button class="button" id="layer-delete">Delete</button></div>
+                </div>
+              </section>
+              <section class="panel" data-panel="brush" hidden>
+                <h2>Erase by hand.</h2>
+                <p class="description">Touch, mouse, or stylus. Undo restores the base image.</p>
+                <div class="field"><label for="brush-size">Brush diameter · px <output id="brush-size-output">50</output></label><input id="brush-size" type="range" min="5" max="300" value="50"></div>
+                <p class="hint">This is a manual transparent eraser, not AI background removal. Export PNG or WebP to retain transparency.</p>
+              </section>
+            </div>
+
+            <section id="store-panel" hidden>
+              <h2>Made for launch day.</h2>
+              <p class="description">Generic device frames. Verify current store requirements before submission.</p>
+              <div class="field"><label for="store-size">Canvas</label><select id="store-size"><option value="1290,2796">iPhone portrait example</option><option value="2048,2732">iPad portrait example</option><option value="1080,1920">Android portrait</option><option value="1920,1080">Android landscape</option><option value="1024,500">Play feature graphic</option></select></div>
+              <div class="field"><label for="store-title">Headline</label><textarea id="store-title" rows="2">A better everyday.</textarea></div>
+              <div class="field"><label for="store-subtitle">Supporting text</label><input id="store-subtitle" value="Your ideas, beautifully organized."></div>
+              <div class="pair">
+                <div class="field"><label for="store-background">Background</label><input id="store-background" type="color" value="#d9f2e7"></div>
+                <div class="field"><label for="store-text-color">Text color</label><input id="store-text-color" type="color" value="#20352d"></div>
+              </div>
+              <div class="field"><label for="store-frame">Frame</label><select id="store-frame"><option value="phone">Generic phone</option><option value="tablet">Generic tablet</option><option value="browser">Browser</option><option value="none">Frameless</option></select></div>
+              <div class="field"><label for="store-angle">Angle <output id="store-angle-output">0°</output></label><input id="store-angle" type="range" min="-15" max="15" value="0"></div>
+              <label class="check"><input id="store-gradient" type="checkbox">Brand gradient background</label>
+              <label class="check"><input id="store-rtl" type="checkbox">Right-to-left text</label>
+              <div class="field"><label for="store-locale">Locale label</label><input id="store-locale" value="en"></div>
+              <button class="button soft full" id="board-add">Capture screenshot page</button>
+              <button class="button full" id="board-export" style="margin-top:9px">Download board ZIP</button>
+              <button class="button full" id="board-manage" style="margin-top:9px">Reorder / remove pages</button>
+              <p class="hint" id="board-status">0 pages. Board images are stored only for this session.</p>
+            </section>
+
+            <section id="icon-panel" hidden>
+              <h2>An identity at every size.</h2>
+              <p class="description">Store artwork and starter development packages.</p>
+              <div class="field"><label for="icon-size">Output size</label><select id="icon-size"><option value="512">Play / PWA · 512 px</option><option value="1024">iOS artwork · 1024 px</option><option value="192">PWA · 192 px</option><option value="32">Favicon · 32 px</option></select></div>
+              <div class="field"><label for="icon-background">Background</label><input id="icon-background" type="color" value="#006a60"></div>
+              <div class="field"><label for="icon-padding">Padding <output id="icon-padding-output">15%</output></label><input id="icon-padding" type="range" min="0" max="40" value="15"></div>
+              <label class="check"><input id="icon-transparent" type="checkbox">Transparent standard icon</label>
+              <button class="button soft full" id="icon-preview">Small-size preview</button>
+              <button class="button full" id="icon-package" style="margin-top:9px">Web & favicon ZIP</button>
+              <button class="button full" id="android-package" style="margin-top:9px">Android adaptive resources ZIP</button>
+              <button class="button full" id="ios-package" style="margin-top:9px">iOS AppIcon asset catalog ZIP</button>
+              <p class="hint">Generated Android resources require integration and launcher testing. iOS catalogs require Xcode validation. Artwork and platform masks are different things.</p>
+            </section>
+            <div class="export-area">
+              <p class="label">Smart export</p>
+              <div class="field"><label for="export-format">Format</label><select id="export-format"><option value="image/png">PNG · lossless</option><option value="image/jpeg">JPG · compact</option><option value="image/webp">WebP · compact + alpha</option><option value="image/avif">AVIF · browser-dependent</option><option value="image/svg+xml">SVG · embedded raster</option><option value="image/x-icon">ICO · 32 px</option></select></div>
+              <div class="field"><label for="export-quality">Quality <output id="export-quality-output">90%</output></label><input id="export-quality" type="range" min="10" max="100" value="90"></div>
+              <div class="field"><label for="export-target">Size target</label><select id="export-target"><option value="0">No target</option><option value="200">Under 200 KB</option><option value="500">Under 500 KB</option><option value="1000">Under 1 MB</option></select></div>
+              <button class="button primary full" id="export-image">Download image ↓</button>
+              <div class="pair" style="margin-top:9px"><button class="button" id="preflight">Preflight</button><button class="button" id="share-image">Share</button></div>
+              <p class="hint">Full-resolution output. Format support depends on the browser.</p>
+            </div>
+          </aside>
+        </div>
+        <div class="footnote"><span>Local processing. No watermark.</span><span>Editable projects. Full-resolution exports.</span><span>Built for desktop, tablet, and mobile browsers.</span></div>
+      </section>
+
+      <section id="batch-page" class="page" hidden>
+        <div class="content-grid">
+          <div class="section">
+            <h2>Less repetition. More creation.</h2>
+            <p class="subtitle">Sequential local processing for up to 20 images.</p>
+            <button class="button primary" id="choose-batch">Choose multiple images</button>
+            <ul class="file-list" id="batch-files"></ul>
+            <p class="hint" id="batch-status" role="status"></p>
+          </div>
+          <div class="section">
+            <h2>Your batch recipe</h2>
+            <p class="subtitle">Resize, convert, watermark, and package.</p>
+            <div class="pair">
+              <div class="field"><label for="batch-width">Width</label><input id="batch-width" type="number" value="1200" min="1" max="8192"></div>
+              <div class="field"><label for="batch-height">Height</label><input id="batch-height" type="number" value="1200" min="1" max="8192"></div>
+            </div>
+            <div class="field"><label for="batch-fit">Fit mode</label><select id="batch-fit"><option value="contain">Fit with padding</option><option value="cover">Center crop</option><option value="stretch">Stretch</option></select></div>
+            <div class="field"><label for="batch-format">Format</label><select id="batch-format"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></div>
+            <div class="field"><label for="batch-prefix">File prefix</label><input id="batch-prefix" value="edsizer"></div>
+            <div class="field"><label for="batch-watermark">Watermark</label><input id="batch-watermark" placeholder="Optional text"></div>
+            <label class="check"><input id="batch-adjustments" type="checkbox">Apply current image adjustments</label>
+            <button class="button primary full" id="process-batch">Process & download ZIP</button>
+            <p class="hint">PNG/JPG/WebP files are already compressed. ZIP packaging uses stored entries without an extra compression library.</p>
+          </div>
+        </div>
+      </section>
+       
+<section id="projects-page" class="page" hidden>
+        <div class="content-grid">
+          <div class="section">
+            <h2>A workspace you can keep.</h2>
+            <p class="subtitle">Download backups containing source image, settings, and editable layers.</p>
+            <div class="row">
+              <button class="button primary" id="download-project">Download project</button>
+              <button class="button" id="import-project">Import project</button>
+              <button class="button" id="save-local">Save locally</button>
+              <button class="button" id="restore-local">Restore local save</button>
+            </div>
+            <p class="hint">IndexedDB stores one local working project. Browser storage can be cleared. Screenshot board pages and batch files are not included in project backups.</p>
+          </div>
+          <div class="section">
+            <h2>Your Brand Kit</h2>
+            <p class="subtitle">A local color system for your launch assets.</p>
+            <div class="field"><label for="brand-name">Brand name</label><input id="brand-name" value="My product"></div>
+            <div class="pair">
+              <div class="field"><label for="brand-primary">Primary</label><input id="brand-primary" type="color" value="#006a60"></div>
+              <div class="field"><label for="brand-secondary">Secondary</label><input id="brand-secondary" type="color" value="#d9f2e7"></div>
+            </div>
+            <div class="row"><button class="button primary" id="save-brand">Save brand</button><button class="button" id="apply-brand">Apply</button></div>
+            <p class="hint">Custom font uploads, reusable logo libraries and shared Brand Kits require further development.</p>
+          </div>
+        </div>
+</section>
+<section id="help-page" class="page info-page" hidden>
+  <div class="section"><p class="label">ED SIZER SUPPORT</p><h2>How can we help?</h2><p class="description">Quick answers for using Edsizer.</p>
+    <details open><summary>Where are my projects saved?</summary><p>Projects are stored in this browser on this device. Use Save backup to download a portable copy before clearing browser data or changing devices.</p></details>
+    <details><summary>How do I edit an image?</summary><p>Open Image Editor, choose an image, then open a tool card such as Resize, Crop, Adjust, Effects, Layers or Erase. The canvas stays in its own preview area while settings are edited.</p></details>
+    <details><summary>Can I install Edsizer?</summary><p>On supported browsers, use Install or the browser menu's Add to Home Screen option. This installs the web app (PWA); it does not directly produce a native Android APK.</p></details>
+    <details><summary>Why is a feature unavailable offline?</summary><p>Local editing works in the browser. Sharing, email links and any future online integrations require an internet connection.</p></details>
+  </div>
+</section>
+<section id="contact-page" class="page info-page" hidden>
+  <div class="section contact-layout"><div><p class="label">CONTACT EDSIZER</p><h2>Talk to our team.</h2><p class="description">Questions, feedback or partnership inquiries are welcome.</p><p><strong>WhatsApp</strong><br><a href="https://wa.me/254768014559" target="_blank" rel="noopener">+254 768 014 559</a></p><p><strong>Email</strong><br><a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a></p></div>
+    <form id="contact-form" class="contact-form"><label>Your name<input name="name" autocomplete="name" required maxlength="100"></label><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="160"></label><label>Topic<select name="topic"><option>General inquiry</option><option>Bug report</option><option>Feature request</option><option>Partnership / affiliate</option><option>Billing / premium</option></select></label><label>Message<textarea name="message" rows="5" required maxlength="3000"></textarea></label><button class="button primary" type="submit">Prepare email</button><p class="hint">Your email app will open with the message. Edsizer does not send or store this form submission.</p></form>
+  </div>
+</section>
+<section id="privacy-page" class="page info-page" hidden><div class="section legal-copy"><p class="label">LEGAL</p><h2>Privacy policy</h2><button class="button" id="privacy-info" type="button">Privacy & app limitations</button><p><strong>Effective date: 27 November 2026</strong></p><p>Edsizer is designed to process images locally in your browser. The current local-first editor does not upload your image files to an Edsizer server. Projects saved in browser storage remain on that browser and device unless you export or share them.</p><h3>Information you provide</h3><p>The contact form opens your email application and does not submit information to Edsizer. If you contact us by email or WhatsApp, the information you send is handled by those providers and used to respond to your inquiry.</p><h3>Storage and third parties</h3><p>Edsizer uses browser storage such as IndexedDB and localStorage for projects and preferences. The app may request web fonts from Google Fonts. Hosting providers may process standard technical request data. Do not store sensitive personal information in project files.</p><h3>Sharing and links</h3><p>Sharing is initiated by you through your device's sharing features. External links and third-party services have their own privacy policies.</p><h3>Your choices</h3><p>You can delete locally stored app data through your browser settings. Download backups before clearing data. For privacy questions, contact <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>.</p><p>This policy must be reviewed and updated to match the final hosting, analytics, advertising and payment configuration before commercial launch.</p></div></section>
+<section id="terms-page" class="page info-page" hidden><div class="section legal-copy"><p class="label">LEGAL</p><h2>Terms of service</h2><p><strong>Effective date: 27 November 2026</strong></p><p>By using Edsizer, you agree to use the application lawfully and responsibly. You retain responsibility for the images, text, logos and other materials you import or create, including having the rights and permissions needed to use them.</p><h3>Service availability</h3><p>Edsizer is provided on an as-available basis. Browser compatibility, device memory, storage limits and third-party platform changes may affect functionality. Keep independent backups of important work.</p><h3>Acceptable use</h3><p>Do not use Edsizer to violate intellectual property, privacy, publicity or other legal rights, or to create unlawful or harmful content.</p><h3>Exports and platform requirements</h3><p>You are responsible for checking exported assets against current platform requirements before publication. Device mockups and store presets are illustrative and do not guarantee acceptance by app stores.</p><h3>Third-party services</h3><p>External links, advertising, affiliate services and payment providers may be governed by separate terms. No paid subscription or payment processing is active merely because premium features are displayed.</p><h3>Contact</h3><p>Questions about these terms: <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>.</p><p>These starter terms require legal review for your operating jurisdiction before launch.</p></div></section>
+<section id="integrations-page" class="page" hidden>
+        <div class="section">
+          <h2>Real features need real infrastructure.</h2>
+          <p class="subtitle">These capabilities are intentionally not represented by fake working buttons.</p>
+          <div class="notice">This is an expanded frontend development build. It must be tested and hardened before commercial launch. There are no connected paid services or automatic store-compliance claims.</div>
+          <div class="integration-list">
+            <article class="integration"><h3>AI processing</h3><p>Background removal, object removal, subject-aware crop, upscaling, image generation and translation need local models or a secured backend. Online processing must require explicit image-upload consent. Never expose service API keys in this HTML file.</p></article>
+            <article class="integration"><h3>Cloud & teams</h3><p>Authentication, subscriptions, shared assets, comments, approvals, roles and audit history require a database, server-side authorization, storage policies, billing webhooks and production security tests.</p></article>
+            <article class="integration"><h3>Advanced formats</h3><p>PSD import, editable vector SVG, video timelines, RAW development, arbitrary image layers, complex distortion and ICC-managed print export require dedicated parsers or rendering engines. Raster SVG export is not vector conversion.</p></article>
+            <article class="integration"><h3>Offline installation</h3><p>Deploy a manifest, generated icons and a service worker as separate same-origin files over HTTPS. Cache the application shell and version assets deliberately. Offline tools and online AI must have separate availability indicators.</p></article>
+            <article class="integration"><h3>Store presets</h3><p>Maintain versioned presets against official Apple and Google documentation. Test adaptive Android resources on multiple launcher masks and validate iOS asset catalogs in Xcode. Generic frames do not reproduce licensed hardware exactly.</p></article>
+            <article class="integration"><h3>Advertising & affiliates</h3><p>AdSense is not active. Apply only after the site has original useful content, clear navigation, privacy disclosures and an approved publisher account. Add ad placements only after approval and never click your own ads. Affiliate links must be clearly disclosed and use tracked links supplied by each approved program. No affiliate partnerships are currently active.</p></article>
+            <article class="integration"><h3>Premium readiness</h3><p>Free core tools remain available. Premium labels are informational only until secure authentication, server-side entitlement checks, billing, cancellation and receipts are implemented. Do not collect payments through client-side-only code.</p></article>
+            <article class="integration"><h3>Launch checklist</h3><p>GitHub repository, browser tests, mobile memory tests, accessibility audit, CSP and security headers, HTTPS, cache headers, monitoring, privacy terms, dependency review, and automated export tests are still required.</p></article>
+          </div>
+        </div>
+      </section>
+    
+<section id="home-page" class="page hub-page">
+  <div class="hub-hero">
+    <div><p class="label">ED SIZER CREATIVE WORKSPACE</p><h2>Make launch-ready visuals, faster.</h2><p>Design mobile screens, prepare product assets and export platform-ready artwork from one private workspace.</p>
+      <div class="row"><button class="button primary" data-go="templates">Explore templates</button><button class="button" data-go="editor">Open image editor</button></div>
+    </div><div class="hub-stat"><strong>Local-first</strong><span>Your images stay in this browser while you edit.</span></div>
+  </div>
+  <div class="hub-grid">
+    <button class="hub-card" data-go="templates"><span class="hub-icon">▦</span><strong>Template library</strong><span>Start with polished mobile and social layouts.</span><b>Browse templates →</b></button>
+    <button class="hub-card" data-go="mockups"><span class="hub-icon">▯</span><strong>Mobile screen mockups</strong><span>Preview app concepts inside device frames.</span><b>Explore mockups →</b></button>
+    <button class="hub-card" data-go="store"><span class="hub-icon">▣</span><strong>Store Studio</strong><span>Compose app-store screenshots and launch boards.</span><b>Build store assets →</b></button>
+    <button class="hub-card" data-go="batch"><span class="hub-icon">◫</span><strong>Batch Studio</strong><span>Resize, convert and package multiple images.</span><b>Process a batch →</b></button>
+  </div>
+  <section class="plan-strip"><div><span class="plan-tag free-tag">FREE</span><strong>Core creative tools</strong><p>Image editing, starter templates, mockups and local exports.</p></div><div><span class="plan-tag premium-tag">PREMIUM · COMING SOON</span><strong>Advanced workflow tools</strong><p>Future: larger batch workflows, expanded template packs and team/cloud features.</p></div></section>
+  <div class="hub-section"><div><p class="label">YOUR CREATIVE TOOLKIT</p><h2>Everything has its own page.</h2></div><p>Choose a workspace below or use the navigation to move between focused pages.</p></div>
+  <div class="hub-grid hub-grid-secondary">
+    <button class="hub-card" data-go="flow"><span class="hub-icon">⌘</span><strong>App Flow Builder</strong><span>Connect screens, add hotspots and preview an interactive journey.</span><b>Build an app flow →</b></button>
+    <button class="hub-card" data-go="editor"><span class="hub-icon">✎</span><strong>Image editor</strong><span>Resize, crop, adjust and compose editable image assets.</span><b>Edit an image →</b></button>
+    <button class="hub-card" data-go="icons"><span class="hub-icon">▣</span><strong>Icon Studio</strong><span>Create app icons and platform-ready icon packages.</span><b>Open Icon Studio →</b></button>
+    <button class="hub-card" data-go="projects"><span class="hub-icon">▤</span><strong>Projects & Brand Kit</strong><span>Keep local backups and reusable brand colors.</span><b>Manage projects →</b></button>
+  </div>
+</section>
+
+<section id="templates-page" class="page hub-page" hidden>
+  <div class="hub-section"><div><p class="label">START WITH A SYSTEM</p><h2>Ready-made design templates</h2><p>Choose a starting point. Each template opens as an editable canvas in the image editor.</p></div><span class="template-count">06 STARTER TEMPLATES</span></div>
+  <div class="template-grid">
+    <button class="template-card" data-template="finance"><div class="template-preview finance"><span>YOUR MONEY<br>IN CONTROL</span><b>₦ 248,500</b><i>Monthly overview</i></div><strong>Fintech dashboard</strong><small>Mobile app · 1080 × 1920</small><em>Use template →</em></button>
+    <button class="template-card" data-template="fitness"><div class="template-preview fitness"><span>MOVE WITH<br>PURPOSE</span><b>08:42</b><i>Today's activity</i></div><strong>Fitness tracker</strong><small>Mobile app · 1080 × 1920</small><em>Use template →</em></button>
+    <button class="template-card" data-template="commerce"><div class="template-preview commerce"><span>LESS, BUT<br>BETTER.</span><b>NEW COLLECTION</b><i>Discover essentials</i></div><strong>Commerce storefront</strong><small>Mobile app · 1080 × 1920</small><em>Use template →</em></button>
+    <button class="template-card" data-template="travel"><div class="template-preview travel"><span>FIND YOUR<br>NEXT ESCAPE</span><b>EXPLORE</b><i>Journeys worth taking</i></div><strong>Travel discovery</strong><small>Mobile app · 1080 × 1920</small><em>Use template →</em></button>
+    <button class="template-card" data-template="social"><div class="template-preview social"><span>MAKE<br>IT MATTER.</span><b>CREATE · SHARE</b><i>Your community starts here</i></div><strong>Creator community</strong><small>Mobile app · 1080 × 1920</small><em>Use template →</em></button>
+    <button class="template-card" data-template="launch"><div class="template-preview launch"><span>BUILT FOR<br>WHAT'S NEXT.</span><b>INTRODUCING</b><i>A smarter way to work</i></div><strong>Product launch poster</strong><small>Social portrait · 1080 × 1350</small><em>Use template →</em></button>
+  </div>
+</section>
+
+<section id="mockups-page" class="page hub-page" hidden>
+  <div class="hub-section"><div><p class="label">DESIGN FOR REAL DEVICES</p><h2>Mobile screen mockup studio</h2><p>Preview a screen concept in a phone frame, then open its source artwork for editing.</p></div><span class="template-count">DEVICE PREVIEWS</span></div>
+  <div class="mockup-grid">
+    <button class="mockup-card" data-template="finance"><div class="device device-dark"><div class="device-screen"><span class="mock-brand">orbit</span><b>Good morning,<br>Alex.</b><small>Your balance</small><strong>$8,420.50</strong><div class="mock-bars"><i></i><i></i><i></i><i></i></div><span class="mock-pill">View activity</span></div></div><strong>Finance app</strong><small>Dashboard · iPhone-style preview</small><em>Customize screen →</em></button>
+    <button class="mockup-card" data-template="fitness"><div class="device device-light"><div class="device-screen"><span class="mock-brand">PULSE</span><b>Keep showing<br>up.</b><strong>8,240 <small>steps</small></strong><div class="mock-ring">72%</div><span class="mock-pill">Today's progress</span></div></div><strong>Wellness app</strong><small>Activity · iPhone-style preview</small><em>Customize screen →</em></button>
+    <button class="mockup-card" data-template="commerce"><div class="device device-sand"><div class="device-screen"><span class="mock-brand">FORM / OBJECT</span><b>Objects for<br>everyday living.</b><div class="mock-product"></div><span class="mock-pill">Shop collection</span></div></div><strong>Shopping app</strong><small>Storefront · iPhone-style preview</small><em>Customize screen →</em></button>
+    <button class="mockup-card" data-template="travel"><div class="device device-blue"><div class="device-screen"><span class="mock-brand">WAYFARER</span><b>Go where<br>you feel alive.</b><div class="mock-landscape"></div><span class="mock-pill">Find a trip</span></div></div><strong>Travel app</strong><small>Discovery · iPhone-style preview</small><em>Customize screen →</em></button>
+  </div>
+  <p class="mockup-note">These are editable concept starters, not licensed device renders or production-ready app code. Export the artwork from the editor and validate it in your target device.</p>
+</section>
+
+<section id="flow-page" class="page flow-page" hidden>
+  <div class="flow-toolbar section">
+    <div><p class="label">INTERACTIVE PROTOTYPING</p><h2>Map the experience, screen by screen.</h2><p class="description">Create screens, place tappable hotspots, connect destinations and preview the flow on a responsive device.</p></div>
+    <div class="row flow-actions">
+      <button class="button" id="flow-add-screen">＋ Add screen</button>
+      <button class="button" id="flow-import-button">Import image</button>
+      <button class="button" id="flow-preview-toggle">▶ Preview app</button>
+      <button class="button soft" id="flow-export">Export screen set ↓</button>
+    </div>
+  </div>
+  <div class="flow-layout">
+    <aside class="section flow-screen-panel">
+      <div class="flow-panel-heading"><div><p class="label">YOUR APP</p><h3>Screens <span id="flow-screen-count">0</span></h3></div><button class="button" id="flow-duplicate-screen" title="Duplicate selected screen">Duplicate</button></div>
+      <div id="flow-screen-list" class="flow-screen-list" aria-label="App screens"></div>
+      <div class="field flow-add-row"><label for="flow-template">Start from a template</label><select id="flow-template"><option value="finance">Fintech dashboard</option><option value="fitness">Fitness tracker</option><option value="commerce">Commerce storefront</option><option value="travel">Travel discovery</option><option value="social">Creator community</option><option value="launch">Product launch</option></select></div>
+      <button class="button primary full" id="flow-create-screen">Create screen</button>
+      <button class="button full flow-danger" id="flow-delete-screen">Delete selected screen</button>
+    </aside>
+    <section class="section flow-stage-panel">
+      <div class="flow-panel-heading"><div><p class="label">LIVE DEVICE PREVIEW</p><h3 id="flow-current-title">Welcome screen</h3></div><div class="row"><label class="flow-device-label" for="flow-device">Device</label><select id="flow-device"><option value="phone">Phone</option><option value="compact">Compact phone</option><option value="tablet">Tablet</option></select></div></div>
+      <div class="flow-device-workspace" id="flow-device-workspace">
+        <div class="flow-device-frame" id="flow-device-frame"><div class="flow-notch"></div><div class="flow-device-screen" id="flow-device-screen"><canvas id="flow-screen-canvas" width="360" height="640" aria-label="Selected app screen"></canvas><div id="flow-hotspots" class="flow-hotspots"></div></div><div class="flow-home-indicator"></div></div>
+      </div>
+      <div class="flow-stage-footer"><span id="flow-stage-hint">Select a hotspot to edit it, or add one to make this screen interactive.</span><span id="flow-screen-dimensions">360 × 640 design units</span></div>
+    </section>
+    <aside class="section flow-properties">
+      <p class="label">SCREEN & INTERACTION</p>
+      <div class="field"><label for="flow-screen-name">Screen name</label><input id="flow-screen-name" maxlength="48" value="Welcome screen"></div>
+      <div class="flow-property-actions"><button class="button soft full" id="flow-add-hotspot">＋ Add hotspot</button></div>
+      <div id="flow-hotspot-editor" class="flow-hotspot-editor" hidden>
+        <h3>Selected hotspot</h3>
+        <div class="field"><label for="flow-hotspot-label">Button label</label><input id="flow-hotspot-label" maxlength="32" placeholder="Continue"></div>
+        <div class="field"><label for="flow-hotspot-target">Navigate to</label><select id="flow-hotspot-target"></select></div>
+        <div class="field"><label for="flow-hotspot-transition">Transition</label><select id="flow-hotspot-transition"><option value="slide">Slide in</option><option value="fade">Fade</option><option value="modal">Modal</option><option value="instant">Instant</option></select></div>
+        <div class="pair"><button class="button" id="flow-hotspot-left">←</button><button class="button" id="flow-hotspot-right">→</button></div>
+        <div class="pair" style="margin-top:8px"><button class="button" id="flow-hotspot-up">↑</button><button class="button" id="flow-hotspot-down">↓</button></div>
+        <button class="button flow-danger full" id="flow-hotspot-delete">Remove hotspot</button>
+      </div>
+      <div class="flow-preview-controls"><p class="label">FLOW CHECK</p><div id="flow-connection-list" class="flow-connection-list"></div><p class="hint">Hotspots are positioned on the screen. In preview mode, tapping one follows its configured destination and transition.</p></div>
+    </aside>
+  </div>
+  <div class="section flow-map-section"><div class="flow-panel-heading"><div><p class="label">NAVIGATION MAP</p><h3>How screens connect</h3></div><span class="template-count">LIVE CONNECTIONS</span></div><div id="flow-map" class="flow-map" aria-label="Screen navigation map"></div></div>
+  <input id="flow-import-image" type="file" accept="image/*" hidden>
+</section>
+
+      <footer class="app-footer"><span>EDSIZER · CREATIVE ASSET STUDIO</span><nav aria-label="Footer links"><button data-workspace="help">Help</button><button data-workspace="contact">Contact</button><button data-workspace="privacy">Privacy</button><button data-workspace="terms">Terms</button></nav><span>Free tools · Local-first</span></footer>
+    </main>
+  </div>
+
+  <!-- Mobile-only primary navigation. Desktop browsers retain the full sidebar. -->
+  <nav class="mobile-bottom-nav" aria-label="Primary mobile navigation">
+    <button class="mobile-nav-item active" data-workspace="home" aria-current="page">
+      <svg aria-hidden="true"><use href="#icon-grid"/></svg><span>Home</span>
+    </button>
+    <button class="mobile-nav-item" data-workspace="templates">
+      <svg aria-hidden="true"><use href="#icon-spark"/></svg><span>Templates</span>
+    </button>
+    <button class="mobile-nav-item" data-workspace="mockups">
+      <svg aria-hidden="true"><use href="#icon-phone"/></svg><span>Mockups</span>
+    </button>
+    <button class="mobile-nav-item" data-workspace="flow">
+      <svg aria-hidden="true"><use href="#icon-grid"/></svg><span>App flow</span>
+    </button>
+    <button class="mobile-nav-item" data-workspace="editor">
+      <svg aria-hidden="true"><use href="#icon-image"/></svg><span>Editor</span>
+    </button>
+    <button class="mobile-nav-item mobile-more-trigger" id="mobile-more-trigger" type="button" aria-expanded="false" aria-controls="mobile-more-menu">
+      <svg aria-hidden="true"><use href="#icon-layer"/></svg><span>More</span>
+    </button>
+  </nav>
+  <div class="mobile-more-menu" id="mobile-more-menu" hidden aria-label="More workspaces">
+    <button class="mobile-more-item" data-workspace="store">Store Studio</button>
+    <button class="mobile-more-item" data-workspace="icons">Icon Studio</button>
+    <button class="mobile-more-item" data-workspace="batch">Batch Studio</button>
+    <button class="mobile-more-item" data-workspace="projects">Projects &amp; Brand</button>
+    <button class="mobile-more-item" data-workspace="integrations">Integrations</button>
+  </div>
+
+  <input id="image-input" type="file" accept="image/*,.svg,.avif" hidden>
+  <input id="batch-input" type="file" accept="image/*" multiple hidden>
+  <input id="project-input" type="file" accept=".json,application/json" hidden>
+
+  <dialog id="dialog">
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-body"></div>
+    <button class="button primary" id="close-dialog">Close</button>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="assets/js/app.js?v=8" defer></script>
+  <script src="assets/js/pwa.js?v=8" defer></script>
+</body>
+</html>
