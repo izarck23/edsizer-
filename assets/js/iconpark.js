@@ -3,12 +3,16 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const CATALOG = [
-    ["Home","interface"],["Search","interface"],["Setting","interface"],["Add","interface"],["Delete","interface"],["Edit","interface"],["Check","interface"],["Close","interface"],
-    ["Camera","media"],["Image","media"],["Video","media"],["Music","media"],["Play","media"],["Pause","media"],
-    ["User","people"],["People","people"],["Message","people"],
-    ["Folder","files"],["FileText","files"],["Download","files"],["Upload","files"],
-    ["ShoppingCart","commerce"],["Wallet","commerce"],["Gift","commerce"],
-    ["Map","travel"],["Compass","travel"]
+    ["Home","interface"],["Search","interface"],["Setting","interface"],["Add","interface"],["Delete","interface"],["Edit","interface"],["Check","interface"],["Close","interface"],["More","interface"],["Menu","interface"],["Filter","interface"],["Refresh","interface"],["Help","interface"],["Info","interface"],["Warning","interface"],
+    ["Camera","media"],["Image","media"],["Video","media"],["Music","media"],["Play","media"],["Pause","media"],["Picture","media"],["Album","media"],["Headphones","media"],["Microphone","media"],
+    ["User","people"],["People","people"],["Message","people"],["Avatar","people"],["UserBusiness","people"],["Customer","people"],
+    ["Folder","files"],["FileText","files"],["Download","files"],["Upload","files"],["FilePdf","files"],["FileWord","files"],["FileExcel","files"],["Zip","files"],["Cloud","files"],["Database","files"],
+    ["ShoppingCart","commerce"],["Wallet","commerce"],["Gift","commerce"],["CreditCard","commerce"],["Bank","commerce"],["Shop","commerce"],["Tag","commerce"],["Barcode","commerce"],["Package","commerce"],["ShoppingBag","commerce"],
+    ["Map","travel"],["Compass","travel"],["Globe","travel"],["Location","travel"],["Navigation","travel"],
+    ["Instagram","social"],["Facebook","social"],["Twitter","social"],["Youtube","social"],["Linkedin","social"],["Pinterest","social"],["TikTok","social"],["Whatsapp","social"],["Telegram","social"],["Discord","social"],["Github","social"],["Dribbble","social"],["Behance","social"],
+    ["Briefcase","business"],["Building","business"],["ChartLine","business"],["ChartHistogram","business"],["PieChart","business"],["Presentation","business"],["Calendar","business"],["Clock","business"],["Invoice","business"],["Mail","business"],["Phone","business"],["Megaphone","business"],["Headset","business"],["Handshake","business"],
+    ["Lock","security"],["Shield","security"],["Key","security"],["Safe","security"],["Fingerprint","security"],
+    ["Link","productivity"],["Copy","productivity"],["Save","productivity"],["Print","productivity"],["Bookmark","productivity"],["List","productivity"],["Task","productivity"],["EditName","productivity"]
   ].map(([name, category]) => ({ name, category, exportName: name }));
   const THEMES = ["outline", "filled", "two-tone", "multi-color"];
   const COLORS = ["#2F88FF", "#22C55E", "#FF8A34", "#8B5CF6"];
@@ -56,7 +60,7 @@
 
   function visibleItems() {
     const q = $("ip-search").value.trim().toLowerCase(), category = $("ip-category").value;
-    return CATALOG.filter((item) => (!q || item.name.toLowerCase().includes(q)) && (category === "all" || item.category === category));
+    return CATALOG.filter((item) => typeof packageModule?.[item.exportName] === "function" && (!q || item.name.toLowerCase().includes(q)) && (category === "all" || item.category === category));
   }
   function renderGrid() {
     const grid = $("ip-grid"), theme = $("ip-style").value === "all" ? ($("ip-colorful").checked ? "multi-color" : "outline") : $("ip-style").value;

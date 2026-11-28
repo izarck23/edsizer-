@@ -1,3 +1,7 @@
+## Latest release: V20
+
+See `CHANGELOG-V20.md` for workspace navigation, Store Studio layout, Icon Packs and cache updates.
+
 # Edsizer — Asset Studio
 
 A local-first browser workspace for preparing images, app icons, store artwork and reusable project files. Image editing and export are performed in the browser; there is no connected account or cloud upload service in this version.

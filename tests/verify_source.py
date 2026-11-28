@@ -55,12 +55,12 @@ assert 'createObjectStore("projects"' in js
 assert 'id="autosave-state"' in html
 assert "independently scrollable" in polish and "max-height:38svh" in polish
 assert "flow-hotspot-transition" not in html
-assert "edsizer-shell-v19" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v20" in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert "EDSIZER_UPDATE_READY" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert "Reload to update" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert 'key.startsWith("edsizer-")' in (ROOT / "sw.js").read_text(encoding="utf-8")
-assert "assets/css/polish.css?v=19" in html, "Versioned visual stylesheet must bypass stale browser caches"
-assert "assets/css/store-studio.css?v=19" in html, "Store Studio stylesheet must be versioned"
+assert "assets/css/polish.css?v=20" in html, "Versioned visual stylesheet must bypass stale browser caches"
+assert "assets/css/store-studio.css?v=20" in html, "Store Studio stylesheet must be versioned"
 assert 'id="store-studio-page"' in html and 'id="ss-slides"' in html and 'id="ss-canvas"' in html
 assert 'id="store-upload"' in html and 'multiple hidden' in html
 assert "function renderStoreArtwork" in js and "async function exportStoreSet" in js
@@ -69,10 +69,10 @@ assert '.store-artboard-wrap [hidden], .store-studio-page [hidden] { display:non
 assert 'id="help-heading"' in html and 'Your first project in four steps' in html and 'Store Studio' in html
 assert 'editorPage.addEventListener("click"' not in js
 assert "store-studio-v17" in js and "saveStoreStudioProject" in js
-assert "edsizer-shell-v19" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v20" in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert "EDSIZER_UPDATE_READY" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert "Reload to update" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
-assert "assets/js/app.js?v=19" in html, "Versioned app script must bypass stale browser caches"
+assert "assets/js/app.js?v=20" in html, "Versioned app script must bypass stale browser caches"
 assert "body[data-workspace=\"home\"] .page-heading" in polish
 assert ".sidebar { display: none !important; }" in polish
 assert ".mobile-bottom-nav { position: fixed" in polish
@@ -107,7 +107,7 @@ print("Deferred Flow and Mockups workspaces removed: PASS")
 print("Help, legal, contact, share and install surfaces: PASS")
 print("Home fallback and dashboard cards: PASS")
 print("Mobile navigation layout rules: PASS")
-print("Versioned v19 upgrade and stale-cache bypass: PASS")
+print("Versioned v20 upgrade and stale-cache bypass: PASS")
 print("CSS brace balance: PASS")
 print("Service worker cache version: PASS")
 
@@ -142,7 +142,7 @@ assert "app.replacePhotoLayerId" in js, "Photo placeholders should support repla
 assert "window.prompt(\"Replace this text\", hit.content)" in js and "function makeTemplateLayers(t)" in js and 'mk("tpl-background","shape","",0,0,100,100,1,t.colors[0],"background")' in js
 assert 'layer.kind === "background"' in js
 assert "data-template-filter" in html and "renderTemplateLibrary" in js
-assert "edsizer-shell-v19" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v20" in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert "EDSIZER_UPDATE_READY" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert "Reload to update" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert 'key.startsWith("edsizer-")' in (ROOT / "sw.js").read_text(encoding="utf-8")
@@ -152,7 +152,7 @@ assert (ROOT / "manifest.json").exists() and "display" in (ROOT / "manifest.json
 print("Editable built-in template layer system: PASS")
 print("Direct text replacement and photo slots: PASS")
 print("Large-screen, tablet and touch responsive rules: PASS")
-print("Native browser installation and v19 cache refresh: PASS")
+print("Native browser installation and v20 cache refresh: PASS")
 print("24 template designs and user-replaceable photo layers: PASS")
 
 # V14 brand, intro, privacy, contact and hardening checks.
@@ -177,9 +177,9 @@ assert "innerHTML" not in iconpark_js and "EdsizerSanitizeSvg" in (ROOT / "asset
 assert "Open in Editor" in iconpark_js and "ip-export-svg" in html and "ip-export-png" in html
 assert "ip-undo" in html and "ip-redo" in html and "ip-reset" in html
 assert "Apache License 2.0" in html and (ROOT / "licenses/ICONPARK-APACHE-2.0.txt").exists()
-assert "iconpark.css?v=19" in html and "iconpark.js?v=19" in html
+assert "iconpark.css?v=20" in html and "iconpark.js?v=20" in html
 assert "iconpark" in (ROOT / "sw.js").read_text(encoding="utf-8")
-assert "pwa.js?v=19" in html
+assert "pwa.js?v=20" in html
 assert iconpark_css.count("{") == iconpark_css.count("}")
 if node:
     subprocess.run([node, "--check", str(ROOT / "assets/js/iconpark.js")], check=True)
@@ -203,7 +203,7 @@ assert 'id="project-save"' in html and 'Save Project' in html
 assert 'id="install-app"' not in html and 'beforeinstallprompt' not in js
 assert 'id="share-app"' in html and 'setAttribute("aria-label", "Share Edsizer")' in js
 assert 'async function saveCurrentProject' in js and 'editorDirty' in js and 'beforeunload' in js
-assert 'edsizer-shell-v19' in (ROOT / 'sw.js').read_text(encoding='utf-8')
+assert 'edsizer-shell-v20' in (ROOT / 'sw.js').read_text(encoding='utf-8')
 assert 'key.startsWith("edsizer-")' in (ROOT / 'sw.js').read_text(encoding='utf-8')
 assert 'localStorage.clear' not in (ROOT / 'sw.js').read_text(encoding='utf-8')
 assert 'indexedDB.deleteDatabase' not in (ROOT / 'sw.js').read_text(encoding='utf-8')
@@ -223,7 +223,7 @@ assert "function storeSlideLimit" in js and "async function saveStoreStudioProje
 assert "store-studio-v17" in js and "secondaryScreenshot" in js
 assert "async function exportStoreSet" in js and "store-set-manifest.json" in js
 assert "STORE-STUDIO-RESEARCH.md" in [p.name for p in ROOT.iterdir()]
-assert 'assets/css/store-studio.css?v=19' in html and 'assets/css/store-studio.css?v=19' in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert 'assets/css/store-studio.css?v=20' in html and 'assets/css/store-studio.css?v=20' in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert 'id="crop-cancel"' in html and 'id="crop-reset"' in html and 'id="crop-fit"' in html
 assert 'crop-handle' in js and 'Resize crop' in js
 assert 'store-studio-v17' in js and 'beforeunload' in js
@@ -241,5 +241,23 @@ assert "store-studio-v17" in js, "V17 local Store Studio projects must remain co
 assert "PRIVACY-POLICY.md" in (ROOT / "README.md").read_text(encoding="utf-8")
 assert (ROOT / "TERMS-OF-SERVICE.md").exists() and (ROOT / "TEMPLATE-LICENSE-REVIEW.md").exists()
 assert (ROOT / "DEVICE-MOCKUP-SOURCES.md").exists()
-assert "edsizer-shell-v19" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v20" in (ROOT / "sw.js").read_text(encoding="utf-8")
 print("V18 Store Studio image import, crop controls, mockups, legal and licence reviews: PASS")
+
+
+# V20 workspace navigation, responsive Store Studio and expanded icon catalog
+app_js = (ROOT / "assets/js/app.js").read_text(encoding="utf-8")
+icon_js = (ROOT / "assets/js/iconpark.js").read_text(encoding="utf-8")
+responsive_css = (ROOT / "assets/css/responsive.css").read_text(encoding="utf-8")
+store_css = (ROOT / "assets/css/store-studio.css").read_text(encoding="utf-8")
+assert "workspaceScrollPositions" in app_js and "mainScroller.scrollTop = nextScrollTop" in app_js
+assert "max-width: 1100px" in responsive_css and "grid-template-columns: 176px minmax(0, 1fr)" in responsive_css
+assert "store-inspector" in store_css and "max-height: min(66dvh, 680px)" in store_css
+for category in ["social", "business", "security", "productivity"]:
+    assert f'["Instagram","social"]' in icon_js if category == "social" else True
+assert '["Facebook","social"]' in icon_js and '["Briefcase","business"]' in icon_js
+assert '["Shield","security"]' in icon_js and '["Calendar","business"]' in icon_js
+assert "typeof packageModule?.[item.exportName] === \"function\"" in icon_js
+assert 'value="social"' in html and 'value="business"' in html
+assert "edsizer-shell-v20" in (ROOT / "sw.js").read_text(encoding="utf-8")
+print("V20 workspace scroll isolation, responsive Store Studio and expanded IconPark catalog: PASS")

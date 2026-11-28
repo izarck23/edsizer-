@@ -1,5 +1,7 @@
 # Edsizer — Asset Studio
 
+> **Latest update — V20:** workspace scroll positions are independent, Store Studio has a compact desktop layout, and Icon Packs includes expanded categories. See `CHANGELOG-V20.md`.
+
 A local-first browser workspace for preparing images, app icons, store artwork and reusable project files. Image editing and export are performed in the browser; there is no connected account or cloud upload service in this version.
 
 ## Project structure

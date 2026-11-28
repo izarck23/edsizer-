@@ -1128,8 +1128,12 @@ function reorderLayer(direction) {
       terms: ["Terms of service.", "The terms for using Edsizer and its exported assets."]
     };
 
+    // Keep each workspace's scroll position independent inside the shared main scroller.
+    const workspaceScrollPositions = new Map();
     function switchWorkspace(workspace) {
       if (!workspaceTitles[workspace]) return;
+      const mainScroller = document.querySelector(".shell main");
+      if (mainScroller && app.workspace) workspaceScrollPositions.set(app.workspace, mainScroller.scrollTop);
       if (app.workspace === "store" && workspace !== "store" && app.storeDirty) {
         if (!confirm("Store Studio has unsaved changes. Leave without saving?")) return;
       }
@@ -1186,6 +1190,10 @@ function reorderLayer(direction) {
 
       clearCrop();
       scheduleRender();
+      if (mainScroller) {
+        const nextScrollTop = workspaceScrollPositions.get(workspace) || 0;
+        requestAnimationFrame(() => { mainScroller.scrollTop = nextScrollTop; });
+      }
     }
 
     document.querySelectorAll("[data-workspace]").forEach((button) => {

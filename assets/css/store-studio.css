@@ -81,3 +81,59 @@ html { scroll-behavior:smooth; }
 .contact-form-pro{padding:clamp(18px,3vw,30px);gap:16px;border:1px solid var(--line);border-radius:17px;background:#fff;box-shadow:var(--shadow-card)}.contact-form-pro .contact-form-heading span{font-size:9px;letter-spacing:1.5px;font-weight:850;color:#087567}.contact-form-pro .contact-form-heading h3{font:800 23px var(--heading);margin:7px 0}.contact-form-pro .contact-form-heading p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}.contact-form-pro label{display:grid;gap:7px;font-size:11px;font-weight:750;color:var(--ink)}.contact-form-pro input,.contact-form-pro select,.contact-form-pro textarea{width:100%;min-height:46px;padding:12px 13px;border:1px solid #dce5de;border-radius:10px;background:#fbfdfb;color:var(--ink);font:13px var(--body)}.contact-form-pro textarea{min-height:145px;resize:vertical}.contact-form-pro input:focus,.contact-form-pro select:focus,.contact-form-pro textarea:focus{outline:3px solid #16834e25;border-color:#16834e}.contact-form-pro .contact-submit{min-height:48px!important;font-size:12px!important}.contact-form-pro .hint{font-size:9px;line-height:1.6;margin:0}
 @media(max-width:900px){.help-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.help-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.contact-pro-grid{grid-template-columns:1fr}.contact-pro-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.contact-help-note{grid-column:1/-1}}
 @media(max-width:560px){.help-center-page,.contact-page-pro{padding:12px}.help-hero,.contact-hero-pro{padding:23px 19px;border-radius:17px}.help-hero-mark,.contact-hero-orbit{width:64px;height:64px;border-radius:19px;font-size:34px}.help-hero h2,.contact-hero-pro h2{font-size:30px}.help-hero p:not(.label),.contact-hero-pro p:not(.label){font-size:12px}.help-tool-grid,.help-steps,.contact-pro-sidebar{grid-template-columns:1fr}.help-contact-cta{align-items:flex-start;flex-direction:column}.contact-help-note{grid-column:auto}.contact-form-pro{padding:18px}.contact-form-grid{grid-template-columns:1fr}}
+
+
+/* V20 stability patch: bounded Store Studio panels; no page-wide tool/board scroll coupling. */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .store-studio-page { min-width: 0; }
+  .store-config-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .store-studio-grid {
+    grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
+    grid-template-rows: minmax(360px, 1fr) auto;
+    align-items: stretch;
+  }
+  .store-slides-panel {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 360px;
+    max-height: min(66dvh, 680px);
+    overflow-y: auto;
+  }
+  .store-preview-panel {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .store-artboard-wrap {
+    min-height: 260px;
+    max-height: min(58dvh, 560px);
+    flex: 1 1 auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .store-artboard-wrap canvas {
+    max-width: 100%;
+    max-height: min(54dvh, 520px);
+  }
+  .store-inspector {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+    min-height: 0;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  .store-inspector > .store-panel-heading,
+  .store-inspector > .store-advanced,
+  .store-inspector > .store-policy-note { grid-column: 1 / -1; }
+}
+@media (min-width: 861px) and (max-width: 960px) {
+  .store-studio-grid { grid-template-columns: minmax(132px, 160px) minmax(0, 1fr); gap: 9px; }
+  .store-slides-panel, .store-preview-panel, .store-inspector { padding: 10px; }
+  .store-preview-actions { flex-wrap: wrap; justify-content: flex-end; }
+}
