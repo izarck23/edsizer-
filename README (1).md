@@ -42,12 +42,9 @@ edsizer/
 - **Home dashboard** with focused workspace shortcuts.
 - **Built-in template gallery** with six editable starter canvases: fintech, fitness, commerce, travel, creator community and product launch.
 - **Mobile mockup gallery** with four in-app screen concepts (finance, wellness, shopping and travel); selecting a concept opens its matching editable starter artwork.
-- **App Flow Builder** with three starter screens, up to 30 screens per prototype, six starter screen styles, image import (25 MB / 16 MP guardrails), screen rename/duplicate/delete, up to 12 hotspots per screen, hotspot repositioning by drag or directional controls, screen-to-screen destinations, slide/fade/modal/instant transition styles, and interactive tap-through preview.
 - **Responsive device preview** for phone, compact phone and tablet frames.
 - **Screen-set ZIP export** containing numbered PNG screens, a JSON navigation manifest with hotspot positions/destinations/transitions, and a handoff README. This is a design handoff package, not compiled native app code.
-- Page-based navigation for Home, Templates, Mobile mockups, App Flow Builder, Image editor, Store Studio, Icon Studio, Batch Studio, Projects & brand, and Integrations; a consistent workspace footer is included.
 
-## App Flow Builder boundaries
 
 The prototype editor currently uses a fixed 360 × 640 logical screen canvas. Imported images are proportionally contained on a white background. Hotspots are navigation overlays; they do not edit the underlying artwork or generate native controls. Transition styles are visual preview effects, and the exported JSON is a handoff manifest rather than an executable app. Prototype state is held in the current page session; export the ZIP to keep a durable copy.
 
@@ -93,7 +90,7 @@ The mobile mockup gallery currently previews concept layouts in the app UI and o
 
 ## Responsive navigation update (v5)
 
-- Mobile and compact tablet layouts (viewport width up to 860px) use a fixed bottom navigation bar with Home, Templates, Mockups, App Flow, and Editor.
+- Mobile and compact tablet layouts (viewport width up to 860px) use a fixed bottom navigation bar with Home, Templates, and Editor.
 - Less frequently used workspaces are grouped under the accessible More menu: Store Studio, Icon Studio, Batch Studio, Projects & Brand, and Integrations.
 - The More menu closes after navigation, outside click, or Escape; the current workspace is reflected in the active navigation state.
 - Desktop browser layouts (861px and wider) retain the full vertical workspace sidebar.
@@ -103,7 +100,7 @@ The mobile mockup gallery currently previews concept layouts in the app UI and o
 
 ## v6 visual refresh and cache recovery
 
-The v6 release adds `assets/css/polish.css` as the final visual layer. It restores the intended card-based Home dashboard, gives Templates and Mobile Mockups consistent visual cards, hides the desktop sidebar on touch-sized viewports, and displays the fixed six-item bottom navigation below 861 CSS pixels. The Home workspace uses its in-page hero as the primary heading to avoid repeating the same heading twice.
+The v6 release adds `assets/css/polish.css` as the final visual layer. It restores the intended card-based Home dashboard, gives Templates consistent visual cards, hides the desktop sidebar on touch-sized viewports, and displays the fixed primary mobile navigation below 861 CSS pixels. The Home workspace uses its in-page hero as the primary heading to avoid repeating the same heading twice.
 
 All CSS and JavaScript assets are referenced with a `?v=6` cache-busting query, and the service-worker cache is `edsizer-shell-v6`. When deploying, replace the full project folder (not only `index.html`) so the versioned stylesheet and scripts are present. If an older installed PWA still shows stale content, close all Edsizer tabs, clear the site's stored data once, then reopen the hosted URL.
 
@@ -137,3 +134,62 @@ Run `python tests/verify_source.py` from the project root. This validates HTML p
 - Download a portable `.edsizer.json` backup for important work and before clearing browser data.
 
 Autosave currently covers the image editor's working project. It does not yet provide multi-user cloud sync, a full version-history timeline, or autosave for every independent workspace (such as batch queues).
+
+## V10 editable template library
+
+The template studio now includes 18 original starter layouts across social media, flyers and posters, business, presentations, documents, and app/web design. Use the category filters or search field to find a starting point. Each starter opens in the editor as a layered project: typography, decorative shapes, and the canvas background are independent editable layers. The designs are original Edsizer starters and are not copied Canva templates or licensed Canva assets.
+
+To ship an update, keep the HTML asset query versions and service-worker cache version in sync. V10 uses `edsizer-shell-v10` and `?v=10` asset URLs so browsers replace the previous app-shell cache after the updated service worker activates.
+
+Run `python tests/verify_source.py` from the project root for the dependency-free structural smoke checks.
+
+
+## V12 responsive editing and install notes
+
+- Tap a text object on an opened template to replace its wording; use the Layers panel for detailed text styling and positioning.
+- Photo-ready template areas can be tapped to choose or replace a photo.
+- Layouts adapt across phone, tablet, desktop and large touch displays; actual compatibility still depends on the browser engine and device testing.
+- Install uses the browser PWA installation flow where supported. On iOS/iPadOS use Share → Add to Home Screen. A PWA install is not an Android APK; a native APK requires a separate Android packaging and signing workflow.
+
+
+## V13 deployment and security notes
+- V13 uses local system font stacks and a versioned service-worker cache.
+- The welcome screen supports reduced-motion preferences and can be skipped.
+- Deploy over HTTPS. Review the CSP before adding external services.
+- `_headers` and `.htaccess` are examples for compatible hosts; GitHub Pages does not configure response headers from these files.
+- Static frontend controls do not replace server-side authentication, authorization, rate limiting, secure storage or payment verification.
+- AdSense and affiliate integrations are documented in `MONETIZATION-READINESS.md` but are not active.
+
+
+## V14 launch scope
+
+App Flow Builder and Mobile Mockups are intentionally removed from the launch build. The first-run welcome is motion-led and responsive. Store Studio includes Google Play and Apple screenshot sizing presets and policy reminders; Icon Studio exports Google Play and Samsung Galaxy Store 512 px PNGs, Huawei AppGallery 512 px PNG, and an Apple 1024 px opaque RGB PNG, plus Android and modern iOS development packages. Presets are not policy certification: check the linked official requirements before publishing.
+
+## IconPark (V15)
+
+Open **Icon Packs** from the workspace navigation to browse a curated selection from the official ByteDance IconPark SVG package (`@icon-park/svg` 1.4.2). Select an icon to edit its vector paths and export SVG, PNG or browser-supported WebP. Attribution and license details are available from the footer's **Licenses** link. See `ICONPARK-INTEGRATION.md` for technical and security details.
+
+
+## V16 editor and project privacy
+
+The editor uses independent tools, canvas and inspector regions on desktop and touch-oriented panels on mobile. Save Project stores the editable document in the current browser profile using IndexedDB. The application has no authentication backend; local browser persistence is not account-level authorization. The Share action shares the public Edsizer app URL only. Installation UI is delegated to the browser; no custom install button is displayed.
+
+
+## V17 Store Studio
+
+V17 adds a dedicated local-first multi-slide Store Studio. Import up to 10 real app screenshots, reorder with drag/drop or arrow keys, edit each slide headline and supporting copy, apply a shared template/theme, choose an original vector device frame, inspect basic quality warnings, preview the full listing, save in IndexedDB and export individual PNG/JPEG/WebP files or a complete ZIP set. Store projects use the separate `store-studio-v17` IndexedDB key and are not cleared by service-worker cache updates. See `STORE-STUDIO-RESEARCH.md` for UX references and asset provenance.
+
+## V18 release notes
+
+V18 repairs Store Studio screenshot decoding/import feedback, enables per-slide image zoom and crop positioning, adds original generic laptop and multi-device mockups, improves touch scrolling, refreshes the PWA cache version, and adds launch-draft Privacy/Terms pages. Existing V17 Store Studio IndexedDB projects remain readable. See `CHANGELOG-V18.md`, `DEVICE-MOCKUP-SOURCES.md`, `TEMPLATE-LICENSE-REVIEW.md`, and `LAUNCH-READINESS-V18.md`.
+
+**Template licensing decision:** the 24 starter designs remain original Edsizer-authored editable layouts. The reviewed third-party free template sites did not grant safe redistribution rights for embedding their assets in an end-user editor, so those packs were not imported. Review `TEMPLATE-LICENSE-REVIEW.md` before adding any third-party pack.
+
+**Before launch:** complete the operator name/address/jurisdiction placeholders in `PRIVACY-POLICY.md` and `TERMS-OF-SERVICE.md`, confirm hosting/logging details, and obtain local legal review.
+
+
+## V19 release notes
+
+V19 fixes Store Studio live preview visibility and screenshot import feedback, improves image decoding, and prevents empty/new projects or opening tools from triggering unnecessary unsaved-work warnings. The Help page is now a guided onboarding centre. The Contact page has a branded WhatsApp-first support card, a message-preparation form, and Facebook/YouTube icons marked as not yet linked. Static asset URLs and the service-worker shell cache are versioned V19. See `CHANGELOG-V19.md`.
+
+Community push notifications are not active in this static release: a secure push subscription service, VAPID public key and sender backend are required before the app can request permission and deliver community announcements. No notification permission is requested and no unsolicited notifications are sent.

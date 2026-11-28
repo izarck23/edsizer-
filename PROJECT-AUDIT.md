@@ -120,3 +120,8 @@ Added a dedicated App Flow Builder workspace to the premium-upgrade source. It c
 ### Known boundaries
 
 The prototype canvas uses a 360 × 640 logical coordinate system. Imported images are proportionally contained. Hotspots are navigation overlays and transitions are preview animations; this module does not compile native apps or generate production code. Prototype state is in-memory for the active page session; users should export the ZIP for durable handoff.
+
+
+## V14 launch scope note
+
+The App Flow Builder and Mobile Mockups described in earlier audit sections are deferred and are not included in the V14 launch build. See CHANGELOG-V14.md for the current scope.

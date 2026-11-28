@@ -1,0 +1,7 @@
+IconPark
+Copyright 2019-present ByteDance Inc.
+Source: https://github.com/bytedance/IconPark
+Package: @icon-park/svg 1.4.2
+License: Apache License 2.0 (see licenses/ICONPARK-APACHE-2.0.txt)
+
+IconPark artwork is third-party artwork. Edsizer provides tools to browse, customize and export it; Edsizer does not claim authorship of the IconPark icons.

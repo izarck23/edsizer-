@@ -1,11 +1,12 @@
 /* Edsizer service worker — bump CACHE_VERSION when shipping a new release. */
 "use strict";
-const CACHE_VERSION = "edsizer-shell-v8";
+const CACHE_VERSION = "edsizer-shell-v19";
 const APP_SHELL = [
   "./index.html", "./manifest.json",
-  "./assets/css/style.css?v=8", "./assets/css/responsive.css?v=8", "./assets/css/polish.css?v=8",
-  "./assets/js/app.js?v=8", "./assets/js/pwa.js?v=8",
-  "./assets/icons/edsizer.svg", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"
+  "./assets/css/style.css?v=19", "./assets/css/responsive.css?v=19", "./assets/css/polish.css?v=19",
+  "./assets/js/app.js?v=19", "./assets/js/pwa.js?v=19", "./assets/js/iconpark.js?v=19", "./assets/css/iconpark.css?v=19", "./assets/css/store-studio.css?v=19",
+  "./assets/icons/edsizer.svg", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/icon-1024.png", "./assets/icons/favicon-64.png", "./assets/icons/apple-touch-icon-180.png",
+  "./assets/previews/templates.webp", "./assets/previews/editor.webp", "./assets/previews/projects.webp"
 ];
 
 self.addEventListener("install", (event) => {
@@ -14,11 +15,13 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(
-    keys.filter((key) => key.startsWith("edsizer-shell-") && key !== CACHE_VERSION)
-      .map((key) => caches.delete(key))
-  )));
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key.startsWith("edsizer-") && key !== CACHE_VERSION).map((key) => caches.delete(key)));
+    await self.clients.claim();
+    const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of clients) client.postMessage({ type: "EDSIZER_UPDATE_READY", version: CACHE_VERSION });
+  })());
 });
 
 self.addEventListener("fetch", (event) => {

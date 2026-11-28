@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Edsizer \u2014 Asset Studio",
+  "name": "Edsizer \u2014 Creative Asset Studio",
   "short_name": "Edsizer",
-  "description": "A local-first image, icon and app listing asset studio.",
+  "description": "A local-first creative studio for editable designs, image editing, app-store screenshots and platform icon assets.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -20,7 +20,7 @@
       "src": "assets/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "assets/icons/edsizer.svg",

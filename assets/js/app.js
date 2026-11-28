@@ -38,6 +38,9 @@
       zoom: 1,
       busy: false,
       board: [],
+      storeProject: null,
+      storeDirty: false,
+      storeSelected: 0,
       batch: [],
       brand: { name: "My product", primary: "#006a60", secondary: "#d9f2e7" }
     };
@@ -51,6 +54,9 @@
     let autosaveBusy = false;
     let autosaveQueued = false;
     let lastAutosaveAt = 0;
+    let editorDirty = false;
+    const layerImageCache = new Map();
+    let activeTemplateId = null;
 
     function createCanvas(width, height) {
       const result = document.createElement("canvas");
@@ -494,10 +500,30 @@ red = average + (red - average) * vibrance;
         context.translate(width * layer.x / 100, height * layer.y / 100);
         context.rotate(layer.rotation * Math.PI / 180);
 
-        if (layer.type === "text") {
+        if (layer.type === "image") {
+          let image = layerImageCache.get(layer.src);
+          if (!image && layer.src) {
+            image = new Image();
+            layerImageCache.set(layer.src, image);
+            image.onload = () => scheduleRender();
+            image.onerror = () => { layerImageCache.delete(layer.src); notify("This photo could not be loaded. Try another image."); };
+            image.src = layer.src;
+          }
+          if (image && image.complete && image.naturalWidth) {
+            drawFit(context, image, 0, 0, width * layer.width / 100, height * layer.height / 100, "cover");
+          } else {
+            context.fillStyle = "#e8ece8";
+            context.fillRect(0, 0, width * layer.width / 100, height * layer.height / 100);
+            context.strokeStyle = "#7d958c";
+            context.lineWidth = Math.max(2, width * .002);
+            context.strokeRect(0, 0, width * layer.width / 100, height * layer.height / 100);
+          }
+        } else if (layer.type === "text") {
           context.font = `700 ${width * layer.size / 100}px "Manrope", sans-serif`;
           context.textBaseline = "top";
           wrapText(context, layer.content, 0, 0, width * layer.width / 100, width * layer.size / 100 * 1.25);
+        } else if (layer.kind === "background") {
+          context.fillRect(0, 0, width * layer.width / 100, height * layer.height / 100);
         } else if (layer.kind === "ellipse") {
           context.beginPath();
           context.ellipse(
@@ -614,6 +640,43 @@ function refreshLayers() {
       }
      $("add-text").onclick = () => addLayer("text");
     $("add-shape").onclick = () => addLayer("shape");
+    $("add-photo").onclick = () => $("layer-image-input").click();
+    $("layer-image-input").addEventListener("change", async event => {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      try {
+        if (!file.type.startsWith("image/")) throw new Error("Choose a supported image file.");
+        const decoded = await decodeImage(file);
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(decoded.width, decoded.height));
+        const compact = createCanvas(Math.max(1, Math.round(decoded.width * scale)), Math.max(1, Math.round(decoded.height * scale)));
+        compact.getContext("2d").drawImage(decoded, 0, 0, compact.width, compact.height);
+        const src = compact.toDataURL("image/jpeg", .86);
+        mutate(() => {
+          const id = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
+          const photoSlots = {
+            "marketing-product": [53, 24, 39, 50], "marketing-sale": [48, 23, 44, 48],
+            "business-property": [48, 18, 46, 54], "food-restaurant": [48, 22, 44, 48],
+            "events-festival": [53, 24, 39, 50], "travel-escape": [53, 24, 39, 50],
+            "social-square": [52, 22, 40, 48], "social-story": [8, 50, 84, 30],
+            "flyer-event": [8, 20, 84, 42], "flyer-sale": [50, 22, 42, 48],
+            "business-promo": [52, 22, 40, 48], "business-menu": [52, 20, 40, 48],
+            "presentation-pitch": [68, 14, 27, 66], "presentation-report": [68, 14, 27, 66],
+            "document-resume": [62, 12, 31, 38], "app-launch": [58, 20, 34, 52]
+          };
+          const [x, y, width, height] = photoSlots[activeTemplateId] || [54, 28, 38, 48];
+          const selected = selectedLayer();
+          if (selected?.type === "image" && app.replacePhotoLayerId === selected.id) {
+            selected.src = src; selected.content = file.name.slice(0, 80); app.replacePhotoLayerId = null;
+          } else {
+            app.layers.splice(Math.min(3, app.layers.length), 0, { id, type: "image", src, content: file.name.slice(0, 80), kind: "photo", color: "#ffffff", x, y, width, height, size: 1, opacity: 100, rotation: 0, blend: "source-over" });
+            app.selectedLayer = id;
+          }
+        });
+        notify("Photo added as its own editable layer. Move, resize, rotate or adjust opacity in Layers.");
+      } catch (error) { notify(error.message || "Could not add that photo."); }
+    });
 
     for (const [id, key] of [
       ["layer-content", "content"],
@@ -845,336 +908,220 @@ function reorderLayer(direction) {
       return c;
     }
 
-    document.querySelectorAll("[data-template]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const kind = button.dataset.template;
-        setSource(buildStarterTemplate(kind), `${kind}-starter-template.png`);
-        switchWorkspace("editor");
-        notify("Starter template opened. Customize it in the editor.");
+    /* Built-in templates are assembled from real editor layers.
+       The background is the only flattened part; all typography and
+       decorative shapes remain independently editable in the Layers panel. */
+    function buildTemplateBackground(kind) {
+      const presets = {
+        finance: ["#092e37", "#126c70"], fitness: ["#172b22", "#7c9e56"],
+        commerce: ["#47352b", "#bd8d68"], travel: ["#103e5c", "#4da9b7"],
+        social: ["#3c1b53", "#c45e84"], launch: ["#111827", "#485a80"]
+      };
+      const colors = presets[kind] || presets.finance;
+      const width = 1080, height = kind === "launch" ? 1350 : 1920;
+      const canvas = createCanvas(width, height);
+      const context = canvas.getContext("2d");
+      const gradient = context.createLinearGradient(0, 0, width, height);
+      gradient.addColorStop(0, colors[0]);
+      gradient.addColorStop(1, colors[1]);
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, width, height);
+      return canvas;
+    }
+
+    function starterTemplateLayers(kind) {
+      const presets = {
+        finance: { brand: "ORBIT / FINANCE", tag: "YOUR MONEY, CLEARER", title: "Money\nwith a plan.", value: "$8,420.50", note: "A calmer view of your everyday finances.", cta: "VIEW YOUR OVERVIEW", accent: "#9fe0c5", card: "#ffffff" },
+        fitness: { brand: "PULSE / WELLNESS", tag: "SMALL STEPS. BIG ENERGY.", title: "Move with\npurpose.", value: "08:42 ACTIVE", note: "Build a routine that moves with you.", cta: "SEE TODAY'S PROGRESS", accent: "#d6f1a4", card: "#f5ffe9" },
+        commerce: { brand: "FORM / OBJECT", tag: "THE NEW EDITION", title: "Less, but\nbetter.", value: "OBJECTS FOR EVERYDAY LIVING", note: "Thoughtful essentials, made to last.", cta: "EXPLORE THE COLLECTION", accent: "#f3d4b5", card: "#fff5e9" },
+        travel: { brand: "WAYFARER / TRAVEL", tag: "GO A LITTLE FURTHER", title: "Find your\nnext escape.", value: "PLACES WORTH THE JOURNEY", note: "A fresh perspective is closer than you think.", cta: "DISCOVER DESTINATIONS", accent: "#b9eaf0", card: "#eafaff" },
+        social: { brand: "COMMON / COMMUNITY", tag: "MAKE SPACE FOR IDEAS", title: "Make it\nmatter.", value: "CREATE · SHARE · CONNECT", note: "Your next community starts with one idea.", cta: "JOIN THE COMMUNITY", accent: "#f7c3d7", card: "#fff0f6" },
+        launch: { brand: "NORTHSTAR / PRODUCT", tag: "INTRODUCING SOMETHING NEW", title: "Built for\nwhat's next.", value: "A SMARTER WAY TO WORK", note: "Bring your best ideas into focus.", cta: "MEET THE PRODUCT", accent: "#c9d7ff", card: "#f1f4ff" }
+      };
+      const p = presets[kind] || presets.finance;
+      const make = (id, type, content, x, y, width, height, size, color, kindName="rectangle", opacity=100) => ({
+        id, type, content, x, y, width, height, size, color, kind: kindName,
+        opacity, rotation: 0, blend: "source-over"
       });
+      return [
+        make("template-brand", "text", p.brand, 8, 6, 84, 7, 2.6, "#ffffff"),
+        make("template-orbit", "shape", "", 70, 10, 22, 13, 2, p.accent, "ellipse", 22),
+        make("template-tag", "text", p.tag, 8, 25, 84, 6, 2.2, p.accent),
+        make("template-headline", "text", p.title, 8, 32, 86, 27, 9.2, "#ffffff"),
+        make("template-accent", "shape", "", 8, 62, 18, 1.1, 2, p.accent, "rectangle"),
+        make("template-value", "text", p.value, 8, 66, 84, 8, 3.8, "#ffffff"),
+        make("template-note", "text", p.note, 8, 72, 82, 8, 2.8, "#ffffff"),
+        make("template-cta-card", "shape", "", 8, 81, 84, 11, 2, p.card, "rectangle", 96),
+        make("template-cta", "text", p.cta, 13, 85, 74, 5, 2.5, "#183b37"),
+        make("template-footer", "text", "DESIGNED IN EDSIZER  ·  MAKE IT YOURS", 8, 96, 84, 3, 1.6, "#ffffff")
+      ];
+    }
+
+    const templateLibrary = [
+      {id:"social-square",category:"social",title:"Bold social announcement",format:"Square post",w:1080,h:1080,colors:["#123f3a","#087f70"],accent:"#c8f2dc",brand:"YOUR BRAND",tag:"A NOTE FOR THE COMMUNITY",headline:"Big news.\nGood things ahead.",value:"MADE FOR YOUR NEXT CHAPTER",note:"Share what matters with a clear, confident message.",cta:"READ THE UPDATE",layout:"stack"},
+      {id:"social-story",photoReady:true,category:"social",title:"Story promotion",format:"Story · 9:16",w:1080,h:1920,colors:["#39214f","#a84e79"],accent:"#ffd2df",brand:"STUDIO / SOCIAL",tag:"JUST DROPPED",headline:"Your next\nfavourite thing.",value:"LIMITED RELEASE",note:"A little something worth stopping for.",cta:"TAP TO EXPLORE",layout:"center"},
+      {id:"social-quote",category:"social",title:"Editorial quote card",format:"Square post",w:1080,h:1080,colors:["#eee8dc","#d6c8b2"],accent:"#27665b",brand:"THE DAILY EDIT",tag:"A THOUGHT TO KEEP",headline:"Make room\nfor what matters.",value:"— YOUR NAME",note:"A simple reminder for today.",cta:"SAVE THIS NOTE",layout:"editorial",dark:true},
+      {id:"flyer-event",photoReady:true,category:"flyers",title:"Creative event poster",format:"Poster · 4:5",w:1080,h:1350,colors:["#171f35","#465b87"],accent:"#f7c96b",brand:"PRESENTED BY YOUR STUDIO",tag:"LIVE · MUSIC · IDEAS",headline:"The night\nis yours.",value:"FRIDAY · 7 PM · CITY HALL",note:"An evening of people, sound and fresh ideas.",cta:"GET YOUR TICKETS",layout:"poster"},
+      {id:"flyer-sale",category:"flyers",title:"Seasonal sale flyer",format:"Portrait · 4:5",w:1080,h:1350,colors:["#6b251f","#d66b45"],accent:"#ffe2a8",brand:"YOUR STORE",tag:"THE BIG SEASONAL EVENT",headline:"Good finds.\nBetter prices.",value:"UP TO 40% OFF",note:"Selected favourites, while stocks last.",cta:"SHOP THE SALE",layout:"sale"},
+      {id:"flyer-opening",category:"flyers",title:"Grand opening invite",format:"Square post",w:1080,h:1080,colors:["#1e554a","#8aa88a"],accent:"#f3e8ca",brand:"YOU ARE INVITED",tag:"A NEW SPACE · A NEW STORY",headline:"Come on in.",value:"OPENING DAY · 12 AUGUST",note:"Good people, thoughtful details and something new.",cta:"JOIN THE CELEBRATION",layout:"center"},
+      {id:"business-promo",category:"business",title:"Business service promotion",format:"Square post",w:1080,h:1080,colors:["#102f3b","#276b75"],accent:"#a8e0d2",brand:"YOUR BUSINESS",tag:"A BETTER WAY TO WORK",headline:"Make your\nnext move.",value:"STRATEGY · DESIGN · RESULTS",note:"Practical support for ambitious teams.",cta:"BOOK A CONSULTATION",layout:"business"},
+      {id:"business-menu",photoReady:true,category:"business",title:"Modern cafe menu",format:"Menu · 4:5",w:1080,h:1350,colors:["#f1e8d7","#d8c5a7"],accent:"#315c4c",brand:"THE LITTLE TABLE",tag:"FRESH · LOCAL · MADE WITH CARE",headline:"Good food.\nGood company.",value:"BRUNCH  ·  COFFEE  ·  BAKES",note:"House favourites, made fresh every day.",cta:"TODAY'S MENU",layout:"editorial",dark:true},
+      {id:"business-pricing",category:"business",title:"Services and pricing",format:"Portrait · 4:5",w:1080,h:1350,colors:["#26324c","#52688c"],accent:"#f1d79b",brand:"YOUR STUDIO",tag:"SIMPLE, CLEAR PACKAGES",headline:"Choose the\nright fit.",value:"STARTER  ·  GROWTH  ·  PREMIUM",note:"Transparent options for your next project.",cta:"ENQUIRE TODAY",layout:"pricing"},
+      {id:"presentation-pitch",category:"presentations",title:"Pitch deck cover",format:"Widescreen · 16:9",w:1920,h:1080,colors:["#142f37","#276c68"],accent:"#c4e7d5",brand:"COMPANY / PRESENTATION",tag:"THE OPPORTUNITY",headline:"A clearer path\nfrom idea to impact.",value:"INVESTOR PRESENTATION · 2026",note:"Prepared by your team.",cta:"LET'S BEGIN",layout:"wide"},
+      {id:"presentation-report",category:"presentations",title:"Report title slide",format:"Widescreen · 16:9",w:1920,h:1080,colors:["#f0eee7","#d6dfd4"],accent:"#17695e",brand:"INSIGHTS & RESEARCH",tag:"ANNUAL REVIEW",headline:"Progress with\npurpose.",value:"2026 IMPACT REPORT",note:"Key findings, progress and priorities.",cta:"READ THE REPORT",layout:"wide",dark:true},
+      {id:"presentation-portfolio",category:"presentations",title:"Portfolio introduction",format:"Widescreen · 16:9",w:1920,h:1080,colors:["#382e4d","#876b8d"],accent:"#f0d6b9",brand:"SELECTED WORK · 2024—26",tag:"DESIGNER / CREATIVE",headline:"Ideas made\nvisible.",value:"PORTFOLIO & CASE STUDIES",note:"A selection of work, process and outcomes.",cta:"EXPLORE THE WORK",layout:"wide"},
+      {id:"document-resume",category:"documents",title:"Professional CV cover",format:"A4 · Portrait",w:1240,h:1754,colors:["#e9eee8","#d5e1d9"],accent:"#1b6258",brand:"YOUR NAME",tag:"DESIGNATION / SPECIALISM",headline:"Thoughtful work.\nMeasurable impact.",value:"EXPERIENCE · SKILLS · SELECTED WORK",note:"A concise introduction to your professional story.",cta:"CONTACT DETAILS",layout:"resume",dark:true},
+      {id:"document-certificate",category:"documents",title:"Achievement certificate",format:"Landscape",w:1600,h:1131,colors:["#f3eddf","#dfd2b8"],accent:"#946d37",brand:"YOUR ORGANISATION",tag:"CERTIFICATE OF ACHIEVEMENT",headline:"Presented with\nappreciation.",value:"RECIPIENT'S NAME",note:"For dedication, contribution and outstanding work.",cta:"DATE  ·  SIGNATURE",layout:"certificate",dark:true},
+      {id:"document-invitation",category:"documents",title:"Minimal invitation",format:"Portrait · 4:5",w:1080,h:1350,colors:["#eee5dc","#d8c7ba"],accent:"#865b4a",brand:"TOGETHER WITH OUR FAMILIES",tag:"YOU ARE WARMLY INVITED",headline:"A day to\nremember.",value:"SATURDAY · 3 O'CLOCK",note:"Join us for a special celebration.",cta:"VENUE & RSVP",layout:"invitation",dark:true},
+      {id:"app-launch",photoReady:true,category:"app",title:"App launch announcement",format:"Portrait · 4:5",w:1080,h:1350,colors:["#102f3d","#1b7775"],accent:"#a9e7d4",brand:"YOUR APP",tag:"INTRODUCING SOMETHING NEW",headline:"A smarter way\nto get things done.",value:"AVAILABLE NOW",note:"A better everyday experience starts here.",cta:"DOWNLOAD THE APP",layout:"app"},
+      {id:"app-feature",category:"app",title:"Feature highlight card",format:"Square post",w:1080,h:1080,colors:["#e9f0eb","#d3e5dc"],accent:"#087467",brand:"PRODUCT UPDATE",tag:"MADE FOR YOUR WORKFLOW",headline:"Less busywork.\nMore progress.",value:"INTRODUCING SMART TOOLS",note:"Small details that make a meaningful difference.",cta:"DISCOVER FEATURES",layout:"feature",dark:true},
+      {id:"app-web-hero",category:"app",title:"Website hero banner",format:"Widescreen · 16:9",w:1920,h:1080,colors:["#222b45","#52658e"],accent:"#d2dcff",brand:"YOUR PRODUCT / PLATFORM",tag:"BUILT AROUND YOUR NEEDS",headline:"Make good work\nhappen faster.",value:"A SIMPLE PLATFORM FOR BIG IDEAS",note:"Bring your tools, team and next steps together.",cta:"GET STARTED",layout:"wide"},
+      {id:"marketing-product",photoReady:true,category:"marketing",title:"Luxury product campaign",format:"Portrait · 4:5",w:1080,h:1350,colors:["#211b19","#76604c"],accent:"#e8cda9",brand:"ATELIER / BEAUTY",tag:"THE DAILY RITUAL, REFINED",headline:"A softer kind\nof statement.",value:"DISCOVER THE COLLECTION",note:"Considered essentials for your everyday routine.",cta:"SHOP THE EDIT",layout:"editorial"},
+      {id:"marketing-sale",photoReady:true,category:"marketing",title:"Editorial sale campaign",format:"Portrait · 4:5",w:1080,h:1350,colors:["#f3e9dc","#d7bba5"],accent:"#a22c2a",brand:"THE STYLE DEPARTMENT",tag:"A LIMITED-TIME EDIT",headline:"Good taste.\nBetter prices.",value:"UP TO 50% OFF SELECTED PIECES",note:"A considered edit of pieces worth keeping.",cta:"SHOP NOW",layout:"sale",dark:true},
+      {id:"business-property",photoReady:true,category:"business",title:"Luxury property listing",format:"Portrait · 4:5",w:1080,h:1350,colors:["#101c2a","#47596b"],accent:"#d9bd8d",brand:"THE PROPERTY COLLECTION",tag:"NOW AVAILABLE · NAIROBI",headline:"Space to\ncall your own.",value:"4 BEDROOMS · PRIVATE GARDEN",note:"Architecture, light and room to live well.",cta:"ARRANGE A VIEWING",layout:"business"},
+      {id:"food-restaurant",photoReady:true,category:"food",title:"Restaurant signature menu",format:"Portrait · 4:5",w:1080,h:1350,colors:["#261d18","#70503b"],accent:"#e8bd78",brand:"SUNDAY TABLE",tag:"SEASONAL KITCHEN · EST. 2024",headline:"Made fresh.\nServed with love.",value:"BRUNCH · LUNCH · DINNER",note:"A little more care in every plate.",cta:"VIEW THE MENU",layout:"editorial"},
+      {id:"events-festival",photoReady:true,category:"events",title:"Live music festival poster",format:"Poster · 4:5",w:1080,h:1350,colors:["#100f20","#38285d"],accent:"#ffcf5c",brand:"AFTER DARK PRESENTS",tag:"LIVE MUSIC · ONE NIGHT ONLY",headline:"Feel the\nwhole sound.",value:"SATURDAY · 7:00 PM · CITY ARENA",note:"A night of new sounds and unforgettable energy.",cta:"GET TICKETS",layout:"poster"},
+      {id:"travel-escape",photoReady:true,category:"travel",title:"Destination escape campaign",format:"Portrait · 4:5",w:1080,h:1350,colors:["#102d3a","#347c82"],accent:"#f4d8a2",brand:"ELSEWHERE / TRAVEL",tag:"YOUR NEXT CHAPTER STARTS HERE",headline:"Somewhere\nbeyond ordinary.",value:"COASTAL ESCAPES · 2026",note:"Slow mornings, open horizons and room to breathe.",cta:"EXPLORE THE ESCAPE",layout:"wide"}
+    ];
+
+    let activeTemplateCategory = "all";
+    function renderTemplateLibrary() {
+      const grid = $("template-grid");
+      if (!grid) return;
+      const query = ($("template-search")?.value || "").trim().toLowerCase();
+      const visible = templateLibrary.filter(t => (activeTemplateCategory === "all" || t.category === activeTemplateCategory)
+        && `${t.title} ${t.category} ${t.format} ${t.id}`.toLowerCase().includes(query));
+      grid.replaceChildren();
+      visible.forEach(t => {
+        const card = document.createElement("button");
+        card.type = "button"; card.className = "template-card"; card.dataset.template = t.id;
+        const preview = document.createElement("div"); preview.className = `template-preview library-preview ${t.id}`;
+        preview.style.setProperty("--preview-a", t.colors[0]); preview.style.setProperty("--preview-b", t.colors[1]); preview.style.setProperty("--preview-accent", t.accent);
+        const tag = document.createElement("small"); tag.className = "preview-tag"; tag.textContent = t.tag;
+        const title = document.createElement("span"); title.textContent = t.headline.replace("\\n", "\n");
+        const value = document.createElement("b"); value.textContent = t.value;
+        const cta = document.createElement("i"); cta.textContent = t.cta;
+        preview.append(tag,title,value,cta);
+        const name = document.createElement("strong"); name.textContent = t.title;
+        const meta = document.createElement("small"); meta.textContent = `${t.category[0].toUpperCase()+t.category.slice(1)} · ${t.format} · editable layers`;
+        const action = document.createElement("em"); action.textContent = "Customize this design →";
+        card.append(preview,name,meta,action); grid.append(card);
+      });
+      $("template-empty").hidden = visible.length !== 0;
+      $("template-count").textContent = `${visible.length} OF ${templateLibrary.length} EDITABLE STARTERS`;
+    }
+
+    function makeTemplateLayers(t) {
+      const dark = !!t.dark;
+      const ink = dark ? "#183b35" : "#ffffff";
+      const muted = dark ? "#42665b" : "#ffffff";
+      const mk = (id,type,content,x,y,w,h,size,color,kind="rectangle",opacity=100) => ({id,type,content,x,y,width:w,height:h,size,color,kind,opacity,rotation:0,blend:"source-over"});
+      const wide = t.w > t.h;
+      const center = ["center","certificate","invitation"].includes(t.layout);
+      const photoReady = !!t.photoReady;
+      const textWidth = photoReady ? 42 : 84;
+      const layers = [
+        mk("tpl-background","shape","",0,0,100,100,1,t.colors[0],"background"),
+        mk("tpl-background-accent","shape","",wide?72:72,wide?8:7,wide?22:22,wide?84:20,1,t.colors[1],"ellipse",85),
+        ...(photoReady ? [
+          mk("tpl-photo-frame","shape","",52,23,41,53,1,"#ffffff","rectangle",24),
+          { ...mk("tpl-photo-slot","image","Tap to add your photo",52,23,41,53,1,"#e7ece8","photo",100), src:"" }
+        ] : []),
+        mk("tpl-brand","text",t.brand,center?10:8,center?8:6,84,5,2.2,ink),
+        mk("tpl-tag","text",t.tag,center?10:8,center?27:22,textWidth,5,1.9,t.accent),
+        mk("tpl-headline","text",t.headline,center?8:8,wide?34:(center?38:31),textWidth,wide?27:29,wide?7.3:8.4,ink),
+        mk("tpl-rule","shape","",center?40:8,wide?68:65,center?20:18,1.2,1,t.accent,"rectangle"),
+        mk("tpl-value","text",t.value,center?10:8,wide?73:70,textWidth,6,wide?2.9:3.2,ink),
+        mk("tpl-note","text",t.note,center?10:8,wide?80:77,textWidth,7,2.2,muted),
+        mk("tpl-cta-bg","shape","",center?28:8,wide?88:86,center?44:(photoReady?42:84),7,1,t.accent,"rectangle",96),
+        mk("tpl-cta","text",t.cta,center?32:12,wide?90:88,photoReady?38:76,4,2.1,dark?"#ffffff":"#183b35"),
+        mk("tpl-footer","text","EDITABLE DESIGN · MADE IN EDSIZER",8,96,84,2.5,1.3,muted)
+      ];
+      const extra = (id,x,y,w,h,color,kind="rectangle",opacity=100) => mk(id,"shape","",x,y,w,h,1,color,kind,opacity);
+      const compositions = {
+        sale: [extra("tpl-sale-burst",63,9,31,28,t.accent,"ellipse",38), extra("tpl-sale-band",8,58,84,5,t.accent,"rectangle",88)],
+        poster: [extra("tpl-poster-side",88,0,4,100,t.accent,"rectangle",90), extra("tpl-poster-orbit",67,8,25,18,t.accent,"ellipse",24)],
+        editorial: [extra("tpl-editorial-frame",4,4,92,92,t.accent,"rectangle",28), extra("tpl-editorial-dot",82,8,8,8,t.accent,"ellipse",90)],
+        wide: [extra("tpl-wide-panel",72,12,22,76,t.accent,"rectangle",24), extra("tpl-wide-orbit",75,18,17,32,t.accent,"ellipse",30)],
+        resume: [extra("tpl-resume-sidebar",0,0,29,100,t.accent,"rectangle",20), extra("tpl-resume-marker",8,16,13,1.2,t.accent)],
+        certificate: [extra("tpl-certificate-top",4,5,92,1,t.accent), extra("tpl-certificate-bottom",4,94,92,1,t.accent), extra("tpl-certificate-left",4,5,1,90,t.accent), extra("tpl-certificate-right",95,5,1,90,t.accent)],
+        invitation: [extra("tpl-invite-ornament",40,13,20,9,t.accent,"ellipse",35), extra("tpl-invite-rule",35,21,30,0.8,t.accent)],
+        pricing: [extra("tpl-price-card-one",8,58,25,18,t.accent,"rectangle",35), extra("tpl-price-card-two",37,58,25,18,t.accent,"rectangle",55), extra("tpl-price-card-three",66,58,26,18,t.accent,"rectangle",35)],
+        feature: [extra("tpl-feature-tile",66,15,25,25,t.accent,"rectangle",35), extra("tpl-feature-dot",74,23,9,9,t.accent,"ellipse",85)],
+        app: [extra("tpl-app-device",67,17,25,53,t.accent,"rectangle",40), extra("tpl-app-screen",70,21,19,45,"#ffffff","rectangle",32)],
+        business: [extra("tpl-business-bar",8,57,84,1.5,t.accent), extra("tpl-business-dot",77,10,14,14,t.accent,"ellipse",35)]
+      };
+      layers.splice(2,0,...(compositions[t.layout] || [extra("tpl-decorative-block",70,9,22,18,t.accent,"ellipse",28)]));
+      return layers;
+    }
+
+    function openLibraryTemplate(id) {
+      const t = templateLibrary.find(item => item.id === id);
+      if (!t) return false;
+      activeTemplateId = t.id;
+      const bg = createCanvas(t.w,t.h);
+      const ctx = bg.getContext("2d"); ctx.fillStyle = t.colors[0]; ctx.fillRect(0,0,t.w,t.h);
+      setSource(bg, `${t.id}-editable.png`);
+      app.layers = makeTemplateLayers(t);
+      app.selectedLayer = "tpl-headline";
+      app.tool = "size";
+      refreshLayers(); syncControls(); scheduleRender(); scheduleAutosave();
+      switchWorkspace("editor");
+      document.querySelector('[data-tool="layers"]')?.click();
+      notify(`${t.title} opened with ${app.layers.length} editable layers. Select an item in Layers to customize it.`);
+      return true;
+    }
+
+    $("template-search")?.addEventListener("input", renderTemplateLibrary);
+    $("template-filters")?.addEventListener("click", event => {
+      const button = event.target.closest("[data-template-filter]");
+      if (!button) return;
+      activeTemplateCategory = button.dataset.templateFilter;
+      $("template-filters").querySelectorAll(".template-filter").forEach(item => {
+        const active = item === button; item.classList.toggle("active",active); item.setAttribute("aria-pressed",String(active));
+      });
+      renderTemplateLibrary();
+    });
+    renderTemplateLibrary();
+
+    function openStarterTemplate(kind) {
+      if (openLibraryTemplate(kind)) return;
+      activeTemplateId = null;
+      setSource(buildTemplateBackground(kind), `${kind}-editable-template.png`);
+      app.layers = starterTemplateLayers(kind);
+      app.selectedLayer = "template-headline";
+      app.tool = "size";
+      refreshLayers();
+      syncControls();
+      scheduleRender();
+      scheduleAutosave();
+      switchWorkspace("editor");
+      document.querySelector('[data-tool="layers"]').click();
+      notify("Editable template opened. Select any text or shape in Layers to customize it.");
+    }
+
+    $("template-grid")?.addEventListener("click", event => {
+      const button = event.target.closest("[data-template]");
+      if (button) openStarterTemplate(button.dataset.template);
+    });
+    document.querySelectorAll("[data-template]:not(#template-grid [data-template])").forEach((button) => {
+      button.addEventListener("click", () => openStarterTemplate(button.dataset.template));
     });
     document.querySelectorAll("[data-go]").forEach((button) => {
       button.addEventListener("click", () => switchWorkspace(button.dataset.go));
     });
 
-    /* ==========================================================
-       14. APP FLOW BUILDER — local interactive prototype studio
-       ========================================================== */
-    const flow = { screens: [], selected: null, selectedHotspot: null, preview: false, sequence: 0, busy: false };
-
-    function flowId(prefix) {
-      flow.sequence += 1;
-      return `${prefix}-${Date.now().toString(36)}-${flow.sequence}`;
-    }
-
-    function flowScreenFromCanvas(kind, title) {
-      const source = buildStarterTemplate(kind || "finance");
-      const screenCanvas = createCanvas(360, 640);
-      const ctx = screenCanvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, 360, 640);
-      ctx.drawImage(source, 0, 0, 360, 640);
-      return { id: flowId("screen"), title: title || `${kind || "New"} screen`, kind: kind || "finance", canvas: screenCanvas, hotspots: [] };
-    }
-
-    function currentFlowScreen() {
-      return flow.screens.find((screen) => screen.id === flow.selected) || null;
-    }
-
-    function currentFlowHotspot() {
-      const screen = currentFlowScreen();
-      return screen?.hotspots.find((hotspot) => hotspot.id === flow.selectedHotspot) || null;
-    }
-
-    function flowEscape(value) {
-      return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-    }
-
-    function ensureFlowScreen() {
-      if (!flow.screens.length) {
-        const first = flowScreenFromCanvas("finance", "Home");
-        first.hotspots.push({ id: flowId("hotspot"), label: "View activity", x: 50, y: 83, to: "", transition: "slide" });
-        const second = flowScreenFromCanvas("fitness", "Activity");
-        const third = flowScreenFromCanvas("commerce", "Explore");
-        first.hotspots[0].to = second.id;
-        second.hotspots.push({ id: flowId("hotspot"), label: "Discover", x: 50, y: 83, to: third.id, transition: "fade" });
-        flow.screens.push(first, second, third);
-        flow.selected = first.id;
-      }
-    }
-
-    function selectFlowScreen(id) {
-      if (!flow.screens.some((screen) => screen.id === id)) return;
-      flow.selected = id;
-      flow.selectedHotspot = null;
-      renderFlowBuilder();
-    }
-
-    function addFlowScreen(kind, title) {
-      if (flow.screens.length >= 30) return notify("A prototype can contain up to 30 screens.");
-      const screen = flowScreenFromCanvas(kind || $("flow-template").value, title);
-      flow.screens.push(screen);
-      flow.selected = screen.id;
-      flow.selectedHotspot = null;
-      flow.preview = false;
-      renderFlowBuilder();
-      notify("Screen added to your prototype.");
-    }
-
-    function renderFlowBuilder() {
-      const selected = currentFlowScreen();
-      if (!selected) return;
-      $("flow-screen-count").textContent = flow.screens.length;
-      $("flow-current-title").textContent = selected.title;
-      $("flow-screen-name").value = selected.title;
-      $("flow-screen-list").replaceChildren();
-      flow.screens.forEach((screen, index) => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = `flow-screen-card${screen.id === selected.id ? " selected" : ""}`;
-        card.setAttribute("aria-pressed", String(screen.id === selected.id));
-        const thumb = document.createElement("canvas");
-        thumb.width = 54; thumb.height = 96;
-        thumb.getContext("2d").drawImage(screen.canvas, 0, 0, 54, 96);
-        const details = document.createElement("span");
-        details.className = "flow-screen-details";
-        const name = document.createElement("strong"); name.textContent = screen.title;
-        const meta = document.createElement("small"); meta.textContent = `${index + 1} · ${screen.hotspots.length} hotspot${screen.hotspots.length === 1 ? "" : "s"}`;
-        details.append(name, meta); card.append(thumb, details);
-        card.addEventListener("click", () => selectFlowScreen(screen.id));
-        $("flow-screen-list").append(card);
-      });
-
-      const deviceCanvas = $("flow-screen-canvas");
-      deviceCanvas.width = selected.canvas.width;
-      deviceCanvas.height = selected.canvas.height;
-      deviceCanvas.getContext("2d").drawImage(selected.canvas, 0, 0);
-      const hotspotLayer = $("flow-hotspots");
-      hotspotLayer.replaceChildren();
-      selected.hotspots.forEach((hotspot) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = `flow-hotspot${hotspot.id === flow.selectedHotspot ? " chosen" : ""}${flow.preview ? " is-preview" : ""}`;
-        button.style.left = `${hotspot.x}%`;
-        button.style.top = `${hotspot.y}%`;
-        button.textContent = hotspot.label || "Tap";
-        button.setAttribute("aria-label", `Hotspot ${hotspot.label || "Tap"}; destination ${flow.screens.find((item) => item.id === hotspot.to)?.title || "not set"}`);
-        button.addEventListener("click", (event) => {
-          event.stopPropagation();
-          if (flow.preview) {
-            const target = flow.screens.find((item) => item.id === hotspot.to);
-            if (!target) return notify("This hotspot has no valid destination.");
-            const transition = hotspot.transition;
-            const frame = $("flow-device-frame");
-            frame.dataset.transition = transition;
-            frame.classList.remove("flow-transition-run");
-            void frame.offsetWidth;
-            frame.classList.add("flow-transition-run");
-            selectFlowScreen(target.id);
-            return;
-          }
-          flow.selectedHotspot = hotspot.id;
-          renderFlowBuilder();
-        });
-        button.addEventListener("pointerdown", (event) => {
-          if (flow.preview || event.pointerType === "touch") return;
-          button.setPointerCapture?.(event.pointerId);
-          const rect = hotspotLayer.getBoundingClientRect();
-          const move = (moveEvent) => {
-            hotspot.x = Math.max(4, Math.min(96, ((moveEvent.clientX - rect.left) / rect.width) * 100));
-            hotspot.y = Math.max(4, Math.min(96, ((moveEvent.clientY - rect.top) / rect.height) * 100));
-            button.style.left = `${hotspot.x}%`; button.style.top = `${hotspot.y}%`;
-          };
-          const up = () => {
-            button.removeEventListener("pointermove", move);
-            button.removeEventListener("pointerup", up);
-            button.removeEventListener("pointercancel", up);
-            renderFlowMap();
-          };
-          button.addEventListener("pointermove", move);
-          button.addEventListener("pointerup", up);
-          button.addEventListener("pointercancel", up);
-        });
-        hotspotLayer.append(button);
-      });
-
-      const hotspot = currentFlowHotspot();
-      $("flow-hotspot-editor").hidden = !hotspot || flow.preview;
-      $("flow-add-hotspot").disabled = flow.preview;
-      $("flow-preview-toggle").textContent = flow.preview ? "✎ Edit prototype" : "▶ Preview app";
-      $("flow-screen-name").disabled = flow.preview;
-      $("flow-delete-screen").disabled = flow.screens.length <= 1 || flow.preview;
-      $("flow-duplicate-screen").disabled = flow.preview || flow.screens.length >= 30;
-      $("flow-create-screen").disabled = flow.preview || flow.screens.length >= 30;
-      $("flow-add-screen").disabled = flow.preview || flow.screens.length >= 30;
-      $("flow-stage-hint").textContent = flow.preview ? "Preview mode: tap a hotspot to follow the prototype." : "Select a hotspot to edit it, or add one to make this screen interactive.";
-      if (hotspot) {
-        $("flow-hotspot-label").value = hotspot.label;
-        $("flow-hotspot-transition").value = hotspot.transition;
-        const target = $("flow-hotspot-target");
-        target.replaceChildren();
-        flow.screens.filter((screen) => screen.id !== selected.id).forEach((screen) => {
-          const option = document.createElement("option"); option.value = screen.id; option.textContent = screen.title; target.append(option);
-        });
-        if (!flow.screens.some((screen) => screen.id === hotspot.to && screen.id !== selected.id)) hotspot.to = flow.screens.find((screen) => screen.id !== selected.id)?.id || "";
-        target.value = hotspot.to;
-        target.disabled = flow.screens.length < 2;
-      }
-      renderFlowConnections();
-      renderFlowMap();
-    }
-
-    function renderFlowConnections() {
-      const selected = currentFlowScreen();
-      const list = $("flow-connection-list");
-      list.replaceChildren();
-      if (!selected.hotspots.length) {
-        const empty = document.createElement("p"); empty.className = "hint"; empty.textContent = "No hotspots yet. Add one to create a navigation link."; list.append(empty); return;
-      }
-      selected.hotspots.forEach((hotspot) => {
-        const row = document.createElement("button"); row.type = "button";
-        row.className = `flow-connection${hotspot.id === flow.selectedHotspot ? " selected" : ""}`;
-        const target = flow.screens.find((screen) => screen.id === hotspot.to);
-        row.textContent = `${hotspot.label || "Tap"}  →  ${target?.title || "Choose destination"}`;
-        row.addEventListener("click", () => { flow.selectedHotspot = hotspot.id; renderFlowBuilder(); });
-        list.append(row);
-      });
-    }
-
-    function renderFlowMap() {
-      const map = $("flow-map"); map.replaceChildren();
-      flow.screens.forEach((screen, index) => {
-        const node = document.createElement("button"); node.type = "button";
-        node.className = `flow-map-node${screen.id === flow.selected ? " selected" : ""}`;
-        const number = document.createElement("span"); number.className = "flow-map-number"; number.textContent = String(index + 1).padStart(2, "0");
-        const title = document.createElement("strong"); title.textContent = screen.title;
-        const meta = document.createElement("small"); meta.textContent = `${screen.hotspots.length} outgoing link${screen.hotspots.length === 1 ? "" : "s"}`;
-        node.append(number, title, meta);
-        node.addEventListener("click", () => selectFlowScreen(screen.id));
-        map.append(node);
-      });
-      const links = document.createElement("div"); links.className = "flow-map-links";
-      flow.screens.forEach((screen) => screen.hotspots.forEach((hotspot) => {
-        const target = flow.screens.find((item) => item.id === hotspot.to);
-        const link = document.createElement("span"); link.textContent = `${screen.title}  →  ${target?.title || "Unlinked"} · ${hotspot.transition}`;
-        links.append(link);
-      }));
-      map.append(links);
-    }
-
-    function addFlowHotspot() {
-      const screen = currentFlowScreen();
-      if (!screen || flow.preview) return;
-      if (flow.screens.length < 2) return notify("Add a second screen before creating a navigation hotspot.");
-      if (screen.hotspots.length >= 12) return notify("Each screen supports up to 12 hotspots.");
-      const target = flow.screens.find((item) => item.id !== screen.id);
-      const hotspot = { id: flowId("hotspot"), label: `Button ${screen.hotspots.length + 1}`, x: 50, y: Math.max(12, 78 - screen.hotspots.length * 10), to: target.id, transition: "slide" };
-      screen.hotspots.push(hotspot);
-      flow.selectedHotspot = hotspot.id;
-      renderFlowBuilder();
-    }
-
-    $("flow-add-screen").addEventListener("click", () => addFlowScreen());
-    $("flow-create-screen").addEventListener("click", () => addFlowScreen($("flow-template").value));
-    $("flow-duplicate-screen").addEventListener("click", () => {
-      const screen = currentFlowScreen(); if (!screen || flow.screens.length >= 30) return;
-      const copy = { ...screen, id: flowId("screen"), title: `${screen.title} copy`, canvas: cloneCanvas(screen.canvas), hotspots: screen.hotspots.map((hotspot) => ({ ...hotspot, id: flowId("hotspot") })) };
-      flow.screens.push(copy); flow.selected = copy.id; flow.selectedHotspot = null; renderFlowBuilder();
-    });
-    $("flow-delete-screen").addEventListener("click", () => {
-      if (flow.screens.length <= 1) return notify("Keep at least one screen in your prototype.");
-      const removed = flow.selected;
-      flow.screens = flow.screens.filter((screen) => screen.id !== removed);
-      flow.screens.forEach((screen) => screen.hotspots.forEach((hotspot) => { if (hotspot.to === removed) hotspot.to = ""; }));
-      flow.selected = flow.screens[0].id; flow.selectedHotspot = null; renderFlowBuilder();
-    });
-    $("flow-screen-name").addEventListener("input", (event) => {
-      const screen = currentFlowScreen(); if (!screen) return;
-      screen.title = event.target.value.slice(0, 48) || "Untitled screen";
-      $("flow-current-title").textContent = screen.title; renderFlowMap(); renderFlowConnections();
-      document.querySelectorAll(".flow-screen-card").forEach((card, index) => { if (flow.screens[index]?.id === screen.id) card.querySelector("strong").textContent = screen.title; });
-    });
-    $("flow-add-hotspot").addEventListener("click", addFlowHotspot);
-    $("flow-hotspot-label").addEventListener("input", (event) => { const hotspot = currentFlowHotspot(); if (hotspot) { hotspot.label = event.target.value.slice(0, 32); renderFlowConnections(); const button = [...$("flow-hotspots").children].find((item) => item.classList.contains("chosen")); if (button) button.textContent = hotspot.label || "Tap"; } });
-    $("flow-hotspot-target").addEventListener("change", (event) => { const hotspot = currentFlowHotspot(); if (hotspot) { hotspot.to = event.target.value; renderFlowConnections(); renderFlowMap(); } });
-    $("flow-hotspot-transition").addEventListener("change", (event) => { const hotspot = currentFlowHotspot(); if (hotspot) { hotspot.transition = event.target.value; renderFlowConnections(); renderFlowMap(); } });
-    $("flow-hotspot-delete").addEventListener("click", () => { const screen = currentFlowScreen(); if (!screen) return; screen.hotspots = screen.hotspots.filter((item) => item.id !== flow.selectedHotspot); flow.selectedHotspot = null; renderFlowBuilder(); });
-    [["left",-3,0],["right",3,0],["up",0,-3],["down",0,3]].forEach(([direction, dx, dy]) => {
-      $(`flow-hotspot-${direction}`).addEventListener("click", () => { const hotspot = currentFlowHotspot(); if (!hotspot) return; hotspot.x = Math.max(4, Math.min(96, hotspot.x + dx)); hotspot.y = Math.max(4, Math.min(96, hotspot.y + dy)); renderFlowBuilder(); });
-    });
-    $("flow-preview-toggle").addEventListener("click", () => { flow.preview = !flow.preview; flow.selectedHotspot = null; renderFlowBuilder(); });
-    $("flow-device").addEventListener("change", (event) => $("flow-device-frame").dataset.device = event.target.value);
-
-    async function exportFlowScreenSet() {
-      if (flow.busy) return;
-      flow.busy = true;
-      const button = $("flow-export"); button.disabled = true;
-      try {
-        const entries = [];
-        const manifest = { app: "Edsizer App Flow", version: 1, canvas: { width: 360, height: 640 }, screens: [] };
-        for (let index = 0; index < flow.screens.length; index += 1) {
-          const screen = flow.screens[index];
-          const filename = `${String(index + 1).padStart(2, "0")}-${safeName(screen.title)}.png`;
-          entries.push({ name: `screens/${filename}`, blob: await toBlob(screen.canvas, "image/png") });
-          manifest.screens.push({ id: screen.id, name: screen.title, image: `screens/${filename}`, hotspots: screen.hotspots.map(({ label, x, y, to, transition }) => ({ label, x, y, destination: flow.screens.find((item) => item.id === to)?.title || null, destinationId: to || null, transition })) });
-        }
-        entries.push(textEntry("prototype/flow.json", JSON.stringify(manifest, null, 2)));
-        entries.push(textEntry("README.txt", "Edsizer App Flow export\n\nScreens are exported as 360 × 640 PNG files. flow.json describes each screen and its clickable hotspot destinations, positions (percent), and transition types.\n\nTransitions: slide, fade, modal, instant. This is a design handoff package, not a native app or compiled prototype.\n"));
-        download(await createZIP(entries), "edsizer-app-flow-screen-set.zip");
-        notify(`Exported ${flow.screens.length} screens and navigation manifest.`);
-      } catch (error) {
-        notify(error.message || "Could not export the screen set.");
-      } finally { flow.busy = false; button.disabled = false; }
-    }
-    $("flow-export").addEventListener("click", exportFlowScreenSet);
-    $("flow-import-button").addEventListener("click", () => $("flow-import-image").click());
-    $("flow-import-image").addEventListener("change", async (event) => {
-      const file = event.target.files?.[0];
-      event.target.value = "";
-      if (!file) return;
-      if (!file.type.startsWith("image/") || file.size > LIMITS.file) return notify("Choose an image smaller than 25 MB.");
-      let bitmap;
-      try {
-        if ("createImageBitmap" in window) bitmap = await createImageBitmap(file);
-        else {
-          bitmap = await new Promise((resolve, reject) => {
-            const image = new Image();
-            const url = URL.createObjectURL(file);
-            image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
-            image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("This image could not be decoded.")); };
-            image.src = url;
-          });
-        }
-        if (!validSize(bitmap.width, bitmap.height)) throw new Error("Image dimensions exceed the 8192 px side or 16 MP limit.");
-        if (flow.screens.length >= 30) throw new Error("A prototype can contain up to 30 screens.");
-        const screenCanvas = createCanvas(360, 640);
-        const context = screenCanvas.getContext("2d");
-        context.fillStyle = "#ffffff"; context.fillRect(0, 0, 360, 640);
-        const scale = Math.min(360 / bitmap.width, 640 / bitmap.height);
-        const width = bitmap.width * scale, height = bitmap.height * scale;
-        context.drawImage(bitmap, (360 - width) / 2, (640 - height) / 2, width, height);
-        if (typeof bitmap.close === "function") bitmap.close();
-        const screen = { id: flowId("screen"), title: file.name.replace(/\.[^.]+$/, "").slice(0, 48) || "Imported screen", kind: "imported", canvas: screenCanvas, hotspots: [] };
-        flow.screens.push(screen); flow.selected = screen.id; flow.selectedHotspot = null; flow.preview = false;
-        renderFlowBuilder(); notify("Image imported as a new prototype screen.");
-      } catch (error) { if (bitmap?.close) bitmap.close(); notify(error.message || "Image import failed."); }
-    });
-
-    /* Flow workspace is isolated from the image editor's source/canvas state. */
-    ensureFlowScreen();
-
-
     const workspaceTitles = {
       home: ["Your creative workspace.", "A focused home for every stage of your product visuals."],
       templates: ["Start with a proven layout.", "Editable starter designs for mobile products and launch campaigns."],
-      mockups: ["See your app on a screen.", "Explore mobile screen concepts and customize their artwork."],
-      flow: ["Build an interactive app journey.", "Connect screens, configure hotspots and export a complete prototype handoff."],
       editor: ["Your everyday image studio.", "Precise tools. Flexible output. A little less repetition."],
-      store: ["A launch worth looking at.", "Compose a screenshot sequence that tells your product story."],
       icons: ["Small artwork. Lasting identity.", "From favicon to launcher: assets that belong together."],
+      iconpark: ["Find an icon. Make it yours.", "Browse official IconPark artwork and customize editable SVG vectors."],
+      licenses: ["Open-source licenses.", "Attribution and third-party license information for Edsizer assets."],
       batch: ["One workflow. Many images.", "Resize, convert, and package without uploading your files."],
       projects: ["Keep your work. Keep your style.", "Editable backups and a local Brand Kit."],
       integrations: ["Build the product honestly.", "Infrastructure requirements for the remaining premium capabilities."],
+      store: ["Store Studio.", "Build a consistent, professional screenshot set for your app listing."],
       help: ["Help center.", "Quick answers and practical guidance."],
       contact: ["Contact Edsizer.", "Send a question, report an issue or discuss a partnership."],
       privacy: ["Privacy policy.", "How local editing, browser storage and contact links work."],
@@ -1183,6 +1130,9 @@ function reorderLayer(direction) {
 
     function switchWorkspace(workspace) {
       if (!workspaceTitles[workspace]) return;
+      if (app.workspace === "store" && workspace !== "store" && app.storeDirty) {
+        if (!confirm("Store Studio has unsaved changes. Leave without saving?")) return;
+      }
       app.workspace = workspace;
       document.body.dataset.workspace = workspace;
       const moreMenu = $("mobile-more-menu");
@@ -1192,15 +1142,16 @@ function reorderLayer(direction) {
         moreTrigger.setAttribute("aria-expanded", "false");
       }
       app.zoom = 1;
-      const editing = ["editor", "store", "icons"].includes(workspace);
+      const editing = ["editor", "icons"].includes(workspace);
 
       $("home-page").hidden = workspace !== "home";
+      $("iconpark-page").hidden = workspace !== "iconpark";
+      $("licenses-page").hidden = workspace !== "licenses";
+      if (workspace === "iconpark" && window.EdsizerIconPark) window.EdsizerIconPark.open();
       $("templates-page").hidden = workspace !== "templates";
-      $("mockups-page").hidden = workspace !== "mockups";
-      $("flow-page").hidden = workspace !== "flow";
-      if (workspace === "flow") renderFlowBuilder();
 
       $("editor-page").hidden = !editing;
+      $("store-studio-page").hidden = workspace !== "store";
       $("batch-page").hidden = workspace !== "batch";
       $("projects-page").hidden = workspace !== "projects";
       $("integrations-page").hidden = workspace !== "integrations";
@@ -1210,6 +1161,17 @@ function reorderLayer(direction) {
       $("icon-panel").hidden = workspace !== "icons";
       $("workspace-title").textContent = workspaceTitles[workspace][0];
       $("workspace-subtitle").textContent = workspaceTitles[workspace][1];
+      const saveButton = $("project-save");
+      if (saveButton) {
+        const showSave = workspace === "editor" ? !!app.source : workspace === "store" ? !!app.storeProject : false;
+        saveButton.hidden = !showSave;
+        const saveLabel = saveButton.querySelector("span");
+        if (saveLabel) saveLabel.textContent = "Save Project";
+      }
+      const openImageButton = $("open-image");
+      if (openImageButton) openImageButton.hidden = workspace === "store";
+      const exportButton = $("header-export");
+      if (exportButton) exportButton.hidden = workspace === "store";
 
       document.querySelectorAll("[data-workspace]").forEach((button) => {
         const active = button.dataset.workspace === workspace;
@@ -1217,7 +1179,7 @@ function reorderLayer(direction) {
         button.setAttribute("aria-current", active ? "page" : "false");
       });
       if (moreTrigger) {
-        const secondaryWorkspace = !["home", "templates", "mockups", "flow", "editor"].includes(workspace);
+        const secondaryWorkspace = !["home", "templates", "editor"].includes(workspace);
         moreTrigger.classList.toggle("active", secondaryWorkspace);
         moreTrigger.setAttribute("aria-current", secondaryWorkspace ? "page" : "false");
       }
@@ -1296,6 +1258,10 @@ function reorderLayer(direction) {
     $("zoom-in").onclick = () => { app.zoom = Math.min(5, app.zoom * 1.25); scheduleRender(); };
     $("zoom-out").onclick = () => { app.zoom = Math.max(.25, app.zoom / 1.25); scheduleRender(); };
     $("zoom-fit").onclick = () => { app.zoom = 1; scheduleRender(); };
+    const zoomStage=$("stage");const touchPointers=new Map();let pinchStart=null;
+    zoomStage.addEventListener("pointerdown",event=>{if(event.pointerType!=="touch"||app.workspace!=="editor"||["crop","brush"].includes(app.tool))return;touchPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(typeof zoomStage.setPointerCapture==="function")zoomStage.setPointerCapture(event.pointerId);if(touchPointers.size===2){const pts=[...touchPointers.values()];pinchStart={distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:app.zoom};event.preventDefault();}});
+    zoomStage.addEventListener("pointermove",event=>{if(!touchPointers.has(event.pointerId))return;const previous=touchPointers.get(event.pointerId);touchPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(touchPointers.size>=2&&pinchStart){const pts=[...touchPointers.values()],distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);app.zoom=Math.max(.25,Math.min(5,pinchStart.zoom*distance/Math.max(1,pinchStart.distance)));scheduleRender();event.preventDefault();}else if(touchPointers.size===1&&app.zoom>1){zoomStage.scrollLeft+=previous.x-event.clientX;zoomStage.scrollTop+=previous.y-event.clientY;event.preventDefault();}});
+    ["pointerup","pointercancel","lostpointercapture"].forEach(type=>zoomStage.addEventListener(type,event=>{touchPointers.delete(event.pointerId);if(touchPointers.size<2)pinchStart=null;}));
 
     /* ==========================================================
        06. FILE INPUT, GEOMETRY & MANUAL ERASE
@@ -1306,7 +1272,14 @@ function reorderLayer(direction) {
       if (!file.type.startsWith("image/") && !/\.(png|jpe?g|webp|avif|gif|bmp|svg|ico)$/i.test(file.name)) {
         throw new Error("Choose an image file.");
       }
-const url = URL.createObjectURL(file);
+let imageFile = file;
+      if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name)) {
+        if (typeof window.EdsizerSanitizeSvg !== "function") throw new Error("SVG security tools are unavailable. Refresh Edsizer and try again.");
+        const rawSvg = await file.text();
+        const cleanSvg = window.EdsizerSanitizeSvg(rawSvg);
+        imageFile = new Blob([cleanSvg], { type: "image/svg+xml" });
+      }
+      const url = URL.createObjectURL(imageFile);
 
       try {
         const image = new Image();
@@ -1487,6 +1460,9 @@ function setSource(image, filename) {
       const height = Number($("crop-h").value);
 
       $("crop-box").hidden = false;
+      if (!$("crop-box").children.length) {
+        ["nw","ne","se","sw"].forEach((corner) => { const handle=document.createElement("span"); handle.className="crop-handle crop-handle-"+corner; handle.dataset.handle=corner; handle.setAttribute("role","button"); handle.setAttribute("aria-label",`Resize crop ${corner.toUpperCase()} corner`); handle.tabIndex=0; $("crop-box").append(handle); });
+      }
       Object.assign($("crop-box").style, {
         left: x / app.source.width * 100 + "%",
         top: y / app.source.height * 100 + "%",
@@ -1495,6 +1471,24 @@ function setSource(image, filename) {
       });
     }
 ["crop-x", "crop-y", "crop-w", "crop-h"].forEach((id) => $(id).oninput = showCrop);
+    let cropHandleGesture = null;
+    $("crop-box").addEventListener("pointerdown", (event) => {
+      const handle=event.target.closest("[data-handle]"); if(!handle||!app.source)return;
+      event.preventDefault();event.stopPropagation();const x=Number($("crop-x").value),y=Number($("crop-y").value),w=Number($("crop-w").value),h=Number($("crop-h").value);
+      cropHandleGesture={pointerId:event.pointerId,corner:handle.dataset.handle,left:x,top:y,right:x+w,bottom:y+h};handle.setPointerCapture(event.pointerId);
+    });
+    $("crop-box").addEventListener("keydown",(event)=>{const handle=event.target.closest("[data-handle]");if(!handle||!app.source||!event.key.startsWith("Arrow"))return;event.preventDefault();const step=event.shiftKey?10:1;let x=Number($("crop-x").value),y=Number($("crop-y").value),w=Number($("crop-w").value),h=Number($("crop-h").value);const corner=handle.dataset.handle;let dx=event.key==="ArrowLeft"?-step:event.key==="ArrowRight"?step:0;let dy=event.key==="ArrowUp"?-step:event.key==="ArrowDown"?step:0;if(corner.includes("w")){const right=x+w;x=Math.max(0,Math.min(right-1,x+dx));w=right-x;}else if(corner.includes("e")){w=Math.max(1,Math.min(app.source.width-x,w+dx));}if(corner.includes("n")){const bottom=y+h;y=Math.max(0,Math.min(bottom-1,y+dy));h=bottom-y;}else if(corner.includes("s")){h=Math.max(1,Math.min(app.source.height-y,h+dy));}$("crop-x").value=x;$("crop-y").value=y;$("crop-w").value=w;$("crop-h").value=h;showCrop();handle.focus();});
+    document.addEventListener("pointermove",(event)=>{if(!cropHandleGesture||event.pointerId!==cropHandleGesture.pointerId)return;event.preventDefault();const p=imagePoint(event),g=cropHandleGesture,min=1;let x=g.left,y=g.top,w=g.right-g.left,h=g.bottom-g.top;
+      if(g.corner==="nw"){x=Math.min(g.right-min,Math.max(0,p.x));y=Math.min(g.bottom-min,Math.max(0,p.y));w=g.right-x;h=g.bottom-y;}
+      if(g.corner==="ne"){y=Math.min(g.bottom-min,Math.max(0,p.y));w=Math.max(min,Math.min(app.source.width-g.left,p.x-g.left));h=g.bottom-y;}
+      if(g.corner==="se"){w=Math.max(min,Math.min(app.source.width-g.left,p.x-g.left));h=Math.max(min,Math.min(app.source.height-g.top,p.y-g.top));}
+      if(g.corner==="sw"){x=Math.min(g.right-min,Math.max(0,p.x));w=g.right-x;h=Math.max(min,Math.min(app.source.height-g.top,p.y-g.top));}
+      $("crop-x").value=Math.floor(x);$("crop-y").value=Math.floor(y);$("crop-w").value=Math.max(1,Math.floor(w));$("crop-h").value=Math.max(1,Math.floor(h));showCrop();
+    },{passive:false});
+    document.addEventListener("pointerup",(event)=>{if(cropHandleGesture&&event.pointerId===cropHandleGesture.pointerId)cropHandleGesture=null;});
+    document.addEventListener("pointercancel",()=>{cropHandleGesture=null;});
+    function resetCropRegion(){if(!app.source)return;$("crop-x").value=0;$("crop-y").value=0;$("crop-w").value=app.source.width;$("crop-h").value=app.source.height;showCrop();}
+    $("crop-reset").addEventListener("click",resetCropRegion);$("crop-fit").addEventListener("click",resetCropRegion);$("crop-cancel").addEventListener("click",()=>{clearCrop();notify("Crop selection cancelled.");});
 
     function eraseStroke(point) {
       const context = app.source.getContext("2d");
@@ -1512,7 +1506,36 @@ function setSource(image, filename) {
       scheduleRender();
            }
      canvas.addEventListener("pointerdown", (event) => {
-      if (!app.source || app.workspace !== "editor" || !["crop", "brush"].includes(app.tool)) return;
+      if (!app.source || app.workspace !== "editor") return;
+      // Template text is directly editable: tap/click the text on the canvas
+      // to select it and open a simple replacement prompt.
+      if (activeTemplateId && !["crop", "brush"].includes(app.tool)) {
+        const point = imagePoint(event);
+        const photoSlot = [...app.layers].reverse().find(layer => layer.type === "image" &&
+          point.x >= app.source.width * layer.x / 100 && point.x <= app.source.width * (layer.x + layer.width) / 100 &&
+          point.y >= app.source.height * layer.y / 100 && point.y <= app.source.height * (layer.y + layer.height) / 100);
+        if (photoSlot) {
+          event.preventDefault(); app.selectedLayer = photoSlot.id; app.replacePhotoLayerId = photoSlot.id; refreshLayers();
+          $("layer-image-input").click(); return;
+        }
+        const hit = [...app.layers].reverse().find(layer => layer.type === "text" &&
+          point.x >= app.source.width * layer.x / 100 && point.x <= app.source.width * (layer.x + layer.width) / 100 &&
+          point.y >= app.source.height * layer.y / 100 && point.y <= app.source.height * (layer.y + layer.height) / 100);
+        if (hit) {
+          event.preventDefault();
+          app.selectedLayer = hit.id;
+          refreshLayers();
+          const replacement = window.prompt("Replace this text", hit.content);
+          if (replacement !== null) {
+            recordHistory();
+            hit.content = replacement.slice(0, 1000);
+            refreshLayers(); scheduleRender(); scheduleAutosave();
+            notify("Text updated. You can continue editing it in the Layers panel.");
+          }
+          return;
+        }
+      }
+      if (!["crop", "brush"].includes(app.tool)) return;
 
       event.preventDefault();
       canvas.setPointerCapture(event.pointerId);
@@ -1543,8 +1566,10 @@ function setSource(image, filename) {
     });
 
     function endGesture() {
+      const changed = gesture?.tool === "brush";
       gesture = null;
       lastBrushPoint = null;
+      if (changed) scheduleAutosave();
     }
 
     canvas.addEventListener("pointerup", endGesture);
@@ -1778,6 +1803,27 @@ const end = new Uint8Array(22);
     function textEntry(name, content) {
       return { name, blob: new Blob([content], { type: "text/plain" }) };
      }
+    async function encodeOpaquePNG(source) {
+      if (typeof CompressionStream !== "function") throw new Error("This browser cannot create RGB-only PNG files. Use a current Chrome, Edge or Safari browser.");
+      const width = source.width, height = source.height;
+      const rgba = source.getContext("2d").getImageData(0, 0, width, height).data;
+      const raw = new Uint8Array(height * (width * 3 + 1));
+      for (let y = 0; y < height; y++) {
+        const row = y * (width * 3 + 1), src = y * width * 4;
+        raw[row] = 0;
+        for (let x = 0; x < width; x++) {
+          const si = src + x * 4, di = row + 1 + x * 3;
+          raw[di] = rgba[si]; raw[di + 1] = rgba[si + 1]; raw[di + 2] = rgba[si + 2];
+        }
+      }
+      const compressed = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+      const table = encodeOpaquePNG.crcTable || (encodeOpaquePNG.crcTable = Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;return c>>>0;}));
+      const crc = bytes => { let c=0xffffffff; for(const b of bytes)c=table[(c^b)&255]^(c>>>8); return (c^0xffffffff)>>>0; };
+      const chunk = (type,data) => { const out=new Uint8Array(12+data.length), view=new DataView(out.buffer); view.setUint32(0,data.length); out.set(new TextEncoder().encode(type),4); out.set(data,8); view.setUint32(8+data.length,crc(out.subarray(4,8+data.length))); return out; };
+      const ihdr=new Uint8Array(13), view=new DataView(ihdr.buffer); view.setUint32(0,width); view.setUint32(4,height); ihdr[8]=8; ihdr[9]=2;
+      return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),chunk("IHDR",ihdr),chunk("IDAT",compressed),chunk("IEND",new Uint8Array())],{type:"image/png"});
+    }
+
  /* ==========================================================
        09. ICON DEVELOPMENT PACKAGES
        ========================================================== */
@@ -1803,6 +1849,28 @@ const end = new Uint8Array(22);
 
       showDialog("Recognizability check", wall);
     };
+
+    $("icon-download-play").onclick = () => packageTask(async () => {
+      const image = renderIcon(imageWithLayers(false), 512, false);
+      const blob = await toBlob(image, "image/png");
+      if (blob.size > 1024 * 1024) throw new Error("Google Play icon exceeds 1 MB. Simplify the artwork or reduce fine detail, then export again.");
+      download(blob, `${safeName(app.filename)}-google-play-512.png`);
+    });
+    $("icon-download-galaxy").onclick = () => packageTask(async () => {
+      const blob = await toBlob(renderIcon(imageWithLayers(false), 512, false), "image/png");
+      if (blob.size > 1024 * 1024) throw new Error("Samsung Galaxy Store icon exceeds 1 MB. Simplify the artwork and retry.");
+      download(blob, `${safeName(app.filename)}-galaxy-store-512.png`);
+    });
+    $("icon-download-huawei").onclick = () => packageTask(async () => {
+      const blob = await toBlob(renderIcon(imageWithLayers(false), 512, false), "image/png");
+      if (blob.size > 2 * 1024 * 1024) throw new Error("Huawei AppGallery icon exceeds 2 MB. Simplify the artwork and retry.");
+      download(blob, `${safeName(app.filename)}-appgallery-512.png`);
+    });
+    $("icon-download-apple").onclick = () => packageTask(async () => {
+      const image = renderIcon(imageWithLayers(false), 1024, false);
+      const blob = await encodeOpaquePNG(image);
+      download(blob, `${safeName(app.filename)}-apple-app-store-1024.png`);
+    });
 
     async function packageTask(callback) {
       if (!requireImage() || app.busy) return;
@@ -1844,7 +1912,15 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
         }))
       }, null, 2)));
 
-      entries.push(textEntry("README.txt", "Starter web icon package. Add a same-origin service worker and validate the manifest before offering offline installation."));
+      const playIcon = await toBlob(renderIcon(image, 512, false), "image/png");
+      if (playIcon.size > 1024 * 1024) throw new Error("Google Play 512 px icon exceeds the 1 MB listing limit. Simplify the artwork before packaging.");
+      entries.push({name:"store/google-play-icon-512.png",blob:playIcon});
+      entries.push({name:"store/samsung-galaxy-store-icon-512.png",blob:playIcon});
+      const huaweiIcon = await toBlob(renderIcon(image,512,false), "image/png");
+      if (huaweiIcon.size > 2 * 1024 * 1024) throw new Error("Huawei AppGallery 512 px icon exceeds 2 MB.");
+      entries.push({name:"store/huawei-appgallery-icon-512.png",blob:huaweiIcon});
+      entries.push({name:"store/apple-app-store-icon-1024.png",blob:await encodeOpaquePNG(renderIcon(image,1024,false))});
+      entries.push(textEntry("README.txt", "Web and store icon package. Google Play and Samsung Galaxy Store icon: 512x512 PNG, maximum 1 MB. Huawei AppGallery Android icon: 512x512 PNG, maximum 2 MB. Apple App Store marketing icon: 1024x1024 RGB PNG with no alpha channel. Android adaptive launcher resources and iOS Xcode catalogs are separate platform packages; validate each in its target toolchain."));
       download(await createZIP(entries), `${safeName(app.filename)}-web-icons.zip`);
     });
 
@@ -1863,7 +1939,7 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
         const foreground = createCanvas(foregroundSize, foregroundSize);
 
         // Adaptive foreground art is centered within the extended 108 dp layer.
-        const inset = foregroundSize * .23;
+        const inset = foregroundSize * .194;
         drawFit(
           foreground.getContext("2d"),
           image,
@@ -1883,13 +1959,19 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
         });
       }
 
+      const playListingIcon = await toBlob(renderIcon(image, 512, false), "image/png");
+      if (playListingIcon.size > 1024 * 1024) throw new Error("Google Play listing icon exceeds 1 MB. Simplify the artwork and retry.");
+      entries.push({name:"store/google-play-icon-512.png",blob:playListingIcon});
+      entries.push({name:"store/samsung-galaxy-store-icon-512.png",blob:playListingIcon});
+      entries.push({name:"store/huawei-appgallery-icon-512.png",blob:playListingIcon});
+
       const adaptiveXML = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n  <background android:drawable="@color/ic_launcher_background"/>\n  <foreground android:drawable="@drawable/ic_launcher_foreground"/>\n</adaptive-icon>';
 
       entries.push(
         textEntry("res/mipmap-anydpi-v26/ic_launcher.xml", adaptiveXML),
         textEntry("res/mipmap-anydpi-v26/ic_launcher_round.xml", adaptiveXML),
         textEntry("res/values/icon_colors.xml", `<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">${$("icon-background").value}</color></resources>`),
-        textEntry("README.txt", "Merge res/ into your Android app resources. Configure android:icon in AndroidManifest.xml. Test circles, squircles, rounded squares and manufacturer launcher masks. Monochrome themed-icon resources are not included. Opaque source artwork may appear as a rectangular foreground.")
+        textEntry("README.txt", "Merge res/ into your Android app resources. Configure android:icon in AndroidManifest.xml. The foreground uses the Android adaptive-icon safe zone; test circle, squircle and manufacturer masks. A monochrome themed-icon layer is not included.")
       );
 
       download(await createZIP(entries), `${safeName(app.filename)}-android-resources.zip`);
@@ -1897,48 +1979,217 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
        $("ios-package").onclick = () => packageTask(async () => {
       const image = imageWithLayers(false);
       const entries = [];
-      const images = [];
-      const specifications = [
-        ["iphone", 20, [2, 3]],
-        ["iphone", 29, [2, 3]],
-        ["iphone", 40, [2, 3]],
-        ["iphone", 60, [2, 3]],
-        ["ipad", 20, [1, 2]],
-        ["ipad", 29, [1, 2]],
-        ["ipad", 40, [1, 2]],
-        ["ipad", 76, [1, 2]],
-        ["ipad", 83.5, [2]],
-        ["ios-marketing", 1024, [1]]
-      ];
-
-      for (const [idiom, points, scales] of specifications) {
-        for (const scale of scales) {
-          const pixels = Math.round(points * scale);
-          const filename = `icon-${idiom}-${points}@${scale}x.png`;
-
-          entries.push({
-            name: `Assets.xcassets/AppIcon.appiconset/${filename}`,
-            blob: await toBlob(renderIcon(image, pixels, false))
-          });
-
-          images.push({
-            idiom,
-            size: `${points}x${points}`,
-            scale: `${scale}x`,
-            filename
-          });
-        }
-      }
-
+      const icon = await encodeOpaquePNG(renderIcon(image, 1024, false));
+      entries.push({
+        name: "Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+        blob: icon
+      });
+      const appIconContents = {
+        images: [{ filename: "AppIcon.png", idiom: "universal", platform: "ios", size: "1024x1024" }],
+        info: { author: "xcode", version: 1 }
+      };
       entries.push(
         textEntry("Assets.xcassets/Contents.json", JSON.stringify({ info: { author: "xcode", version: 1 } }, null, 2)),
-        textEntry("Assets.xcassets/AppIcon.appiconset/Contents.json", JSON.stringify({ images, info: { author: "xcode", version: 1 } }, null, 2)),
-        textEntry("README.txt", "Starter iPhone/iPad AppIcon catalog. Artwork is opaque and unrounded. Import into Xcode and validate against your deployment target and current Apple requirements. Dark/tinted appearance variants are not included.")
+        textEntry("Assets.xcassets/AppIcon.appiconset/Contents.json", JSON.stringify(appIconContents, null, 2)),
+        textEntry("README.txt", "Modern iOS/iPadOS single-size AppIcon asset catalog. AppIcon.png is a 1024x1024 RGB PNG with no alpha channel. Xcode generates the system-sized variants. For iOS/iPadOS dark and tinted appearance variants, add appearance-specific artwork in Xcode or use Apple Icon Composer. Validate in your target Xcode version and deployment target.")
       );
-
       download(await createZIP(entries), `${safeName(app.filename)}-ios-appicon.zip`);
     });
      
+     /* ==========================================================
+       10. STORE STUDIO — MULTI-SLIDE, STORE-READY WORKFLOW
+       Original vector device artwork; no third-party mock-up assets.
+       ========================================================== */
+    const storeFormats = {
+      "play-phone": { platform:"Google Play", category:"Android phone portrait", width:1080, height:1920, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"2–8 screenshots; PNG/JPEG up to 8 MB each, 320–3840 px per side, max side no more than 2× the short side." },
+      "play-tablet": { platform:"Google Play", category:"Tablet portrait", width:1440, height:2560, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"Large-screen listing: at least 4 and up to 8 screenshots per supported device type; 1080–7680 px and 9:16 or 16:9." },
+      "play-landscape": { platform:"Google Play", category:"Phone landscape", width:1920, height:1080, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"landscape", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"Landscape screenshot preset. Verify current Play Console acceptance." },
+      "apple-69": { platform:"Apple App Store", category:"iPhone 6.9-inch portrait", width:1320, height:2868, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"Accepted iPhone 6.9-inch screenshot class. Opaque PNG/JPEG; verify device slot." },
+      "apple-67": { platform:"Apple App Store", category:"iPhone 6.5-inch large display", width:1284, height:2778, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"Apple accepted 6.5-inch large-display size. Up to 10 screenshots per device size; opaque PNG/JPEG." },
+      "apple-63": { platform:"Apple App Store", category:"iPhone 6.3-inch Dynamic Island display", width:1206, height:2622, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"Apple accepted 6.3-inch Dynamic Island size. Up to 10 screenshots per device size; opaque PNG/JPEG." },
+      "apple-ipad": { platform:"Apple App Store", category:"iPad 13-inch portrait", width:2064, height:2752, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"iPad 13-inch portrait. Opaque PNG/JPEG; verify current supported display class." },
+      "apple-ipad-landscape": { platform:"Apple App Store", category:"iPad 13-inch landscape", width:2752, height:2064, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"landscape", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"iPad 13-inch landscape. Opaque PNG/JPEG; verify current supported display class." },
+      "huawei": { platform:"Huawei AppGallery", category:"Android portrait", width:1080, height:1920, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, maxBytesByType:{"image/png":5*1024*1024,"image/jpeg":5*1024*1024,"image/webp":200*1024}, exportTypes:["image/png","image/jpeg","image/webp"], note:"Portrait 9:16 preset. Current AppGallery specifications list PNG/JPEG up to 5 MB and WebP up to 200 KB; verify product type and locale." },
+      "samsung": { platform:"Samsung Galaxy Store", category:"Custom Android portrait", width:1080, height:1920, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"Generic Samsung Galaxy Store canvas. Verify the exact accepted dimensions and file limits in Seller Portal." },
+      "feature": { platform:"Google Play", category:"Feature graphic", width:1024, height:500, safeArea:{top:.15,right:.10,bottom:.20,left:.10}, orientation:"landscape", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"1024 × 500 JPEG or opaque 24-bit PNG. Keep the focal point centered and avoid added slogans or logo duplication." },
+      "custom": { platform:"Custom", category:"Custom portrait", width:1080, height:1920, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"Custom output dimensions. Confirm requirements with your target store." }
+    };
+    const storeThemes = {
+      clean:{bg:"#eaf2ed",ink:"#193a32",accent:"#087d70",end:"#d4e7dc"}, dark:{bg:"#111a22",ink:"#f4f7f8",accent:"#77e0c0",end:"#263844"}, fintech:{bg:"#e3f4ef",ink:"#123c36",accent:"#07866f",end:"#c7e7dc"}, wellness:{bg:"#f1eee5",ink:"#34483b",accent:"#76977a",end:"#e6d9c6"}, productivity:{bg:"#f0f2ff",ink:"#20264c",accent:"#5659d8",end:"#d6dcff"}, playful:{bg:"#fff0e8",ink:"#39233b",accent:"#ed7656",end:"#f8d4c8"}, mono:{bg:"#f2f2f0",ink:"#151515",accent:"#555555",end:"#dededb"}, soft:{bg:"#f0eaff",ink:"#33264f",accent:"#8c69d9",end:"#d8d0f7"}, contrast:{bg:"#ffffff",ink:"#101010",accent:"#005fcc",end:"#e9f1ff"}, business:{bg:"#edf1f5",ink:"#1b2b40",accent:"#315f88",end:"#d7e2ed"}, editorial:{bg:"#f4eadc",ink:"#3b2923",accent:"#b45c3e",end:"#ead5bf"}, blue:{bg:"#e5f2ff",ink:"#122f50",accent:"#1677d2",end:"#c8e3ff"}, green:{bg:"#e8f4e7",ink:"#1d3d29",accent:"#39874e",end:"#cde5ca"}, purple:{bg:"#f0e9ff",ink:"#33234f",accent:"#8753c7",end:"#ded0f4"}, orange:{bg:"#fff0dc",ink:"#422819",accent:"#d86c20",end:"#f7d5ad"}, navy:{bg:"#14243b",ink:"#f4f6fb",accent:"#78b7ed",end:"#263f60"}, "light-accent":{bg:"#f8fbf9",ink:"#182f2a",accent:"#087d70",end:"#e5f2eb"}, neon:{bg:"#10151f",ink:"#f4f8ff",accent:"#7bffcf",end:"#242c40"}
+    };
+    const storeTemplateDefaults = {
+      clean:{layout:"hero",device:"iphone"}, bold:{layout:"split",device:"android"}, editorial:{layout:"editorial",device:"iphone"}, gradient:{layout:"minimal",device:"iphone"}
+    };
+    let storeRenderToken = 0;
+    let storeDragIndex = null;
+    function makeStoreSlide(data={}) {
+      return { id: data.id || `slide-${Date.now()}-${Math.random().toString(36).slice(2,7)}`, name:data.name || "App screen", screenshot:data.screenshot || "", secondaryScreenshot:data.secondaryScreenshot || "", screenFit:data.screenFit || "cover", screenZoom:Number(data.screenZoom)||100, screenX:Number(data.screenX)||0, screenY:Number(data.screenY)||0, headline:data.headline ?? "Everything you need, in one place.", subtitle:data.subtitle ?? "A simpler way to get more from every day.", layout:data.layout || "hero", angle:Number(data.angle)||0, accent:data.accent || storeThemes.clean.accent, background:data.background || storeThemes.clean.bg, device:data.device || "iphone", finish:data.finish || "light", callout:data.callout || "", subtitleOffset:Number(data.subtitleOffset)||0, titleSize:Number(data.titleSize)||100, titleWeight:Number(data.titleWeight)||800, textWidth:Number(data.textWidth)||100, bodySize:Number(data.bodySize)||100, lineHeight:Number(data.lineHeight)||112, letterSpacing:Number(data.letterSpacing)||0, textAlign:data.textAlign||(data.layout==="split"?"left":"center"), titleOffset:Number(data.titleOffset)||0, createdAt:data.createdAt || new Date().toISOString() };
+    }
+    function storeSlideLimit(formatKey){if(formatKey==="feature")return 1;if(formatKey?.startsWith("apple-"))return 10;if(formatKey==="huawei")return 5;return 8;}
+    function storeSlideMinimum(formatKey){if(formatKey==="huawei")return 3;if(formatKey==="play-tablet")return 4;if(formatKey==="play-phone"||formatKey==="play-landscape")return 2;return 1;}
+    function currentStoreSlide(){ return app.storeProject?.slides?.[app.storeSelected] || null; }
+    function setStoreDirty(message="Unsaved changes") { app.storeDirty=true; const status=$("ss-save-status"); if(status) status.textContent=message; const button=$("project-save"); if(button) button.hidden=!app.storeProject; }
+    function setStoreControlsEnabled(enabled){ ["ss-headline","ss-subtitle","ss-callout","ss-screen-fit","ss-screen-zoom","ss-screen-x","ss-screen-y","ss-secondary","ss-secondary-remove","ss-add-text","ss-duplicate-text","ss-remove-text","ss-layout","ss-frame-angle","ss-accent","ss-background","ss-title-size","ss-title-weight","ss-text-width","ss-body-size","ss-line-height","ss-letter-spacing","ss-text-align","ss-title-offset","ss-subtitle-offset","ss-replace","ss-duplicate","ss-delete","ss-reset","ss-move-up","ss-move-down","ss-export-one","ss-export-all"].forEach(id=>{const el=$(id); if(el) el.disabled=!enabled;}); }
+    function setStoreTheme(themeKey, applyAll=true){ const theme=storeThemes[themeKey]||storeThemes.clean; if(!app.storeProject) return; app.storeProject.theme=themeKey; app.storeProject.template=$("ss-template").value; app.storeProject.device=$("ss-device").value; app.storeProject.finish=$("ss-finish").value; app.storeProject.slides.forEach(slide=>{ if(applyAll){slide.background=theme.bg;slide.accent=theme.accent;slide.device=app.storeProject.device;slide.finish=app.storeProject.finish;} }); if(applyAll && currentStoreSlide()) syncStoreInspector(); renderStoreStudio(); setStoreDirty("Theme updated · save project to keep your changes"); }
+    function startStoreProject(){
+      const template=$("ss-template").value; const defaults=storeTemplateDefaults[template]||storeTemplateDefaults.clean;
+      app.storeProject={version:1,name:$("ss-project-name").value.trim()||"Store screenshot set",format:$("ss-format").value,theme:$("ss-theme").value,template,device:$("ss-device").value||defaults.device,finish:$("ss-finish").value,slides:[]}; updateStoreExportOptions(); app.storeSelected=0; app.storeDirty=false;
+      $("store-workflow").hidden=false; $("store-upload-trigger").disabled=false; $("store-create").textContent="New set"; setStoreControlsEnabled(false); const saveButton=$("project-save"); if(saveButton)saveButton.hidden=false; renderStoreStudio(); $("ss-save-status").textContent="New project · add your real app screenshots";
+    }
+    function syncStoreInspector(){
+      const slide=currentStoreSlide(),enabled=!!slide;setStoreControlsEnabled(enabled);$("ss-slide-number").textContent=enabled?`${app.storeSelected+1}/${app.storeProject.slides.length}`:"—";
+      const assign=(id,value)=>{const element=$(id);if(document.activeElement!==element)element.value=value;};
+      if(!slide){["ss-headline","ss-subtitle","ss-callout"].forEach(id=>assign(id,""));return;}
+      assign("ss-headline",slide.headline);assign("ss-subtitle",slide.subtitle);assign("ss-callout",slide.callout||"");assign("ss-screen-fit",slide.screenFit||"cover");assign("ss-screen-zoom",slide.screenZoom||100);assign("ss-screen-x",slide.screenX||0);assign("ss-screen-y",slide.screenY||0);assign("ss-layout",slide.layout);assign("ss-frame-angle",slide.angle);assign("ss-accent",slide.accent);assign("ss-background",slide.background);assign("ss-title-size",slide.titleSize);assign("ss-title-weight",String(slide.titleWeight));assign("ss-text-width",slide.textWidth);assign("ss-body-size",slide.bodySize);assign("ss-line-height",slide.lineHeight);assign("ss-letter-spacing",slide.letterSpacing);assign("ss-text-align",slide.textAlign);assign("ss-title-offset",slide.titleOffset);assign("ss-subtitle-offset",slide.subtitleOffset);
+      $("ss-angle-output").textContent=`${slide.angle}°`;$("ss-title-size-output").textContent=`${slide.titleSize}%`;$("ss-text-width-output").textContent=`${slide.textWidth}%`;$("ss-body-size-output").textContent=`${slide.bodySize}%`;$("ss-line-height-output").textContent=`${slide.lineHeight}%`;$("ss-letter-spacing-output").textContent=String(slide.letterSpacing);$("ss-title-offset-output").textContent=String(slide.titleOffset);$("ss-subtitle-offset-output").textContent=String(slide.subtitleOffset);$("ss-screen-zoom-output").textContent=`${slide.screenZoom||100}%`;$("ss-screen-x-output").textContent=`${slide.screenX||0}%`;$("ss-screen-y-output").textContent=`${slide.screenY||0}%`;$("ss-move-up").disabled=app.storeSelected===0;$("ss-move-down").disabled=app.storeSelected===app.storeProject.slides.length-1;$("ss-secondary-remove").disabled=!slide.secondaryScreenshot;$("ss-preview-label").textContent=slide.name;
+    }
+    function renderStoreSlideList(){
+      const list=$("ss-slides"); list.replaceChildren(); const slides=app.storeProject?.slides||[]; $("ss-count").textContent=slides.length;
+      slides.forEach((slide,index)=>{const item=document.createElement("button");item.type="button";item.className="store-slide-card"+(index===app.storeSelected?" active":"");item.draggable=true;item.dataset.index=index;item.setAttribute("aria-label",`Select slide ${index+1}: ${slide.name}`);const thumb=document.createElement("span");thumb.className="store-slide-thumb";if(slide.screenshot){const image=document.createElement("img");image.src=slide.screenshot;image.alt="";image.loading="lazy";thumb.append(image);}else thumb.textContent=String(index+1).padStart(2,"0");const meta=document.createElement("span");meta.className="store-slide-meta";const title=document.createElement("strong");title.textContent=slide.headline||slide.name;const sub=document.createElement("small");sub.textContent=slide.name;meta.append(title,sub);item.append(thumb,meta);item.addEventListener("click",()=>{app.storeSelected=index;syncStoreInspector();renderStoreStudio();requestAnimationFrame(()=>$("ss-slides").children[index]?.focus());});item.addEventListener("dragstart",e=>{storeDragIndex=index;e.dataTransfer.effectAllowed="move";});item.addEventListener("keydown",e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();const next=index+(e.key==="ArrowUp"?-1:1);if(next<0||next>=app.storeProject.slides.length)return;[app.storeProject.slides[index],app.storeProject.slides[next]]=[app.storeProject.slides[next],app.storeProject.slides[index]];app.storeSelected=next;setStoreDirty("Slide order changed");renderStoreStudio();$("ss-slides").children[next]?.focus();});item.addEventListener("dragend",()=>{storeDragIndex=null;});item.addEventListener("dragover",e=>{e.preventDefault();item.classList.add("drag-over");});item.addEventListener("dragleave",()=>item.classList.remove("drag-over"));item.addEventListener("drop",e=>{e.preventDefault();item.classList.remove("drag-over");if(storeDragIndex===null||storeDragIndex===index)return;const target=storeDragIndex<index?index-1:index;const [moved]=app.storeProject.slides.splice(storeDragIndex,1);app.storeProject.slides.splice(target,0,moved);app.storeSelected=target;storeDragIndex=null;renderStoreStudio();setStoreDirty("Slide order changed");});list.append(item);});
+    }
+    function storeRoundedRect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);return;}ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+    function storeDrawImage(ctx,img,x,y,w,h,fit="cover",zoom=100,offsetX=0,offsetY=0){
+      const base=fit==="contain"?Math.min(w/img.width,h/img.height):Math.max(w/img.width,h/img.height);
+      const scale=base*Math.max(.5,Math.min(2.5,Number(zoom||100)/100));
+      const dw=img.width*scale,dh=img.height*scale;
+      const dx=x+(w-dw)/2+(Number(offsetX)||0)*w/100,dy=y+(h-dh)/2+(Number(offsetY)||0)*h/100;
+      ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(img,dx,dy,dw,dh);ctx.restore();
+    }
+    function storeCover(ctx,img,x,y,w,h){storeDrawImage(ctx,img,x,y,w,h,"cover",100,0,0);}
+    function storeContain(ctx,img,x,y,w,h){storeDrawImage(ctx,img,x,y,w,h,"contain",100,0,0);}
+    function storeWrap(ctx,text,maxWidth,maxLines){const words=String(text||"").split(/\s+/);const lines=[];let line="";for(const word of words){const next=line?line+" "+word:word;if(ctx.measureText(next).width>maxWidth&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);return {lines:lines.slice(0,maxLines),overflow:lines.length>maxLines};}
+    function drawStoreDevice(ctx,img,cx,cy,w,h,kind,angle,accent,finish="light",screenFit="cover",screenZoom=100,screenX=0,screenY=0){
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(angle*Math.PI/180);const tablet=kind==="tablet",r=tablet?w*.09:w*.14;
+      ctx.shadowColor="rgba(14,29,39,.24)";ctx.shadowBlur=w*.085;ctx.shadowOffsetY=w*.045;
+      const metal=ctx.createLinearGradient(-w/2,0,w/2,0);if(finish==="dark"){metal.addColorStop(0,"#111820");metal.addColorStop(.18,"#68727c");metal.addColorStop(.48,"#252f39");metal.addColorStop(.82,"#89939c");metal.addColorStop(1,"#111820");}else{metal.addColorStop(0,"#66737a");metal.addColorStop(.18,"#e7edf0");metal.addColorStop(.48,"#77848b");metal.addColorStop(.82,"#f7f9fa");metal.addColorStop(1,"#66737a");}
+      storeRoundedRect(ctx,-w/2,-h/2,w,h,r);ctx.fillStyle=metal;ctx.fill();ctx.shadowColor="transparent";ctx.lineWidth=Math.max(2,w*.009);ctx.strokeStyle="#59666d";ctx.stroke();
+      const bezel=tablet?w*.035:w*.045;const sx=-w/2+bezel,sy=-h/2+bezel,sw=w-2*bezel,sh=h-2*bezel;
+      storeRoundedRect(ctx,sx,sy,sw,sh,tablet?r*.72:r*.78);ctx.fillStyle="#101820";ctx.fill();ctx.save();storeRoundedRect(ctx,sx+sw*.018,sy+sh*.012,sw*.964,sh*.976,tablet?r*.62:r*.7);ctx.clip();
+      if(img){storeDrawImage(ctx,img,sx+sw*.018,sy+sh*.012,sw*.964,sh*.976,screenFit,screenZoom,screenX,screenY);}else{ctx.fillStyle="#fff";ctx.fillRect(sx,sy,sw,sh);}
+      const glare=ctx.createLinearGradient(sx,sy,sx+sw*.55,sy+sh*.7);glare.addColorStop(0,"rgba(255,255,255,.16)");glare.addColorStop(.35,"rgba(255,255,255,0)");glare.addColorStop(1,"rgba(255,255,255,.035)");ctx.fillStyle=glare;ctx.fillRect(sx,sy,sw,sh);ctx.restore();
+      if(!tablet){if(kind==="android"){ctx.beginPath();ctx.arc(0,-h*.472,w*.022,0,Math.PI*2);ctx.fillStyle="#080f15";ctx.fill();}else{storeRoundedRect(ctx,-w*.11,-h*.478,w*.22,h*.012,h*.008);ctx.fillStyle="#080f15";ctx.fill();}}else{ctx.beginPath();ctx.arc(0,-h*.485,w*.012,0,Math.PI*2);ctx.fillStyle="#111b22";ctx.fill();}
+      ctx.beginPath();ctx.moveTo(-w*.35,h*.485);ctx.lineTo(w*.35,h*.485);ctx.strokeStyle="rgba(255,255,255,.48)";ctx.lineWidth=w*.006;ctx.stroke();ctx.restore();
+    }
+    function decodeStoreImage(src){return new Promise((resolve,reject)=>{const img=new Image();let settled=false;const done=(error)=>{if(settled)return;settled=true;if(error)reject(error);else if(img.naturalWidth>0&&img.naturalHeight>0)resolve(img);else reject(new Error("The screenshot loaded without usable image dimensions. Try PNG or JPEG."));};img.onload=()=>done();img.onerror=()=>done(new Error("A screenshot could not be decoded. Try exporting it as PNG or JPEG and uploading again."));img.src=src;if(typeof img.decode==="function")img.decode().then(()=>done()).catch(()=>{if(img.complete&&img.naturalWidth)done();});});}
+    function drawStoreLaptop(ctx,img,cx,cy,w,angle=0,finish="light",screenFit="cover",zoom=100,offsetX=0,offsetY=0){
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(angle*Math.PI/180);const screenH=w*.61,baseH=w*.055,corner=w*.035;
+      ctx.shadowColor="rgba(14,29,39,.25)";ctx.shadowBlur=w*.055;ctx.shadowOffsetY=w*.035;
+      const metal=ctx.createLinearGradient(-w/2,0,w/2,0);if(finish==="dark"){metal.addColorStop(0,"#202a33");metal.addColorStop(.5,"#87919a");metal.addColorStop(1,"#202a33");}else{metal.addColorStop(0,"#9aa5aa");metal.addColorStop(.45,"#f5f7f8");metal.addColorStop(1,"#89959b");}
+      storeRoundedRect(ctx,-w*.46,-screenH/2,w*.92,screenH,corner);ctx.fillStyle=metal;ctx.fill();ctx.shadowColor="transparent";ctx.lineWidth=Math.max(2,w*.006);ctx.strokeStyle="#647078";ctx.stroke();
+      storeRoundedRect(ctx,-w*.438,-screenH/2+w*.022,w*.876,screenH-w*.044,corner*.72);ctx.fillStyle="#101820";ctx.fill();ctx.save();storeRoundedRect(ctx,-w*.426,-screenH/2+w*.032,w*.852,screenH-w*.064,corner*.6);ctx.clip();
+      if(img)storeDrawImage(ctx,img,-w*.426,-screenH/2+w*.032,w*.852,screenH-w*.064,screenFit,zoom,offsetX,offsetY);else{ctx.fillStyle="#fff";ctx.fillRect(-w*.426,-screenH/2+w*.032,w*.852,screenH-w*.064);}ctx.restore();
+      ctx.beginPath();ctx.arc(0,-screenH/2+w*.012,w*.004,0,Math.PI*2);ctx.fillStyle="#26323a";ctx.fill();
+      ctx.beginPath();ctx.moveTo(-w*.5,screenH/2);ctx.lineTo(w*.5,screenH/2);ctx.quadraticCurveTo(w*.48,screenH/2+baseH,w*.42,screenH/2+baseH);ctx.lineTo(-w*.42,screenH/2+baseH);ctx.quadraticCurveTo(-w*.48,screenH/2+baseH,-w*.5,screenH/2);ctx.closePath();ctx.fillStyle=metal;ctx.fill();ctx.strokeStyle="#8c989e";ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-w*.1,screenH/2+baseH*.28);ctx.lineTo(w*.1,screenH/2+baseH*.28);ctx.strokeStyle="rgba(70,80,86,.4)";ctx.lineWidth=w*.004;ctx.stroke();ctx.restore();
+    }
+    function drawStoreMultiDevice(ctx,img,w,h,slide){
+      const laptopW=w*.78,laptopY=h*.61;
+      drawStoreLaptop(ctx,img,w*.52,laptopY,laptopW,0,slide.finish,slide.screenFit,slide.screenZoom,slide.screenX,slide.screenY);
+      drawStoreDevice(ctx,img,w*.22,h*.69,w*.22,w*.22*1.98,"iphone",-5,slide.accent,slide.finish,slide.screenFit,slide.screenZoom,slide.screenX,slide.screenY);
+      drawStoreDevice(ctx,img,w*.80,h*.68,w*.29,w*.29*1.28,"tablet",5,slide.accent,slide.finish,slide.screenFit,slide.screenZoom,slide.screenX,slide.screenY);
+    }
+    async function renderStoreArtwork(slide,formatKey,scale=1){
+      const fmt=storeFormats[formatKey]||storeFormats["play-phone"],w=Math.round(fmt.width*scale),h=Math.round(fmt.height*scale);if(w*h>16000000)throw new Error("This export exceeds the safe canvas memory limit.");
+      const canvasOut=document.createElement("canvas");canvasOut.width=w;canvasOut.height=h;const ctx=canvasOut.getContext("2d");const theme=storeThemes[app.storeProject?.theme]||storeThemes.clean;
+      const bg=slide.background||theme.bg,ink=theme.ink,accent=slide.accent||theme.accent;
+      const gradient=ctx.createLinearGradient(0,0,w,h);gradient.addColorStop(0,bg);gradient.addColorStop(1,theme.end);ctx.fillStyle=app.storeProject?.template==="gradient"?gradient:bg;ctx.fillRect(0,0,w,h);
+      // Subtle original vector halo gives the composition depth without external artwork.
+      const halo=ctx.createRadialGradient(w*.82,h*.28,0,w*.82,h*.28,w*.72);halo.addColorStop(0,accent+"22");halo.addColorStop(1,accent+"00");ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
+      const layout=slide.layout||"hero", feature=fmt.height<fmt.width;
+      const margin=w*.085;let titleY=(feature?h*.13:h*(layout==="minimal"?.09:.085))+(slide.titleOffset||0)*h/100;let titleSize=Math.min(w*.092,h*.068)*(slide.titleSize||100)/100;if(layout==="bold")titleSize=Math.min(w*.105,h*.075)*(slide.titleSize||100)/100;if(layout==="editorial")titleSize=Math.min(w*.084,h*.064)*(slide.titleSize||100)/100;
+      ctx.fillStyle=ink;ctx.textAlign=slide.textAlign|| (layout==="split"?"left":"center");ctx.textBaseline="top";ctx.direction="ltr";ctx.font=`${slide.titleWeight||800} ${titleSize}px system-ui, -apple-system, sans-serif`;
+      const titleX=layout==="split"?margin:w/2;const titleWidth=(layout==="split"?w*.46:w*.84)*(slide.textWidth||100)/100;if("letterSpacing" in ctx)ctx.letterSpacing=`${slide.letterSpacing||0}px`;const title=storeWrap(ctx,slide.headline,titleWidth,3);let y=titleY;for(const line of title.lines){ctx.fillText(line,titleX,y);y+=titleSize*(slide.lineHeight||112)/100;}
+      const subSize=w*.033*(slide.bodySize||100)/100;ctx.font=`500 ${subSize}px system-ui, -apple-system, sans-serif`;ctx.fillStyle=ink+"c9";if("letterSpacing" in ctx)ctx.letterSpacing="0px";const subtitle=storeWrap(ctx,slide.subtitle,titleWidth,2);y+=titleSize*.22+(slide.subtitleOffset||0)*h/100;for(const line of subtitle.lines){ctx.fillText(line,titleX,y);y+=subSize*1.4;}if(slide.callout){ctx.font=`700 ${w*.026}px system-ui, -apple-system, sans-serif`;const pill=storeWrap(ctx,slide.callout,w*.66,1).lines[0]||"";const pillWidth=Math.min(w*.72,ctx.measureText(pill).width+w*.07);const pillX=slide.textAlign==="left"?margin:(slide.textAlign==="right"?w-margin-pillWidth:w/2-pillWidth/2);storeRoundedRect(ctx,pillX,y+subSize*.5,pillWidth,w*.058,w*.025);ctx.fillStyle=accent;ctx.fill();ctx.fillStyle=contrastRatio(accent,"#ffffff")>4.5?"#ffffff":ink;ctx.textAlign=slide.textAlign||"center";ctx.textBaseline="middle";ctx.fillText(pill,pillX+(slide.textAlign==="left"?w*.035:slide.textAlign==="right"?pillWidth-w*.035:pillWidth/2),y+w*.029);}
+      if(layout==="bold"){ctx.fillStyle=accent;storeRoundedRect(ctx,margin,h*.045,w*.17,h*.012,h*.006);ctx.fill();}
+      let sourceRatio=0;if(slide.screenshot){const img=await decodeStoreImage(slide.screenshot);
+        sourceRatio=img.width/img.height;let dw,dh,cx,cy;if(feature){dw=w*.64;dh=dw*(img.height/img.width);if(dh>h*.58){dh=h*.58;dw=dh*(img.width/img.height);}cx=layout==="split"?w*.68:w*.5;cy=h*.66;}else if(layout==="split"){dw=w*.43;dh=dw*(slide.device==="tablet"?.78:slide.device==="laptop"?.62:1.82);if(dh>h*.72){dh=h*.72;dw=dh/(slide.device==="tablet"?.78:slide.device==="laptop"?.62:1.82);}cx=w*.73;cy=h*.62;}else{dw=w*(slide.device==="tablet"?.78:slide.device==="laptop"?.78:.68);dh=dw*(slide.device==="tablet"?1.28:slide.device==="laptop"?.62:1.98);const available=h*(layout==="minimal"?.72:.62);if(dh>available){dh=available;dw=dh/(slide.device==="tablet"?1.28:1.98);}cx=w*.5+(layout==="editorial"?w*.055:0);cy=layout==="minimal"?h*.58:h*.67;}
+        if((layout==="multi"||slide.device==="multi")&&!feature){drawStoreMultiDevice(ctx,img,w,h,slide);}
+        else if(layout==="duo"&&slide.secondaryScreenshot&&!feature){const second=await decodeStoreImage(slide.secondaryScreenshot);const duoW=w*.34,duoH=duoW*(slide.device==="tablet"?1.28:1.98),duoY=h*.66;if(slide.device!=="none"){drawStoreDevice(ctx,second,w*.32,duoY,duoW,duoH,slide.device,-6,accent,slide.finish,slide.screenFit,slide.screenZoom,slide.screenX,slide.screenY);drawStoreDevice(ctx,img,w*.68,duoY,duoW,duoH,slide.device,6,accent,slide.finish,slide.screenFit,slide.screenZoom,slide.screenX,slide.screenY);}else{[ [second,w*.32,-5], [img,w*.68,5] ].forEach(([screen,cx,rotation])=>{ctx.save();ctx.translate(cx,duoY);ctx.rotate(rotation*Math.PI/180);ctx.shadowColor="rgba(14,29,39,.22)";ctx.shadowBlur=w*.04;ctx.shadowOffsetY=w*.025;storeRoundedRect(ctx,-duoW/2,-duoH/2,duoW,duoH,w*.025);ctx.clip();if(slide.screenFit==="contain")storeContain(ctx,screen,-duoW/2,-duoH/2,duoW,duoH);else storeCover(ctx,screen,-duoW/2,-duoH/2,duoW,duoH);ctx.restore();});}}
+        else if(slide.device==="laptop"&&!feature)drawStoreLaptop(ctx,img,cx,cy,dw,slide.angle,slide.finish,slide.screenFit,slide.screenZoom,slide.screenX,slide.screenY);else if(slide.device!=="none"&&!feature)drawStoreDevice(ctx,img,cx,cy,dw,dh,slide.device,slide.angle,accent,slide.finish,slide.screenFit,slide.screenZoom,slide.screenX,slide.screenY);else{ctx.save();ctx.shadowColor="rgba(14,29,39,.22)";ctx.shadowBlur=w*.045;ctx.shadowOffsetY=w*.025;const radius=w*.025;storeRoundedRect(ctx,cx-dw/2,cy-dh/2,dw,dh,radius);ctx.clip();storeDrawImage(ctx,img,cx-dw/2,cy-dh/2,dw,dh,slide.screenFit,slide.screenZoom,slide.screenX,slide.screenY);ctx.restore();}
+      }
+      return {canvas:canvasOut,format:fmt,titleOverflow:title.overflow,subtitleOverflow:subtitle.overflow,sourceRatio};
+    }
+    async function renderStoreStudio(){
+      const token=++storeRenderToken;const project=app.storeProject;const slide=currentStoreSlide();renderStoreSlideList();syncStoreInspector();$("ss-empty").hidden=!!slide;$("ss-canvas").hidden=!slide;
+      if(!project||!slide){$("ss-quality").innerHTML="<strong>Preflight checks</strong><span>Add screenshots to review your set.</span>";return;}
+      $("ss-quality").innerHTML="<strong>Preparing preview…</strong><span>Rendering the selected screenshot and device frame.</span>";
+      try{const {canvas:art,format,titleOverflow,subtitleOverflow,sourceRatio}=await renderStoreArtwork(slide,project.format||$("ss-format").value,Math.min(1,700/Math.max((storeFormats[project.format]||storeFormats["play-phone"]).width,(storeFormats[project.format]||storeFormats["play-phone"]).height)));if(token!==storeRenderToken)return;const preview=$("ss-canvas");preview.width=art.width;preview.height=art.height;preview.getContext("2d").drawImage(art,0,0);preview.dataset.outputWidth=format.width;preview.dataset.outputHeight=format.height;
+        const warnings=[];const theme=storeThemes[project.theme]||storeThemes.clean;if(!slide.screenshot)warnings.push("Missing app screenshot");if(slide.layout==="duo"&&!slide.secondaryScreenshot)warnings.push("Duo layout needs a second device screenshot.");if(project.format==="feature"&&sourceRatio&&Math.abs(sourceRatio-1024/500)>.35)warnings.push("Feature graphic input should be wide 1024 × 500 artwork; portrait phone screens will appear narrow.");if(sourceRatio&&project.format!=="feature"&&["iphone","android","tablet","laptop"].includes(slide.device)&&Math.abs(sourceRatio-(slide.device==="tablet"?.78:slide.device==="laptop"?1.6:.5))>.18)warnings.push("Screen crop may hide important UI; replace or adjust the source screenshot.");if(!slide.headline.trim())warnings.push("Missing headline");if(project.format==="feature"&&(String(slide.headline||"").trim()||String(slide.subtitle||"").trim()||String(slide.callout||"").trim()))warnings.push("Google Play guidance recommends feature graphics without added text or duplicated app-icon branding.");if(slide.headline.length>48||slide.subtitle.length>82||(slide.callout||"").length>36)warnings.push("Copy may be too dense at store-thumbnail size");if(titleOverflow||subtitleOverflow)warnings.push("Text may overflow its text area");if(contrastRatio(theme.ink,slide.background)<4.5)warnings.push("Headline contrast may be too low");if(contrastRatio(slide.accent,slide.background)<3)warnings.push("Accent contrast is low against the background");if(slide.titleOffset < -3)warnings.push("Headline is close to the top safe area");if(slide.background!==theme.bg||slide.accent!==theme.accent)warnings.push("This slide differs from the shared theme colors");if(project.slides.length<storeSlideMinimum(project.format))warnings.push(`This store format recommends at least ${storeSlideMinimum(project.format)} screenshot${storeSlideMinimum(project.format)>1?"s":""}.`);if(project.slides.length>storeSlideLimit(project.format))warnings.push(`This format supports up to ${storeSlideLimit(project.format)} slides; remove extra slides before exporting.`);const safe=format.safeArea||{top:.06,right:.06,bottom:.06,left:.06};const safeNote=project.format==="feature"?"Feature graphic focal safe zone: approximately 15% top, 20% bottom and 10% sides; keep key artwork centered.":`Composition guide: keep key copy inside top ${(safe.top*100).toFixed(0)}%, bottom ${(safe.bottom*100).toFixed(0)}% and side ${(safe.left*100).toFixed(0)}% margins.`;if(warnings.length)$("ss-quality").innerHTML="<strong>Review this slide</strong>"+warnings.map(w=>`<span>• ${escapeHTML(w)}</span>`).join("")+`<span>${safeNote}</span>`;else $("ss-quality").innerHTML=`<strong>Looks good at a glance</strong><span>${safeNote} Review device-screen cropping and verify current store requirements.</span>`;
+        $("ss-format-note").textContent=`${format.platform} · ${format.category} · ${format.width} × ${format.height} px · ${format.orientation} · ${format.note}`;$("ss-preview-label").textContent=slide.name; $("ss-secondary-remove").disabled=!slide.secondaryScreenshot;
+      }catch(error){$("ss-quality").innerHTML=`<strong>Preview error</strong><span>${escapeHTML(error.message)}</span>`;}
+    }
+    function contrastRatio(hexA,hexB){const lum=hex=>{const rgb=hex.match(/[a-f\d]{2}/gi)?.map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)||[0,0,0];return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};const a=lum(hexA),b=lum(hexB);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);}
+    function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+    function storeProjectImageBytes(project){return (project?.slides||[]).reduce((sum,slide)=>sum+((slide.screenshot?.length||0)+(slide.secondaryScreenshot?.length||0))*.75,0);}
+    function readStoreImage(file){return new Promise((resolve,reject)=>{if(!file)return reject(new Error("Choose an image file first."));const validType=["image/png","image/jpeg","image/webp"].includes(file.type);const ext=(file.name||"").match(/\.(png|jpe?g|webp)$/i)?.[1]?.toLowerCase();if(!validType&&!ext)return reject(new Error("Choose a PNG, JPEG or WebP app screenshot."));if(file.size>15*1024*1024)return reject(new Error("Each screenshot must be 15 MB or smaller."));const mime=validType?file.type:(ext==="png"?"image/png":ext==="webp"?"image/webp":"image/jpeg");const normalized=file.type===mime?file:new Blob([file],{type:mime});const reader=new FileReader();reader.onload=async()=>{try{const data=String(reader.result||"");if(!data.startsWith("data:image/"))throw new Error("The selected file is not a readable image.");const img=await decodeStoreImage(data);if(!img.naturalWidth||!img.naturalHeight)throw new Error("The selected image has no usable dimensions.");resolve(data);}catch(error){reject(error);}};reader.onerror=()=>reject(new Error("The selected screenshot could not be read. Try a smaller PNG or JPEG file."));reader.onabort=()=>reject(new Error("Screenshot import was cancelled."));reader.readAsDataURL(normalized);});}
+    async function addStoreFiles(files){
+      if(!app.storeProject)startStoreProject();
+      const limit=storeSlideLimit(app.storeProject.format),remaining=limit-app.storeProject.slides.length;
+      if(remaining<=0)return notify(`This ${storeFormats[app.storeProject.format].platform} set supports up to ${limit} slides for this preset.`);
+      const list=[...files].slice(0,remaining);if(!list.length)return;
+      const trigger=$("store-upload-trigger"),addButton=$("ss-add");if(trigger)trigger.disabled=true;if(addButton)addButton.disabled=true;
+      $("ss-save-status").textContent=`Importing ${list.length} screenshot${list.length===1?"":"s"}…`;
+      let totalBytes=storeProjectImageBytes(app.storeProject),added=0,failed=[];
+      try{
+        for(const file of list){
+          try{
+            if(file.size>15*1024*1024)throw new Error("Each source screenshot must be 15 MB or smaller.");
+            if(totalBytes+file.size>30*1024*1024)throw new Error("This project reached the 30 MB local screenshot limit. Export the set or use smaller images.");
+            const data=await readStoreImage(file);totalBytes+=file.size;
+            const theme=storeThemes[app.storeProject.theme]||storeThemes.clean;
+            app.storeProject.slides.push(makeStoreSlide({name:file.name.replace(/\.[^.]+$/,""),screenshot:data,background:theme.bg,accent:theme.accent,device:app.storeProject.device,finish:app.storeProject.finish,layout:storeTemplateDefaults[app.storeProject.template].layout}));
+            added++;
+          }catch(error){failed.push(`${file.name}: ${error.message}`);}
+        }
+        app.storeSelected=Math.max(0,app.storeProject.slides.length-1);setStoreDirty(added?`${added} screenshot${added===1?"":"s"} imported · save project to keep your changes`:"No screenshots imported");await renderStoreStudio();
+        if(failed.length)notify(`${added} imported. ${failed.slice(0,2).join(" · ")}${failed.length>2?` · and ${failed.length-2} more failed`:""}`);else if(added)notify(`${added} screenshot${added===1?"":"s"} imported and displayed.`);
+      }finally{if(trigger)trigger.disabled=false;if(addButton)addButton.disabled=false;}
+    }
+    async function saveStoreStudioProject(){if(!app.storeProject)return notify("Create a Store Studio project first.");app.storeProject.name=$("ss-project-name").value.trim().slice(0,80)||"Store screenshot set";const button=$("project-save"),label=button?.querySelector("span");if(button)button.disabled=true;if(label)label.textContent="Saving…";$("ss-save-status").textContent="Saving privately on this device…";try{app.storeProject.savedAt=new Date().toISOString();app.storeProject.name=app.storeProject.name||"Store screenshot set";await databaseAction("readwrite",store=>store.put(app.storeProject,"store-studio-v17"));app.storeDirty=false;$("ss-save-status").textContent=`Saved on this device · ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;notify("Store Studio project saved privately on this device.");}catch(error){$("ss-save-status").textContent="Save failed · export your images before leaving";notify(error.message||"Store project could not be saved.");}finally{if(button)button.disabled=false;if(label)label.textContent="Save Project";}}
+    async function encodeStoreBlob(canvasOut,type){if(type==="image/png")return encodeOpaquePNG(canvasOut);return new Promise((resolve,reject)=>canvasOut.toBlob(blob=>blob?resolve(blob):reject(new Error(`This browser could not encode ${type}.`)),type,.94));}
+    async function exportStoreSlide(index){
+      const slide=app.storeProject?.slides?.[index];if(!slide)return notify("Select a screenshot slide first.");
+      $("ss-save-status").textContent="Rendering the selected export…";
+      try{const result=await renderStoreArtwork(slide,app.storeProject.format,1),type=$("ss-export-format").value,blob=await encodeStoreBlob(result.canvas,type);if(blob.type!==type)throw new Error(`This browser does not support ${type} export.`);const maxBytes=result.format.maxBytesByType?.[type]??result.format.maxBytes;if(maxBytes&&blob.size>maxBytes)throw new Error(`This export is ${(blob.size/1048576).toFixed(2)} MB; the selected preset limit is ${(maxBytes/1048576).toFixed(2)} MB. Reduce source image size or use JPEG.`);const ext=type==="image/jpeg"?"jpg":type.split("/")[1];download(blob,`${safeName(slide.name||`screenshot-${index+1}`)}-${result.format.width}x${result.format.height}.${ext}`);$("ss-save-status").textContent=`Export ready · ${result.format.width} × ${result.format.height} ${ext.toUpperCase()}`;notify("Screenshot exported successfully.");}catch(error){$("ss-save-status").textContent="Export failed · review the message and try again";notify(error.message);}
+    }
+    async function exportStoreSet(){
+      if(!app.storeProject?.slides?.length)return notify("Add at least one screenshot before exporting.");
+      if(app.storeProject.slides.length>storeSlideLimit(app.storeProject.format))return notify(`The selected format supports up to ${storeSlideLimit(app.storeProject.format)} slides. Remove extra slides before exporting.`);
+      $("ss-save-status").textContent="Preparing complete screenshot set…";
+      try{const entries=[],manifest=[];for(let i=0;i<app.storeProject.slides.length;i++){const slide=app.storeProject.slides[i],result=await renderStoreArtwork(slide,app.storeProject.format,1),type=$("ss-export-format").value,blob=await encodeStoreBlob(result.canvas,type);if(blob.type!==type)throw new Error(`This browser does not support ${type} export.`);const maxBytes=result.format.maxBytesByType?.[type]??result.format.maxBytes;if(maxBytes&&blob.size>maxBytes)throw new Error(`Slide ${i+1} exceeds the selected preset file-size limit of ${(maxBytes/1048576).toFixed(2)} MB. Reduce image detail or choose JPEG.`);const ext=type==="image/jpeg"?"jpg":type.split("/")[1],filename=`${String(i+1).padStart(2,"0")}-${safeName(slide.name||"screenshot")}.${ext}`;entries.push({name:`screenshots/${filename}`,blob});manifest.push({file:filename,headline:slide.headline,subtitle:slide.subtitle,platform:result.format.platform,category:result.format.category,width:result.format.width,height:result.format.height,orientation:result.format.orientation,safeArea:result.format.safeArea,maxBytes:result.format.maxBytesByType?.[type]??result.format.maxBytes,format:ext});}
+        entries.push(textEntry("store-set-manifest.json",JSON.stringify({name:app.storeProject.name,theme:app.storeProject.theme,template:app.storeProject.template,slides:manifest},null,2)),textEntry("README.txt","Created with Edsizer Store Studio. Device artwork is original Edsizer vector artwork. Confirm current target-store screenshot rules before submission."));download(await createZIP(entries),`${safeName(app.storeProject.name)}-store-screenshots.zip`);$("ss-save-status").textContent=`Exported ${manifest.length} slides successfully.`;notify("Complete screenshot set exported successfully.");
+      }catch(error){$("ss-save-status").textContent="Set export failed · review the message and try again";notify(error.message||"The screenshot set could not be exported.");}
+    }
+    $("store-create").addEventListener("click",()=>{if(app.storeDirty&&!confirm("Start a new screenshot set and discard unsaved changes?"))return;app.storeProject=null;app.storeDirty=false;startStoreProject();});
+    $("store-upload-trigger").addEventListener("click",()=>$("store-upload").click());$("ss-add").addEventListener("click",()=>$("store-upload").click());
+    $("store-upload").addEventListener("change",async e=>{await addStoreFiles(e.target.files);e.target.value="";});
+    function updateStoreExportOptions(){const fmt=storeFormats[$("ss-format").value]||storeFormats["play-phone"];const select=$("ss-export-format");[...select.options].forEach(option=>{option.disabled=!fmt.exportTypes.includes(option.value);});if(!fmt.exportTypes.includes(select.value))select.value=fmt.exportTypes[0];}
+    $("ss-project-name").addEventListener("input",()=>{if(app.storeProject){app.storeProject.name=$("ss-project-name").value.slice(0,80);setStoreDirty("Project name changed");}});
+    $("ss-format").addEventListener("change",()=>{if(!app.storeProject)return;app.storeProject.format=$("ss-format").value;updateStoreExportOptions();setStoreDirty("Store format changed");renderStoreStudio();});
+    $("ss-template").addEventListener("change",()=>{const template=$("ss-template").value,defaults=storeTemplateDefaults[template]||storeTemplateDefaults.clean;if(!app.storeProject){$("ss-device").value=defaults.device;return;}app.storeProject.template=template;app.storeProject.device=defaults.device;$("ss-device").value=defaults.device;app.storeProject.slides.forEach(slide=>{slide.layout=defaults.layout;slide.device=defaults.device;});setStoreDirty("Template system changed");renderStoreStudio();});
+    $("ss-theme").addEventListener("change",()=>setStoreTheme($("ss-theme").value,true));$("ss-device").addEventListener("change",()=>{if(!app.storeProject)return;app.storeProject.device=$("ss-device").value;app.storeProject.slides.forEach(s=>s.device=app.storeProject.device);setStoreDirty("Device style updated");renderStoreStudio();});$("ss-finish").addEventListener("change",()=>{if(!app.storeProject)return;app.storeProject.finish=$("ss-finish").value;app.storeProject.slides.forEach(s=>s.finish=app.storeProject.finish);setStoreDirty("Device finish updated");renderStoreStudio();});
+    $("ss-headline").addEventListener("input",e=>{const s=currentStoreSlide();if(s){s.headline=e.target.value;setStoreDirty();renderStoreStudio();}});$("ss-subtitle").addEventListener("input",e=>{const s=currentStoreSlide();if(s){s.subtitle=e.target.value;setStoreDirty();renderStoreStudio();}});$("ss-callout").addEventListener("input",e=>{const s=currentStoreSlide();if(s){s.callout=e.target.value;setStoreDirty();renderStoreStudio();}});$("ss-screen-fit").addEventListener("change",e=>{const slide=currentStoreSlide();if(slide){slide.screenFit=e.target.value;setStoreDirty();renderStoreStudio();}});[["ss-screen-zoom","screenZoom"],["ss-screen-x","screenX"],["ss-screen-y","screenY"]].forEach(([id,key])=>$(id).addEventListener("input",e=>{const slide=currentStoreSlide();if(!slide)return;slide[key]=Number(e.target.value);$(id+"-output").textContent=`${slide[key]}${key==="screenZoom"?"%":"%"}`;setStoreDirty();renderStoreStudio();}));$("ss-layout").addEventListener("change",e=>{const s=currentStoreSlide();if(s){s.layout=e.target.value;setStoreDirty();renderStoreStudio();}});$("ss-frame-angle").addEventListener("input",e=>{const s=currentStoreSlide();if(s){s.angle=Number(e.target.value);$("ss-angle-output").textContent=`${s.angle}°`;setStoreDirty();renderStoreStudio();}});$("ss-accent").addEventListener("input",e=>{const s=currentStoreSlide();if(s){s.accent=e.target.value;setStoreDirty();renderStoreStudio();}});$("ss-background").addEventListener("input",e=>{const s=currentStoreSlide();if(s){s.background=e.target.value;setStoreDirty();renderStoreStudio();}});
+    [["ss-title-size","titleSize","ss-title-size-output","%"],["ss-text-width","textWidth","ss-text-width-output","%"],["ss-body-size","bodySize","ss-body-size-output","%"],["ss-line-height","lineHeight","ss-line-height-output","%"],["ss-letter-spacing","letterSpacing","ss-letter-spacing-output",""],["ss-title-offset","titleOffset","ss-title-offset-output",""],["ss-subtitle-offset","subtitleOffset","ss-subtitle-offset-output",""]].forEach(([id,key,out,suffix])=>$(id).addEventListener("input",e=>{const slide=currentStoreSlide();if(!slide)return;slide[key]=Number(e.target.value);$(out).textContent=`${slide[key]}${suffix}`;setStoreDirty();renderStoreStudio();}));
+    $("ss-title-weight").addEventListener("change",e=>{const slide=currentStoreSlide();if(slide){slide.titleWeight=Number(e.target.value);setStoreDirty();renderStoreStudio();}});
+    $("ss-text-align").addEventListener("change",e=>{const slide=currentStoreSlide();if(slide){slide.textAlign=e.target.value;setStoreDirty();renderStoreStudio();}});
+    function moveStoreSlide(direction){if(!app.storeProject)return;const next=app.storeSelected+direction;if(next<0||next>=app.storeProject.slides.length)return;[app.storeProject.slides[app.storeSelected],app.storeProject.slides[next]]=[app.storeProject.slides[next],app.storeProject.slides[app.storeSelected]];app.storeSelected=next;setStoreDirty("Slide order changed");renderStoreStudio();}
+    $("ss-move-up").addEventListener("click",()=>moveStoreSlide(-1));$("ss-move-down").addEventListener("click",()=>moveStoreSlide(1));
+    $("ss-secondary").addEventListener("click",()=>$("ss-secondary-input").click());
+    $("ss-secondary-input").addEventListener("change",async e=>{const slide=currentStoreSlide(),file=e.target.files[0];if(!slide||!file)return;try{if(file.size>15*1024*1024)throw new Error("Each device source image must be 15 MB or smaller.");const current=storeProjectImageBytes(app.storeProject)-(slide.secondaryScreenshot?.length||0)*.75;if(current+file.size>30*1024*1024)throw new Error("This project reached the 30 MB local screenshot limit.");slide.secondaryScreenshot=await readStoreImage(file);slide.layout="duo";$("ss-layout").value="duo";setStoreDirty("Second device screen added");renderStoreStudio();}catch(error){notify(error.message);}e.target.value="";});
+    $("ss-secondary-remove").addEventListener("click",()=>{const slide=currentStoreSlide();if(slide){slide.secondaryScreenshot="";if(slide.layout==="duo")slide.layout="hero";setStoreDirty("Second device screen removed");renderStoreStudio();}});
+    $("ss-replace").addEventListener("click",()=>$("ss-replace-input").click());$("ss-replace-input").addEventListener("change",async e=>{const s=currentStoreSlide(),file=e.target.files[0];if(!s||!file)return;try{if(file.size>15*1024*1024)throw new Error("Each source screenshot must be 15 MB or smaller.");const current=storeProjectImageBytes(app.storeProject)-(s.screenshot?.length||0)*.75;if(current+file.size>30*1024*1024)throw new Error("This project reached the 30 MB local screenshot limit.");s.screenshot=await readStoreImage(file);s.name=file.name.replace(/\.[^.]+$/,'');setStoreDirty("Screenshot replaced");renderStoreStudio();}catch(error){notify(error.message);}e.target.value="";});
+    $("ss-add-text").addEventListener("click",()=>{const s=currentStoreSlide();if(s){s.callout=s.callout||"A feature worth highlighting";$("ss-callout").value=s.callout;setStoreDirty("Text block added");renderStoreStudio();}});
+    $("ss-duplicate-text").addEventListener("click",()=>{const s=currentStoreSlide();if(s){s.callout=s.subtitle;$("ss-callout").value=s.callout;setStoreDirty("Supporting text duplicated");renderStoreStudio();}});
+    $("ss-remove-text").addEventListener("click",()=>{const s=currentStoreSlide();if(s){s.callout="";$("ss-callout").value="";setStoreDirty("Extra text block removed");renderStoreStudio();}});
+    $("ss-duplicate").addEventListener("click",()=>{const s=currentStoreSlide();if(!s)return;if(app.storeProject.slides.length>=storeSlideLimit(app.storeProject.format))return notify(`This set is limited to ${storeSlideLimit(app.storeProject.format)} slides for the selected store format.`);if(storeProjectImageBytes(app.storeProject)+((s.screenshot?.length||0)+(s.secondaryScreenshot?.length||0))*.75>30*1024*1024)return notify("Duplicating this slide would exceed the 30 MB local project limit.");const copy=makeStoreSlide({...s,id:undefined,name:`${s.name} copy`});app.storeProject.slides.splice(app.storeSelected+1,0,copy);app.storeSelected++;setStoreDirty("Slide duplicated");renderStoreStudio();});
+    $("ss-delete").addEventListener("click",()=>{if(!app.storeProject)return;app.storeProject.slides.splice(app.storeSelected,1);app.storeSelected=Math.max(0,Math.min(app.storeSelected,app.storeProject.slides.length-1));setStoreDirty("Slide deleted");renderStoreStudio();});
+    $("ss-reset").addEventListener("click",()=>{const s=currentStoreSlide();if(!s)return;const theme=storeThemes[app.storeProject.theme]||storeThemes.clean;s.headline="Show what makes your app different.";s.subtitle="A clear benefit, shown with your real app screen.";s.layout=storeTemplateDefaults[app.storeProject.template].layout;s.angle=0;s.screenZoom=100;s.screenX=0;s.screenY=0;s.subtitleOffset=0;s.titleOffset=0;s.callout="";s.titleSize=100;s.titleWeight=800;s.textWidth=100;s.bodySize=100;s.lineHeight=112;s.letterSpacing=0;s.textAlign="center";s.subtitleOffset=0;s.background=theme.bg;s.accent=theme.accent;setStoreDirty("Slide copy and styling reset");renderStoreStudio();});
+    $("ss-export-one").addEventListener("click",()=>exportStoreSlide(app.storeSelected));$("ss-export-all").addEventListener("click",exportStoreSet);
+    $("ss-full-preview").addEventListener("click",async()=>{if(!app.storeProject?.slides.length)return notify("Add screenshots to preview the listing.");const wrap=document.createElement("div");wrap.className="store-listing-preview";showDialog("Complete listing story",wrap);for(let i=0;i<app.storeProject.slides.length;i++){const slide=app.storeProject.slides[i];const card=document.createElement("article");const title=document.createElement("strong");title.textContent=`${i+1}. ${slide.headline}`;const note=document.createElement("p");note.textContent=slide.subtitle;card.append(title,note);try{const art=await renderStoreArtwork(slide,app.storeProject.format,Math.min(1,190/Math.max((storeFormats[app.storeProject.format]||storeFormats["play-phone"]).width,(storeFormats[app.storeProject.format]||storeFormats["play-phone"]).height)));const image=document.createElement("img");image.alt=`Preview of slide ${i+1}`;image.src=art.canvas.toDataURL("image/png");card.prepend(image);}catch(error){const issue=document.createElement("small");issue.textContent=error.message;card.append(issue);}wrap.append(card);}});
+    $("ss-fit").addEventListener("click",()=>renderStoreStudio());
+    async function restoreStoreStudio(){try{const saved=await databaseAction("readonly",store=>store.get("store-studio-v17"));if(!saved||saved.version!==1||!Array.isArray(saved.slides))return;app.storeProject={...saved,name:String(saved.name||"Store screenshot set"),format:storeFormats[saved.format]?saved.format:"play-phone",theme:storeThemes[saved.theme]?saved.theme:"clean",template:storeTemplateDefaults[saved.template]?saved.template:"clean",device:["iphone","android","tablet","laptop","multi","none"].includes(saved.device)?saved.device:"iphone",finish:saved.finish==="dark"?"dark":"light",slides:saved.slides.map(slide=>makeStoreSlide(slide))};app.storeDirty=false;$("ss-project-name").value=saved.name||"Store screenshot set";$("ss-format").value=storeFormats[saved.format]?saved.format:"play-phone";updateStoreExportOptions();$("ss-theme").value=storeThemes[saved.theme]?saved.theme:"clean";$("ss-template").value=storeTemplateDefaults[saved.template]?saved.template:"clean";$("ss-finish").value=saved.finish==="dark"?"dark":"light";$("ss-device").value=["iphone","android","tablet","laptop","multi","none"].includes(saved.device)?saved.device:"iphone";$("store-workflow").hidden=false;$("store-upload-trigger").disabled=false;$("store-create").textContent="New set";await renderStoreStudio();$("ss-save-status").textContent="Restored local Store Studio project";}catch(error){console.warn("Store Studio recovery:",error);}}
+    restoreStoreStudio();
+
      /* ==========================================================
        10. SCREENSHOT BOARD & BATCH PROCESSING
        ========================================================== */
@@ -1947,15 +2198,41 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
       $("board-status").textContent = `${app.board.length} pages captured in this session.`;
     }
 
+    const storePresetInfo = {
+      "1024,500": "Google Play feature graphic · 1024 × 500 · JPEG or opaque 24-bit PNG",
+      "1080,1920": "Google Play / Huawei portrait · 1080 × 1920; check target-store file-size rules",
+      "1920,1080": "Google Play / Huawei landscape · 1920 × 1080; check target-store file-size rules",
+      "1320,2868": "Apple iPhone 6.9-inch family · 1320 × 2868 · PNG/JPEG, no alpha",
+      "1260,2736": "Apple iPhone Air / large family · 1260 × 2736 · PNG/JPEG, no alpha",
+      "1290,2796": "Apple iPhone 6.9-inch alternate display · 1290 × 2796 · PNG/JPEG, no alpha",
+      "1284,2778": "Apple iPhone 6.5-inch display · 1284 × 2778 · PNG/JPEG, no alpha",
+      "1206,2622": "Apple iPhone 6.3-inch display · 1206 × 2622 · PNG/JPEG, no alpha",
+      "2064,2752": "Apple iPad 13-inch portrait · 2064 × 2752 · PNG/JPEG, no alpha",
+      "2752,2064": "Apple iPad 13-inch landscape · 2752 × 2064 · PNG/JPEG, no alpha",
+      "1668,2388": "Apple iPad 11-inch family · 1668 × 2388 · PNG/JPEG, no alpha",
+      "1440,2560": "Google Play tablet portrait · 9:16 · PNG/JPEG",
+      "2560,1440": "Google Play tablet landscape · 16:9 · PNG/JPEG"
+    };
+    $("store-size").addEventListener("change", () => {
+      const info = storePresetInfo[$("store-size").value] || "Custom store canvas. Check the target store's current upload rules.";
+      $("board-status").textContent = info;
+      const [w,h] = $("store-size").value.split(",").map(Number);
+      if (!validSize(w,h)) notify("This preset exceeds the current editor canvas safety limit.");
+    });
+
     $("board-add").onclick = async () => {
       if (!requireImage()) return;
-      if (app.board.length >= 10) return notify("This build supports 10 screenshot pages per session.");
+      const applePreset = ["1320,2868","1260,2736","1290,2796","1206,2622","1179,2556","2064,2752","1668,2388"].includes($("store-size").value);
+      const pageLimit = applePreset ? 10 : 8;
+      if (app.board.length >= pageLimit) return notify(`This store preset supports up to ${pageLimit} captured pages in this session.`);
 
       try {
         app.board.push({
           title: $("store-title").value,
           locale: safeName($("store-locale").value),
-          blob: await toBlob(renderOutput(false))
+          dimensions: $("store-size").value,
+          guidance: storePresetInfo[$("store-size").value] || "Verify current target store requirements.",
+          blob: await toBlob(renderOutput(false), "image/jpeg", .92)
         });
 
         updateBoardStatus();
@@ -1969,10 +2246,11 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
       if (!app.board.length) return notify("Capture a screenshot page first.");
 
       const entries = app.board.map((page, index) => ({
-        name: `screenshots/${String(index + 1).padStart(2, "0")}-${page.locale}.png`,
+        name: `screenshots/${String(index + 1).padStart(2, "0")}-${page.locale}.jpg`,
         blob: page.blob
       }));
-
+      entries.push(textEntry("board-manifest.json", JSON.stringify(app.board.map((page,index)=>({file:`${String(index+1).padStart(2,"0")}-${page.locale}.jpg`,title:page.title,locale:page.locale,dimensions:page.dimensions,guidance:page.guidance,format:"JPEG (opaque; alpha removed)"})),null,2)));
+      entries.push(textEntry("README.txt", "Edsizer screenshot board. Files are exported as JPEG to remove transparency for store compatibility. Verify current store-specific dimensions, accepted formats, screenshot counts, and content policies before upload. Store presets are sizing aids, not a compliance guarantee."));
       download(await createZIP(entries), `${safeName(app.filename)}-screenshots.zip`);
     };
 $("board-manage").onclick = () => {
@@ -2141,6 +2419,7 @@ function validateColor(value, fallback) {
       const source = await decodeImage(new File([sourceBlob], "project.png", { type: "image/png" }));
       const original = await decodeImage(new File([originalBlob], "original.png", { type: "image/png" }));
 
+      activeTemplateId = null;
       setSource(source, String(document.filename || "project").slice(0, 100));
       app.original = original;
 
@@ -2157,7 +2436,8 @@ function validateColor(value, fallback) {
       const blends = ["source-over", "multiply", "screen", "overlay", "difference"];
       app.layers = (Array.isArray(document.layers) ? document.layers : []).slice(0, 50).map((layer, index) => ({
         id: `import-${index}`,
-        type: layer.type === "shape" ? "shape" : "text",
+        type: ["shape", "image"].includes(layer.type) ? layer.type : "text",
+        src: layer.type === "image" && typeof layer.src === "string" && layer.src.startsWith("data:image/") ? layer.src : "",
         content: String(layer.content || "").slice(0, 1000),
         kind: layer.kind === "ellipse" ? "ellipse" : "rectangle",
         color: validateColor(layer.color, "#ffffff"),
@@ -2236,6 +2516,7 @@ async function databaseAction(mode, callback) {
 
     function scheduleAutosave() {
       if (!app.source || app.workspace !== "editor" || autosaveBusy) return;
+      editorDirty = true;
       setAutosaveState("Unsaved changes", "pending");
       clearTimeout(autosaveTimer);
       autosaveTimer = setTimeout(runAutosave, 1100);
@@ -2250,6 +2531,7 @@ async function databaseAction(mode, callback) {
         const snapshot = projectDocument();
         await databaseAction("readwrite", (store) => store.put(snapshot, "current"));
         lastAutosaveAt = Date.now();
+        editorDirty = false;
         setAutosaveState(`Saved ${new Date(lastAutosaveAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`, "saved");
       } catch (error) {
         setAutosaveState("Autosave unavailable", "error");
@@ -2280,10 +2562,13 @@ async function databaseAction(mode, callback) {
     ["input", "change"].forEach((type) => editorPage.addEventListener(type, (event) => {
       if (event.target.closest(".inspector, .canvas-column")) scheduleAutosave();
     }, true));
-    editorPage.addEventListener("click", (event) => {
-      if (event.target.closest("button, [role=button]")) scheduleAutosave();
-    }, true);
-    canvas.addEventListener("pointerup", scheduleAutosave);
+    // Opening a tool or navigating the editor is not an edit; only actual changes mark the project dirty.
+    window.addEventListener("beforeunload", (event) => {
+      if (!editorDirty && !autosaveBusy && !app.storeDirty) return;
+      event.preventDefault();
+      event.returnValue = "";
+    });
+
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden" && app.source) {
         clearTimeout(autosaveTimer);
@@ -2294,7 +2579,7 @@ async function databaseAction(mode, callback) {
     if (navigator.storage?.persist) {
       navigator.storage.persist().then((granted) => {
         if (granted) setAutosaveState("Local storage protected", "saved");
-      }).catch(() => {});
+      }).catch((error) => console.warn("Edsizer storage persistence request failed:", error));
     }
 
     function downloadProject() {
@@ -2310,7 +2595,37 @@ async function databaseAction(mode, callback) {
       }
     }
 
-    $("project-save").onclick = $("download-project").onclick = downloadProject;
+    $("download-project").onclick = downloadProject;
+
+    async function saveCurrentProject() {
+      if (app.workspace === "store") return saveStoreStudioProject();
+      const button = $("project-save");
+      const label = button?.querySelector("span");
+      if (!app.source) {
+        notify("Open or create an image before saving a project.");
+        return;
+      }
+      if (button) button.disabled = true;
+      if (label) label.textContent = "Saving…";
+      setAutosaveState("Saving project…", "saving");
+      try {
+        const snapshot = projectDocument();
+        await databaseAction("readwrite", (store) => store.put(snapshot, "current"));
+        lastAutosaveAt = Date.now();
+        editorDirty = false;
+        setAutosaveState("Project saved on this device", "saved");
+        if (label) label.textContent = "Saved";
+        notify("Project saved privately on this device.");
+      } catch (error) {
+        setAutosaveState("Save failed", "error");
+        if (label) label.textContent = "Save Project";
+        notify(error?.message || "Project could not be saved. Export a project file as a backup.");
+      } finally {
+        if (button) button.disabled = false;
+        window.setTimeout(() => { if (label && label.textContent === "Saved") label.textContent = "Save Project"; }, 1800);
+      }
+    }
+    $("project-save").onclick = saveCurrentProject;
     $("import-project").onclick = () => $("project-input").click();
 
     $("project-input").onchange = async (event) => {
@@ -2397,9 +2712,20 @@ try {
        ========================================================== */
 
     $("close-dialog").onclick = () => $("dialog").close();
+    const brandHome = $("brand-home");
+    brandHome?.addEventListener("click", async () => {
+      if (app.workspace === "editor" && app.source && editorDirty) {
+        clearTimeout(autosaveTimer);
+        await runAutosave();
+        if (editorDirty) { notify("Could not finish saving. Your editor remains open; try Save Project again."); return; }
+      }
+      switchWorkspace("home");
+      window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
 
     // Share the web app using the native share sheet when available.
     const shareButton = $("share-app");
+    if (shareButton) { shareButton.setAttribute("aria-label", "Share Edsizer"); shareButton.title = "Share Edsizer"; }
     if (shareButton) shareButton.addEventListener("click", async () => {
       const shareData = { title: "Edsizer — Creative Asset Studio", text: "Edit images, design mobile screens and create app assets with Edsizer.", url: location.href };
       try {
@@ -2414,30 +2740,27 @@ try {
     if (contactForm) contactForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const data = new FormData(contactForm);
-      const subject = `[Edsizer] ${String(data.get("topic") || "Inquiry")}`;
-      const body = `Name: ${data.get("name")}\nReply email: ${data.get("email")}\nTopic: ${data.get("topic")}\n\n${data.get("message")}`;
+      const clean = (value, max) => String(value ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
+      const name = clean(data.get("name"), 100);
+      const email = clean(data.get("email"), 160);
+      const topic = clean(data.get("topic"), 80);
+      const message = clean(data.get("message"), 3000);
+      if (!name || !email || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        notify("Please check your name, email address and message.");
+        return;
+      }
+      const subject = `[Edsizer] ${topic || "Inquiry"}`;
+      const body = `Name: ${name}\nReply email: ${email}\nTopic: ${topic}\n\n${message}`;
       location.href = `mailto:edsizer23tech@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      notify("Opening your email application. Review and send your message there.");
+      notify("Your email app is opening. Review and send the message there.");
     });
 
-    // PWA installation prompt. This installs the web app, not a native APK.
-    let deferredInstallPrompt = null;
-    const installButton = $("install-app");
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault(); deferredInstallPrompt = event;
-      if (installButton) installButton.hidden = false;
-    });
-    if (installButton) installButton.addEventListener("click", async () => {
-      if (!deferredInstallPrompt) { notify("Use your browser menu and choose Install app or Add to Home screen."); return; }
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null; installButton.hidden = true;
-    });
-    window.addEventListener("appinstalled", () => { if (installButton) installButton.hidden = true; notify("Edsizer installed successfully."); });
+    // Installation is intentionally delegated to the browser's native PWA UI.
+    // No custom install control is shown; unsupported browsers remain unobtrusive.
 
     $("privacy-info").onclick = () => showDialog(
       "Privacy & limitations",
-      "Images are processed locally. No image upload, analytics, account or payment service is connected.\n\nGoogle Fonts is requested externally; your image is not part of that font request.\n\nSaving locally uses IndexedDB and localStorage. Browser storage may be cleared. Download project backups for important work.\n\nNative sharing sends a file only to the destination you choose. No camera, microphone or location permission is requested on startup.\n\nAdvanced pixel filters currently run on the main thread. Large exports can take time; worker-based processing and mobile stress testing are required before production launch.\n\nThis is not an installed offline PWA. Store presets and resource packages require verification in official submission and development tools."
+      "Images are processed locally. No image upload, analytics, account or payment service is connected.\n\nThe interface uses system font stacks and does not need a third-party font request.\n\nSaving locally uses IndexedDB and localStorage. Browser storage may be cleared. Download project backups for important work.\n\nNative sharing sends a file only to the destination you choose. No camera, microphone or location permission is requested on startup.\n\nAdvanced pixel filters currently run on the main thread. Large exports can take time; worker-based processing and mobile stress testing are required before production launch.\n\nThis is not an installed offline PWA. Store presets and resource packages require verification in official submission and development tools."
     );
 
     document.addEventListener("keydown", (event) => {
@@ -2455,7 +2778,7 @@ try {
 
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        downloadProject();
+        saveCurrentProject();
       }
     });
 
