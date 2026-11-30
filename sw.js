@@ -1,11 +1,11 @@
-/* Edsizer service worker — bump CACHE_VERSION when shipping a new release. */
+/* Edsizer V21 service worker — versioned shell cache and safe upgrades. */
 "use strict";
-const CACHE_VERSION = "edsizer-shell-v20";
+const CACHE_VERSION = "edsizer-shell-v21-1";
 const APP_SHELL = [
   "./index.html", "./manifest.json",
-  "./assets/css/style.css?v=20", "./assets/css/responsive.css?v=20", "./assets/css/polish.css?v=20",
-  "./assets/js/app.js?v=20", "./assets/js/pwa.js?v=20", "./assets/js/iconpark.js?v=20", "./assets/css/iconpark.css?v=20", "./assets/css/store-studio.css?v=20",
-  "./assets/icons/edsizer.svg", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/icon-1024.png", "./assets/icons/favicon-64.png", "./assets/icons/apple-touch-icon-180.png",
+  "./assets/css/style.css?v=21.1", "./assets/css/responsive.css?v=21.1", "./assets/css/polish.css?v=21.1",
+  "./assets/js/app.js?v=21.1", "./assets/js/pwa.js?v=21.1", "./assets/js/iconpark.js?v=21.1", "./assets/css/iconpark.css?v=21.1", "./assets/css/store-studio.css?v=21.1",
+  "./assets/icons/edsizer.svg", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/favicon-64.png", "./assets/icons/apple-touch-icon-180.png",
   "./assets/previews/templates.webp", "./assets/previews/editor.webp", "./assets/previews/projects.webp"
 ];
 

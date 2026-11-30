@@ -1,48 +1,45 @@
 # Edsizer Privacy Policy
 
-**Effective date:** 28 November 2026  
-**Operator:** [INSERT LEGAL NAME / BUSINESS NAME]  
-**Address:** [INSERT POSTAL OR REGISTERED ADDRESS]  
+**Effective date:** 30 November 2026
+**Project:** Edsizer — an independent creative software project founded by Codertech and developed by Isaac
 **Contact:** edsizer23tech@gmail.com
 
-> Launch requirement: replace the bracketed operator details and confirm hosting provider, hosting region, server-log retention, and applicable jurisdiction before publishing.
+## 1. How Edsizer works
 
-## 1. Scope and service model
-
-Edsizer is currently a browser-based, local-first creative tool. This build has no user accounts, cloud project storage, subscription checkout, advertising network, or analytics service integrated. This policy describes the current static application and must be revised if analytics, advertising, payments, accounts, AI services, or other processors are added.
+Edsizer is a browser-based creative workspace. Images opened in the editor and Store Studio are processed in your browser. Projects and preferences may be stored in your browser using IndexedDB and localStorage. Edsizer does not currently provide user accounts or cloud project storage.
 
 ## 2. Images and projects
 
-Images selected in the editor and Store Studio are read and processed in your browser. Project data and preferences may be stored in browser storage, including IndexedDB and localStorage. The current application does not transmit source images or project files to an Edsizer application server. Your browser may keep this data on the device until you delete it, browser storage is evicted, or you clear site data. Exporting, sharing, or opening a third-party service is initiated by you.
+Your source images and project files are not routinely uploaded to an Edsizer application server. Your browser keeps local project data on your device until you delete it, browser storage is cleared, or the browser removes stored data. Exporting, sharing, or opening an external service happens at your direction.
 
-## 3. Technical data and hosting
+## 3. Website and connection data
 
-When you visit the hosted website, the hosting provider may process ordinary connection and security data such as IP address, request time, requested file, user-agent, and security/error logs. The exact data, retention period, hosting provider, and processing locations must be confirmed in the final hosting configuration and added here before launch. The app uses a service worker and browser cache for offline access and updates.
+When you visit the website, the hosting and content-delivery provider may process ordinary technical information such as your IP address, browser and device details, requested files, request times, and security logs to deliver and protect the site. The provider's own privacy notice applies to its processing of this information.
 
 ## 4. Contact messages
 
-The contact form prepares a message in your device's email application; it does not post the message to an Edsizer form endpoint. If you send an email or contact us through another channel, the email or messaging provider processes that communication. We use the message to respond to support or business enquiries. Do not include passwords, payment-card details, or sensitive personal information.
+The contact form prepares a message in your device's email application. It does not submit the message to an Edsizer form server. If you send the email, your email provider and the recipient's mailbox will process and store it. Please do not include passwords, payment details, or sensitive personal information.
 
-## 5. Cookies, analytics and advertising
+## 5. Browser storage and offline access
 
-This build does not intentionally set advertising or analytics cookies and does not load an analytics or advertising SDK. Browser storage and service-worker caches are used for application functionality. If optional analytics, advertising, affiliate tracking, or consent tools are introduced, this policy and any required consent controls must be updated before activation.
+Edsizer uses browser storage and service-worker caching for project persistence and application functionality. Browser storage is not a separate encrypted vault. Anyone with access to your unlocked device or browser profile may be able to access locally stored work. Export backups of important projects and secure your device.
 
 ## 6. External resources
 
-Links to Apple, Google, device mockup libraries, and other third-party websites take you outside Edsizer. The IconPark workspace also loads its pinned open-source icon package from the esm.sh CDN when that workspace is opened; the CDN may receive ordinary connection data such as your IP address and browser request metadata. Your image projects are not sent to that CDN. These providers operate under their own privacy notices and terms. Edsizer does not control their processing.
+Some links open third-party websites. The Icon Packs workspace loads its open-source icon library from the esm.sh content-delivery service when you open that workspace. Those providers may receive ordinary connection information such as your IP address and browser request metadata. Your image projects are not sent to the icon library provider.
 
-## 7. Retention and deletion
+## 7. Cookies, analytics, and advertising
 
-Your local projects remain in your browser profile. To remove them, use the browser's site-data controls for the Edsizer domain; this may also remove offline caches and preferences. Export backups first. Edsizer cannot restore local projects after browser storage is cleared. Messages sent by email are retained by the email provider and recipient according to their policies and practices.
+Edsizer does not currently integrate an advertising network or analytics service. Browser storage and service-worker caches are used to operate the application. If this changes, this policy will be updated before the new processing is introduced.
 
-## 8. Security
+## 8. Your choices and deletion
 
-Local-first processing reduces routine transfer of user images. Browser storage is not encrypted by Edsizer as a separate vault and may be accessible to anyone with access to your unlocked device or browser profile. Keep your device secure and avoid importing sensitive material on shared devices.
+You can remove local projects and preferences through your browser's site-data settings for the Edsizer website. This may also remove offline caches. Export a backup before clearing site data. Edsizer cannot restore project data deleted from your browser.
 
-## 9. Children and legal rights
+## 9. Children and privacy requests
 
-Edsizer is a general creative tool and is not designed to collect personal information from children. Applicable privacy rights depend on your location. To make a privacy request, contact us using the email above; we may need enough information to verify and respond.
+Edsizer is a general creative tool and is not designed to collect personal information from children. For privacy questions or requests, contact edsizer23tech@gmail.com.
 
-## 10. Changes and contact
+## 10. Policy updates
 
-We may update this policy when the service changes. The effective date above will be revised when a new version is published. Privacy questions: edsizer23tech@gmail.com.
+This policy may be updated when the service changes. The effective date at the top identifies the current version.

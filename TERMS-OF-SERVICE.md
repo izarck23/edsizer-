@@ -1,57 +1,53 @@
 # Edsizer Terms of Service
 
-**Effective date:** 28 November 2026  
-**Operator:** [INSERT LEGAL NAME / BUSINESS NAME]  
-**Address:** [INSERT POSTAL OR REGISTERED ADDRESS]  
-**Contact:** edsizer23tech@gmail.com  
-**Governing law:** [INSERT GOVERNING JURISDICTION]
+**Effective date:** 30 November 2026
+**Project:** Edsizer — an independent creative software project founded by Codertech and developed by Isaac
+**Contact:** edsizer23tech@gmail.com
 
-> Launch requirement: replace the bracketed operator details and governing jurisdiction and obtain local legal review before publishing.
+## 1. Using the service
 
-## 1. Agreement and eligibility
+These terms apply when you use Edsizer's browser-based image editing, design, template, icon, batch, and Store Studio features. By using the service, you agree to use it lawfully and responsibly. Stop using the service if you do not agree to these terms.
 
-These terms govern your use of Edsizer's browser-based image editing, asset creation, template, icon, batch, and Store Studio features. By accessing or using the service, you agree to these terms. If you do not agree, stop using the service. You must be legally able to enter into this agreement under the laws that apply to you.
+## 2. Service availability
 
-## 2. The service
+Edsizer is provided as a browser-based tool. Features may vary with your browser, device, and available memory. The service may be changed or temporarily unavailable for maintenance, security, or operational reasons. No uninterrupted or error-free operation is guaranteed.
 
-Edsizer currently provides browser-based tools and local project storage. Features may change, be limited by browser or device capabilities, or become unavailable. Unless a feature is expressly described as active, do not assume cloud storage, collaboration, AI processing, account recovery, payment processing, or customer support response times are provided.
+## 3. Your content
 
-## 3. Your content and permissions
+You retain your rights in images, text, logos, screenshots, and other content you import or create. You are responsible for ensuring that you have the rights and permissions needed to use, edit, publish, and distribute that content. Do not use Edsizer to infringe intellectual-property, privacy, or other rights.
 
-You retain your rights in images, text, logos, screenshots, and other content you import or create. You are responsible for ensuring that you own or have permission to use, edit, publish, and distribute that content. Do not upload or create material that infringes copyright, trademark, privacy, publicity, confidentiality, or other rights. Do not include real personal information in mock app screens unless you have a lawful basis and permission.
+## 4. Templates and third-party materials
 
-## 4. Templates, mockups and third-party materials
-
-Some Edsizer layouts and device artwork are original Edsizer work; third-party resources may be linked for convenience. A link does not grant rights to another provider's content. Review and follow each provider's current licence, attribution, trademark, and usage restrictions before downloading or using external assets. Do not remove licence notices or redistribute third-party files unless the applicable licence permits it.
+Some layouts and design resources are provided by Edsizer; other resources may be provided under third-party licences. You must follow the applicable licence, attribution, and usage requirements. A link to a third-party resource does not transfer ownership or grant rights beyond the provider's terms.
 
 ## 5. Acceptable use
 
-You must not use Edsizer to create unlawful, deceptive, abusive, or harmful content; infringe intellectual-property or privacy rights; interfere with the service; attempt unauthorized access; distribute malware; or bypass technical restrictions. Do not misrepresent device frames, store compliance, app functionality, or product claims.
+You must not use Edsizer to create unlawful or harmful content, distribute malware, interfere with the service, attempt unauthorized access, or bypass technical restrictions. Do not misrepresent product functionality, device compatibility, or platform approval.
 
-## 6. Exports and app-store requirements
+## 6. Exports and platform requirements
 
-Dimensions, file limits, preflight checks, and ASO guidance are practical design aids only. Platform requirements change and may vary by device, locale, app category, or submission context. You are responsible for checking current official requirements and reviewing every exported file before submission. Edsizer does not guarantee app-store acceptance, ranking, downloads, revenue, or conversion performance.
+Dimensions, file limits, preflight checks, and design guidance are practical aids. Platform requirements can change. You are responsible for checking current official requirements and reviewing exported files before submission. Edsizer does not guarantee app-store acceptance, rankings, downloads, revenue, or conversion performance.
 
-## 7. Local storage and backups
+## 7. Local projects and backups
 
-Projects may be stored in your browser profile. Browser resets, private browsing, storage eviction, device failure, or clearing site data can remove projects. You are responsible for exporting backups of important work. Edsizer does not provide recovery for deleted local data.
+Projects may be stored in your browser profile. Browser resets, private browsing, storage eviction, device failure, or clearing site data can remove projects. Export backups of important work. Edsizer cannot recover local data deleted from your device.
 
 ## 8. Third-party services
 
-External websites, hosting providers, email applications, device mockup libraries, and platform documentation are operated by third parties and are subject to their own terms. Edsizer is not responsible for their content, availability, or practices.
+Hosting providers, email applications, icon libraries, and external websites are operated by third parties and are subject to their own terms and privacy notices. Edsizer does not control their availability or practices.
 
-## 9. Intellectual property in Edsizer
+## 9. Edsizer intellectual property
 
-Except for your content and third-party materials governed by their own licences, Edsizer's original interface, code, visual design, and branding are owned by or licensed to [INSERT LEGAL NAME]. No ownership is transferred to you. You may use the service as provided, subject to these terms and applicable law.
+Edsizer's original interface, code, visual design, and branding are maintained by its independent developer, subject to applicable third-party licences. These terms do not transfer ownership of Edsizer materials to you. Third-party materials remain subject to their respective licences.
 
-## 10. Availability, warranty and liability
+## 10. Disclaimers and liability
 
-To the maximum extent permitted by applicable law, the service is provided on an "as is" and "as available" basis without promises that it will be uninterrupted, error-free, secure, or suitable for every purpose. Nothing in these terms excludes rights or liability that cannot lawfully be excluded. To the extent permitted by law, the operator is not liable for indirect or consequential loss, loss of profits, business interruption, or loss of local project data arising from use of the service.
+To the extent permitted by applicable law, Edsizer is provided on an “as is” and “as available” basis. Nothing in these terms excludes rights or liability that cannot lawfully be excluded. To the extent permitted by law, the developer is not liable for indirect or consequential loss, loss of profits, business interruption, or loss of local project data arising from use of the service.
 
-## 11. Suspension and changes
+## 11. Changes to these terms
 
-We may modify, suspend, or discontinue features for maintenance, security, legal, or operational reasons. We may update these terms when the service changes. Continued use after updated terms are published constitutes acceptance where permitted by law.
+These terms may be updated when the service changes. The effective date at the top identifies the current version.
 
-## 12. Governing law and contact
+## 12. Contact
 
-These terms are governed by the laws of [INSERT GOVERNING JURISDICTION], subject to any mandatory consumer protections that apply where you live. Questions about these terms: edsizer23tech@gmail.com.
+Questions about these terms may be sent to edsizer23tech@gmail.com.

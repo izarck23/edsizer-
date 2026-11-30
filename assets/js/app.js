@@ -1120,7 +1120,7 @@ function reorderLayer(direction) {
       licenses: ["Open-source licenses.", "Attribution and third-party license information for Edsizer assets."],
       batch: ["One workflow. Many images.", "Resize, convert, and package without uploading your files."],
       projects: ["Keep your work. Keep your style.", "Editable backups and a local Brand Kit."],
-      integrations: ["Build the product honestly.", "Infrastructure requirements for the remaining premium capabilities."],
+      integrations: ["About Edsizer.", "An independent creative workspace founded by Codertech and developed by Isaac."],
       store: ["Store Studio.", "Build a consistent, professional screenshot set for your app listing."],
       help: ["Help center.", "Quick answers and practical guidance."],
       contact: ["Contact Edsizer.", "Send a question, report an issue or discuss a partnership."],
@@ -1130,7 +1130,7 @@ function reorderLayer(direction) {
 
     // Keep each workspace's scroll position independent inside the shared main scroller.
     const workspaceScrollPositions = new Map();
-    function switchWorkspace(workspace) {
+    function switchWorkspace(workspace, updateHistory = true) {
       if (!workspaceTitles[workspace]) return;
       const mainScroller = document.querySelector(".shell main");
       if (mainScroller && app.workspace) workspaceScrollPositions.set(app.workspace, mainScroller.scrollTop);
@@ -1139,6 +1139,9 @@ function reorderLayer(direction) {
       }
       app.workspace = workspace;
       document.body.dataset.workspace = workspace;
+      if (updateHistory && location.hash.slice(1) !== workspace) {
+        history.pushState({ workspace }, "", `${location.pathname}${location.search}#${workspace}`);
+      }
       const moreMenu = $("mobile-more-menu");
       const moreTrigger = $("mobile-more-trigger");
       if (moreMenu && moreTrigger) {
@@ -1195,6 +1198,11 @@ function reorderLayer(direction) {
         requestAnimationFrame(() => { mainScroller.scrollTop = nextScrollTop; });
       }
     }
+
+    window.addEventListener("popstate", () => {
+      const requested = location.hash.slice(1).toLowerCase();
+      switchWorkspace(workspaceTitles[requested] ? requested : "home", false);
+    });
 
     document.querySelectorAll("[data-workspace]").forEach((button) => {
       button.onclick = () => switchWorkspace(button.dataset.workspace);
@@ -2767,8 +2775,8 @@ try {
     // No custom install control is shown; unsupported browsers remain unobtrusive.
 
     $("privacy-info").onclick = () => showDialog(
-      "Privacy & limitations",
-      "Images are processed locally. No image upload, analytics, account or payment service is connected.\n\nThe interface uses system font stacks and does not need a third-party font request.\n\nSaving locally uses IndexedDB and localStorage. Browser storage may be cleared. Download project backups for important work.\n\nNative sharing sends a file only to the destination you choose. No camera, microphone or location permission is requested on startup.\n\nAdvanced pixel filters currently run on the main thread. Large exports can take time; worker-based processing and mobile stress testing are required before production launch.\n\nThis is not an installed offline PWA. Store presets and resource packages require verification in official submission and development tools."
+      "Your data and local projects",
+      "Edsizer processes images in your browser. Projects and preferences may be stored in this browser using IndexedDB and localStorage. Your project files are not routinely uploaded to an Edsizer application server.\n\nThe Icon Packs workspace loads its open-source icon library from esm.sh when opened; your image projects are not sent to that provider. The contact form opens your email application and does not submit to an Edsizer form server.\n\nBrowser storage is not an encrypted vault. Export backups of important work and secure your device. Clearing site data may permanently remove local projects and offline files."
     );
 
     document.addEventListener("keydown", (event) => {
@@ -2798,5 +2806,8 @@ try {
 
     if (document.fonts) document.fonts.ready.then(scheduleRender);
     syncControls();
-    switchWorkspace("home");
+    const initialWorkspace = location.hash.slice(1).toLowerCase();
+    switchWorkspace(workspaceTitles[initialWorkspace] ? initialWorkspace : "home", false);
     checkRecovery();
+    document.documentElement.dataset.edsizerReady = "true";
+    window.dispatchEvent(new Event("edsizer:ready"));

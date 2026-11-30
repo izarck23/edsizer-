@@ -23,53 +23,40 @@
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Edsizer","applicationCategory":"DesignApplication","operatingSystem":"Web","description":"Free browser-based image editing, app store screenshot creation, app icon creation and store asset design tools."}</script>
   <title>Edsizer — Asset Studio</title>
-
-
-  <!--
-    DEVELOPMENT BUILD — save as index.html.
-
-    Added in this version:
-    Exposure, shadows, highlights, temperature, tint, vibrance, sharpen,
-    emboss, edge detection, multiple editable text/shape layers, brush erase,
-    layer ordering/opacity/blending, zoom, project backups, adaptive Android
-    resource ZIP, iOS icon asset catalog ZIP, multi-size exports, and preflight.
-
-    Important engineering boundary:
-    AI inference, secure accounts, billing, cloud collaboration, PSD parsing,
-    video editing and ICC-managed print output are not implemented or faked.
-    Their requirements are documented in the integrations workspace.
-
-    The PWA manifest, icons and service worker are provided as separate files.
-    Offline app-shell caching is available after the first successful load;
-    this does not guarantee app-store acceptance.
-No remote image uploads. Google Fonts are not required by the app shell.
-    Test on HTTPS or localhost before deploying to Hostinger.
-  -->
-
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
-  <link rel="stylesheet" href="assets/css/responsive.css?v=20">
-  <link rel="stylesheet" href="assets/css/polish.css?v=20">
-  <link rel="stylesheet" href="assets/css/iconpark.css?v=20">
-  <link rel="stylesheet" href="assets/css/store-studio.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=21.1">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=21.1">
+  <link rel="stylesheet" href="assets/css/polish.css?v=21.1">
+  <link rel="stylesheet" href="assets/css/iconpark.css?v=21.1">
+  <link rel="stylesheet" href="assets/css/store-studio.css?v=21.1">
 </head>
 <body>
   <section class="intro-screen" id="intro-screen" hidden aria-label="Welcome to Edsizer" aria-modal="true" role="dialog">
     <div class="intro-orbit intro-orbit-one" aria-hidden="true"></div><div class="intro-orbit intro-orbit-two" aria-hidden="true"></div>
     <div class="intro-content">
-      <div class="intro-brand-mark" aria-hidden="true"><img class="intro-logo" src="assets/icons/icon-512.png" alt="" width="88" height="88"><span class="intro-spark intro-spark-a">✦</span><span class="intro-spark intro-spark-b">✧</span></div>
+      <div class="intro-brand-mark" aria-hidden="true"><img class="intro-logo" src="assets/icons/icon-192.png" alt="" width="88" height="88"><span class="intro-spark intro-spark-a">✦</span><span class="intro-spark intro-spark-b">✧</span></div>
       <p class="intro-kicker">WELCOME TO EDSIZER STUDIO</p>
       <h1>Your ideas,<br><span>ready for the world.</span></h1>
       <p class="intro-copy">A focused creative workspace to edit images, customize original designs, prepare app-store visuals and build platform icon assets — privately in your browser.</p>
       <div class="intro-feature-row"><span>✦ Editable templates</span><span>◈ Private, local-first editing</span><span>↗ Export-ready assets</span></div>
       <div class="intro-showcase" aria-label="Real Edsizer workspace screenshots">
-        <article class="intro-shot"><div class="intro-shot-head"><b>Template library</b><span>EDITABLE DESIGNS</span></div><img class="intro-shot-image" src="assets/previews/templates.webp" alt="Screenshot of Edsizer's template library showing editable design cards"><div class="intro-shot-foot"><span>Original layouts · Layers</span><b>01 / 03</b></div></article>
-        <article class="intro-shot"><div class="intro-shot-head"><b>Image editor</b><span>CREATIVE TOOLS</span></div><img class="intro-shot-image" src="assets/previews/editor.webp" alt="Screenshot of Edsizer's image editor with an image canvas and editing controls"><div class="intro-shot-foot"><span>Resize · Adjust · Export</span><b>02 / 03</b></div></article>
-        <article class="intro-shot"><div class="intro-shot-head"><b>Projects &amp; brand</b><span>YOUR WORKSPACE</span></div><img class="intro-shot-image" src="assets/previews/projects.webp" alt="Screenshot of Edsizer's project backup and brand kit workspace"><div class="intro-shot-foot"><span>Backups · Brand kit</span><b>03 / 03</b></div></article>
+        <article class="intro-shot"><div class="intro-shot-head"><b>Template library</b><span>EDITABLE DESIGNS</span></div><img class="intro-shot-image" loading="lazy" decoding="async" src="assets/previews/templates.webp" alt="Screenshot of Edsizer's template library showing editable design cards"><div class="intro-shot-foot"><span>Original layouts · Layers</span><b>01 / 03</b></div></article>
+        <article class="intro-shot"><div class="intro-shot-head"><b>Image editor</b><span>CREATIVE TOOLS</span></div><img class="intro-shot-image" loading="lazy" decoding="async" src="assets/previews/editor.webp" alt="Screenshot of Edsizer's image editor with an image canvas and editing controls"><div class="intro-shot-foot"><span>Resize · Adjust · Export</span><b>02 / 03</b></div></article>
+        <article class="intro-shot"><div class="intro-shot-head"><b>Projects &amp; brand</b><span>YOUR WORKSPACE</span></div><img class="intro-shot-image" loading="lazy" decoding="async" src="assets/previews/projects.webp" alt="Screenshot of Edsizer's project backup and brand kit workspace"><div class="intro-shot-foot"><span>Backups · Brand kit</span><b>03 / 03</b></div></article>
       </div>
       <button class="button primary intro-start" id="intro-start" type="button">Enter Edsizer <span aria-hidden="true">→</span></button>
       <button class="intro-skip" id="intro-skip" type="button">Skip introduction</button>
     </div>
     <div class="intro-bottom" aria-hidden="true"><span>EDSIZER STUDIO</span><span>DESIGN · REFINE · LAUNCH</span></div>
+  </section>
+  <section class="app-preparation" id="app-preparation" hidden role="status" aria-live="polite" aria-label="Preparing Edsizer">
+    <div class="preparation-card">
+      <img src="assets/icons/icon-192.png" alt="" width="56" height="56">
+      <p class="label">EDSIZER WORKSPACE</p>
+      <h2>Preparing your workspace</h2>
+      <p id="preparation-message">Restoring your workspace and getting your tools ready.</p>
+      <div class="preparation-track"><span id="preparation-progress"></span></div>
+      <ul><li id="prep-step-one">Loading workspace</li><li id="prep-step-two">Checking local projects</li><li id="prep-step-three">Ready to create</li></ul>
+    </div>
   </section>
 
   <svg class="symbols" aria-hidden="true">
@@ -89,7 +76,7 @@ No remote image uploads. Google Fonts are not required by the app shell.
   <header class="topbar">
     <button class="brand" id="brand-home" type="button" aria-label="Go to home" title="Go to home">
       <img class="brand-logo" src="assets/icons/icon-192.png" alt="" width="40" height="40">
-      <span>edsizer</span><span class="brand-caption">PRODUCT ASSET STUDIO</span>
+      <span>edsizer</span><span class="brand-caption">INDEPENDENT CREATIVE STUDIO</span>
     </button>
     <div class="row">
       <span class="privacy">Private by design</span>
@@ -110,7 +97,7 @@ No remote image uploads. Google Fonts are not required by the app shell.
       <button class="nav" data-workspace="iconpark"><svg><use href="#icon-spark"/></svg>Icon Packs</button>
       <button class="nav" data-workspace="batch"><svg><use href="#icon-layer"/></svg>Batch Studio</button>
       <button class="nav" data-workspace="projects"><svg><use href="#icon-folder"/></svg>Projects & brand</button>
-      <button class="nav" data-workspace="integrations"><svg><use href="#icon-spark"/></svg>Integrations</button>
+      <button class="nav" data-workspace="integrations"><svg><use href="#icon-spark"/></svg>About Edsizer</button>
       <div class="sidebar-note">
         <strong>Your work stays local.</strong><br>
         <button class="button" data-workspace="help">Help center</button>
@@ -131,6 +118,7 @@ No remote image uploads. Google Fonts are not required by the app shell.
       </header>
        
 <section id="editor-page" class="page" hidden>
+        <div class="workspace-return"><button class="button back-button" type="button" data-workspace="home" aria-label="Back to home workspace">← <span>Back to workspace</span></button></div>
         <div class="editor">
           <nav class="tools" aria-label="Image tools">
             <button class="tool active" data-tool="size"><svg><use href="#icon-image"/></svg>Resize</button>
@@ -317,13 +305,14 @@ No remote image uploads. Google Fonts are not required by the app shell.
       </section>
 
       <section id="store-studio-page" class="page store-studio-page" hidden aria-labelledby="store-studio-heading">
+        <div class="workspace-return"><button class="button back-button" type="button" data-workspace="home" aria-label="Back to home workspace">← <span>Back to workspace</span></button></div>
         <div class="store-welcome"><div><p class="label eyebrow">APP STORE ASSET WORKFLOW</p><h2 id="store-studio-heading">Build a screenshot story.</h2><p>Bring your real app screens. Choose a visual system. Create a consistent listing set, then export each slide at the exact store dimensions.</p></div><div class="store-project-actions"><button class="button primary" id="store-create" type="button">New screenshot set</button><button class="button" id="store-upload-trigger" type="button" disabled>Add app screenshots</button><input id="store-upload" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></div></div>
         <div class="store-workflow" id="store-workflow" hidden>
           <div class="store-config-bar">
             <label>Project name<input id="ss-project-name" type="text" maxlength="80" value="Store screenshot set"></label>
             <label>Store format<select id="ss-format"><option value="play-phone">Google Play · Android phone · 1080 × 1920</option><option value="play-tablet">Google Play · Tablet portrait · 1440 × 2560</option><option value="play-landscape">Google Play · Landscape · 1920 × 1080</option><option value="apple-69">Apple · iPhone 6.9″ · 1320 × 2868</option><option value="apple-67">Apple · iPhone 6.5″ · 1284 × 2778</option><option value="apple-63">Apple · iPhone 6.3″ · 1206 × 2622</option><option value="apple-ipad">Apple · iPad 13″ · 2064 × 2752</option><option value="apple-ipad-landscape">Apple · iPad 13″ landscape · 2752 × 2064</option><option value="huawei">Huawei AppGallery · Portrait · 1080 × 1920</option><option value="samsung">Samsung Galaxy Store · Custom portrait · 1080 × 1920</option><option value="feature">Google Play feature graphic · 1024 × 500</option><option value="custom">Custom portrait · 1080 × 1920</option></select></label>
             <label>Visual system<select id="ss-template"><option value="clean">01 · Clean product</option><option value="bold">02 · Bold statement</option><option value="editorial">03 · Warm editorial</option><option value="gradient">04 · Soft gradient</option></select></label>
-            <label>Theme<select id="ss-theme"><option value="clean">Clean neutral</option><option value="dark">Premium dark</option><option value="fintech">Modern fintech</option><option value="wellness">Calm wellness</option><option value="productivity">Bold productivity</option><option value="playful">Playful consumer</option><option value="mono">Minimal monochrome</option><option value="soft">Soft gradient</option><option value="contrast">High contrast</option><option value="business">Professional business</option><option value="editorial">Warm editorial</option><option value="blue">Tech blue</option><option value="green">Green growth</option><option value="purple">Purple creative</option><option value="orange">Orange energy</option><option value="navy">Deep navy</option><option value="light-accent">Light mode · accent</option><option value="neon">Dark mode · neon accent</option></select></label>
+            <label>Theme<select id="ss-theme"><option value="clean">Clean neutral</option><option value="dark">Dark editorial</option><option value="fintech">Modern fintech</option><option value="wellness">Calm wellness</option><option value="productivity">Bold productivity</option><option value="playful">Playful consumer</option><option value="mono">Minimal monochrome</option><option value="soft">Soft gradient</option><option value="contrast">High contrast</option><option value="business">Professional business</option><option value="editorial">Warm editorial</option><option value="blue">Tech blue</option><option value="green">Green growth</option><option value="purple">Purple creative</option><option value="orange">Orange energy</option><option value="navy">Deep navy</option><option value="light-accent">Light mode · accent</option><option value="neon">Dark mode · neon accent</option></select></label>
             <label>Device presentation<select id="ss-device"><option value="iphone">Generic phone · iOS-ready screen</option><option value="android">Android · graphite glass</option><option value="tablet">Tablet · precision frame</option><option value="laptop">Laptop · wide display</option><option value="multi">Phone + tablet + laptop</option><option value="none">No device frame</option></select></label><label>Frame finish<select id="ss-finish"><option value="light">Light titanium</option><option value="dark">Graphite dark</option></select></label>
           </div>
           <div class="store-studio-grid">
@@ -348,6 +337,7 @@ No remote image uploads. Google Fonts are not required by the app shell.
       </section>
 
       <section id="iconpark-page" class="page iconpark-page" hidden aria-labelledby="iconpark-heading">
+        <div class="workspace-return"><button class="button back-button" type="button" data-workspace="home" aria-label="Back to home workspace">← <span>Back to workspace</span></button></div>
         <div class="iconpark-intro"><div><p class="label eyebrow">OFFICIAL ICONPARK COLLECTION</p><h2 id="iconpark-heading">Find an icon. Make it yours.</h2><p class="subtitle">Browse selected icons from the official IconPark SVG package, then open any icon in the vector editor.</p></div><a href="https://github.com/bytedance/IconPark" target="_blank" rel="noopener noreferrer">IconPark source ↗</a></div>
         <div class="iconpark-toolbar">
           <label class="iconpark-search"><span class="sr-only">Search IconPark icons</span><input id="ip-search" type="search" placeholder="Search icons by name…" autocomplete="off"></label>
@@ -376,6 +366,7 @@ No remote image uploads. Google Fonts are not required by the app shell.
       <section id="licenses-page" class="page" hidden><div class="content-card"><p class="label eyebrow">THIRD-PARTY ATTRIBUTION</p><h2>Open-source licenses</h2><h3>IconPark</h3><p>IconPark is an open-source icon library by ByteDance. Source: <a href="https://github.com/bytedance/IconPark" target="_blank" rel="noopener noreferrer">github.com/bytedance/IconPark</a>. SVG package version: <strong>1.4.2</strong> (<code>@icon-park/svg</code>). License: Apache License 2.0.</p><p>Edsizer lets users customize IconPark SVG artwork in its vector editor. The icons remain attributed to IconPark and are not represented as artwork created by Edsizer.</p><h3>Device mockup and template references</h3><p>Edsizer V18 does not redistribute third-party device mockup files or template packs. Apple product bezels must be used under Apple’s official marketing rules. External device mockup sources and their licence caveats are documented in <a href="DEVICE-MOCKUP-SOURCES.md" target="_blank" rel="noopener noreferrer">Device Mockup Sources</a>. Template policy review: <a href="TEMPLATE-LICENSE-REVIEW.md" target="_blank" rel="noopener noreferrer">Template Licence Review</a>.</p><p><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Read the complete Apache License 2.0 ↗</a></p></div></section>
 
       <section id="batch-page" class="page" hidden>
+        <div class="workspace-return"><button class="button back-button" type="button" data-workspace="home" aria-label="Back to home workspace">← <span>Back to workspace</span></button></div>
         <div class="content-grid">
           <div class="section">
             <h2>Less repetition. More creation.</h2>
@@ -403,6 +394,7 @@ No remote image uploads. Google Fonts are not required by the app shell.
       </section>
        
 <section id="projects-page" class="page" hidden>
+        <div class="workspace-return"><button class="button back-button" type="button" data-workspace="home" aria-label="Back to home workspace">← <span>Back to workspace</span></button></div>
         <div class="content-grid">
           <div class="section">
             <h2>A workspace you can keep.</h2>
@@ -424,7 +416,7 @@ No remote image uploads. Google Fonts are not required by the app shell.
               <div class="field"><label for="brand-secondary">Secondary</label><input id="brand-secondary" type="color" value="#d9f2e7"></div>
             </div>
             <div class="row"><button class="button primary" id="save-brand">Save brand</button><button class="button" id="apply-brand">Apply</button></div>
-            <p class="hint">Custom font uploads, reusable logo libraries and shared Brand Kits require further development.</p>
+            <p class="hint">Your brand colors and project backups are stored locally in this browser.</p>
           </div>
         </div>
 </section>
@@ -459,10 +451,10 @@ No remote image uploads. Google Fonts are not required by the app shell.
   <div class="contact-pro-grid">
     <div class="contact-pro-sidebar">
       <article class="contact-whatsapp-card"><div class="contact-whatsapp-top"><span class="contact-brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3 20.3l1.2-4.9A8.4 8.4 0 1 1 20.5 11.7Z"/><path d="M8.4 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.6 1.1 1.5 2 2.6 2.6.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.2-.7 1.6-.5.5-1.2.7-2 .6-1.1-.2-2.5-.8-4-2.2-1.2-1.1-2.1-2.5-2.4-3.6-.3-1 .1-2 .7-2.9Z"/></svg></span><span>QUICK SUPPORT</span></div><h3>Chat with Edsizer</h3><p>WhatsApp is our current social and support channel. Tap below to open a conversation with the support team.</p><a class="contact-whatsapp-link" href="https://wa.me/254768014559?text=Hello%20Edsizer%20support%2C%20I%20need%20help." target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◉</span> +254 768 014 559 <span aria-hidden="true">↗</span></a><small class="contact-response-note">Opens WhatsApp. You choose whether to send your message.</small></article>
-      <article class="contact-social-card"><span class="label">STAY CONNECTED</span><h3>Follow the journey</h3><p>WhatsApp is active. Facebook and YouTube icons are shown for future channels; they are not linked until official Edsizer pages are published.</p><div class="contact-social-icons"><a href="https://wa.me/254768014559" target="_blank" rel="noopener noreferrer" aria-label="Edsizer on WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3 20.3l1.2-4.9A8.4 8.4 0 1 1 20.5 11.7Z"/><path d="M8.4 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.6 1.1 1.5 2 2.6 2.6.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.2-.7 1.6-.5.5-1.2.7-2 .6-1.1-.2-2.5-.8-4-2.2-1.2-1.1-2.1-2.5-2.4-3.6-.3-1 .1-2 .7-2.9Z"/></svg></a><span class="contact-social-soon" aria-label="Facebook coming soon" title="Facebook · coming soon"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v2H6v4h3v5h4v-5h3l1-4h-4V9c0-.7.3-1 1-1Z"/></svg></span><span class="contact-social-soon" aria-label="YouTube coming soon" title="YouTube · coming soon"><svg viewBox="0 0 24 24"><path d="M21 8.2a2.7 2.7 0 0 0-1.9-1.9C17.4 5.8 12 5.8 12 5.8s-5.4 0-7.1.5A2.7 2.7 0 0 0 3 8.2a28 28 0 0 0-.5 3.8A28 28 0 0 0 3 15.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.1.5 7.1.5s5.4 0 7.1-.5a2.7 2.7 0 0 0 1.9-1.9 28 28 0 0 0 .5-3.8 28 28 0 0 0-.5-3.8ZM10 14.8V9.2l5 2.8-5 2.8Z"/></svg></span></div><small class="contact-social-caption">WhatsApp · active &nbsp;|&nbsp; Facebook · coming soon &nbsp;|&nbsp; YouTube · coming soon</small></article>
+      <article class="contact-social-card"><span class="label">STAY CONNECTED</span><h3>Contact Edsizer</h3><p>Reach the independent developer through the active WhatsApp channel.</p><div class="contact-social-icons"><a href="https://wa.me/254768014559" target="_blank" rel="noopener noreferrer" aria-label="Edsizer on WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3 20.3l1.2-4.9A8.4 8.4 0 1 1 20.5 11.7Z"/><path d="M8.4 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.6 1.1 1.5 2 2.6 2.6.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.2-.7 1.6-.5.5-1.2.7-2 .6-1.1-.2-2.5-.8-4-2.2-1.2-1.1-2.1-2.5-2.4-3.6-.3-1 .1-2 .7-2.9Z"/></svg></a></div><small class="contact-social-caption">WhatsApp contact</small></article>
       <div class="contact-help-note"><b>For a faster fix</b><p>Include your device, browser, the Edsizer workspace, and the steps that caused the issue. Please do not share passwords or private account details.</p></div>
     </div>
-    <form id="contact-form" class="contact-form contact-form-pro"><div class="contact-form-heading"><span>MESSAGE THE TEAM</span><h3>How can we help?</h3><p>Complete the form and your email app will open with the message ready for you to review. Nothing is submitted until you send it.</p></div>
+    <form id="contact-form" class="contact-form contact-form-pro"><div class="contact-form-heading"><span>MESSAGE THE DEVELOPER</span><h3>How can we help?</h3><p>Complete the form and your email app will open with the message ready for you to review. Nothing is submitted until you send it.</p></div>
       <div class="contact-form-grid"><label>Your name<input name="name" autocomplete="name" required maxlength="100" placeholder="Your full name"></label><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="160" placeholder="you@example.com"></label></div>
       <label>What is this about?<select name="topic"><option>General inquiry</option><option>Technical support / bug report</option><option>Feature request</option><option>Partnership / collaboration</option><option>Feedback about Edsizer</option></select></label>
       <label>Your message<textarea name="message" rows="6" required maxlength="3000" placeholder="Tell us what happened or what you would like to achieve..."></textarea></label>
@@ -470,25 +462,87 @@ No remote image uploads. Google Fonts are not required by the app shell.
     </form>
   </div>
 </section>
-<section id="privacy-page" class="page info-page" hidden><div class="section legal-copy"><p class="label">LEGAL · PRIVACY</p><h2>Privacy policy</h2><button class="button" id="privacy-info" type="button">Privacy &amp; app limitations</button><p><strong>Effective date: 28 November 2026</strong></p><p><strong>Operator:</strong> [INSERT LEGAL NAME / BUSINESS NAME] · [INSERT POSTAL OR REGISTERED ADDRESS] · <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>. Replace the bracketed operator details before public launch.</p><h3>1. Scope and service model</h3><p>Edsizer is currently a browser-based, local-first creative tool. No user account, cloud project storage, subscription checkout, advertising network, or analytics service is currently integrated in this build. This policy describes the current static application; it must be revised if hosting, analytics, ads, payments, accounts, AI services, or other processors are added.</p><h3>2. Images and projects</h3><p>Images selected in the editor and Store Studio are read and processed in your browser. Project data and preferences may be stored in browser storage, including IndexedDB and localStorage. The current application does not transmit your source images or project files to an Edsizer application server. Your browser may keep this data on the device until you delete it, browser storage is evicted, or you clear site data. Exporting, sharing, or opening a third-party service is initiated by you.</p><h3>3. Technical data and hosting</h3><p>When you visit the hosted website, the hosting provider may process ordinary connection and security data such as IP address, request time, requested file, user-agent, and error/security logs. The exact data, retention period, hosting provider, and applicable transfer locations must be confirmed in the final hosting configuration and added here before launch. The app shell uses a service worker and browser cache for offline access and updates.</p><h3>4. Contact messages</h3><p>The contact form prepares a message in your device's email application; it does not post the message to an Edsizer form endpoint. If you send an email or contact us through another channel, the email or messaging provider processes that communication. We use the message to respond and handle support or business enquiries. Do not include passwords, payment-card details, or sensitive personal information.</p><h3>5. Cookies, analytics and advertising</h3><p>This build does not intentionally set advertising or analytics cookies and does not load an analytics or advertising SDK. Browser storage and service-worker caches are used for application functionality. If optional analytics, advertising, affiliate tracking, or consent tools are introduced, this policy and any required consent controls must be updated before activation.</p><h3>6. External resources</h3><p>Links to Apple, Google, device mockup libraries, and other third-party websites take you outside Edsizer. The IconPark workspace also loads its pinned open-source icon package from the esm.sh CDN when that workspace is opened; the CDN may receive ordinary connection data such as your IP address and browser request metadata. Your image projects are not sent to that CDN. These providers operate under their own privacy notices and terms. Edsizer does not control their processing.</p><h3>7. Retention and deletion</h3><p>Your local projects remain in your browser profile. To remove them, use the browser's site-data controls for the Edsizer domain; this may also remove offline caches and preferences. Export backups first. We cannot restore local projects after browser storage is cleared. Messages sent by email are retained by the email provider and the recipient's mailbox according to their policies and practices.</p><h3>8. Security</h3><p>We use a local-first design to reduce routine transfer of user images. Browser storage is not encrypted by Edsizer as a separate vault and may be accessible to anyone with access to your unlocked device or browser profile. Keep your device secure and avoid importing sensitive material on shared devices.</p><h3>9. Children and legal rights</h3><p>Edsizer is a general creative tool and is not designed to collect personal information from children. Applicable privacy rights depend on your location. To make a privacy request, contact us using the email above; we may need enough information to verify and respond to the request.</p><h3>10. Changes and contact</h3><p>We may update this policy when the service changes. The effective date above will be revised when a new version is published. Privacy questions: <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>.</p><p class="notice">Launch checklist: insert the operator's legal name and address; confirm the hosting provider, server-log retention, and hosting region; then have this policy reviewed for the countries where Edsizer will be offered.</p></div></section>
-<section id="terms-page" class="page info-page" hidden><div class="section legal-copy"><p class="label">LEGAL · SERVICE TERMS</p><h2>Terms of service</h2><p><strong>Effective date: 28 November 2026</strong></p><p><strong>Operator:</strong> [INSERT LEGAL NAME / BUSINESS NAME] · [INSERT POSTAL OR REGISTERED ADDRESS] · <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>. Replace the bracketed operator details and jurisdiction before public launch.</p><h3>1. Agreement and eligibility</h3><p>These terms govern your use of Edsizer's browser-based image editing, asset creation, template, icon, batch, and Store Studio features. By accessing or using the service, you agree to these terms. If you do not agree, stop using the service. You must be legally able to enter into this agreement under the laws that apply to you.</p><h3>2. The service</h3><p>Edsizer currently provides browser-based tools and local project storage. Features may change, be limited by browser or device capabilities, or become unavailable. Unless a feature is expressly described as active, do not assume cloud storage, collaboration, AI processing, account recovery, payment processing, or customer support response times are provided.</p><h3>3. Your content and permissions</h3><p>You retain your rights in images, text, logos, screenshots, and other content you import or create. You are responsible for ensuring that you own or have permission to use, edit, publish, and distribute that content. Do not upload or create material that infringes copyright, trademark, privacy, publicity, confidentiality, or other rights. Do not include real personal information in mock app screens unless you have a lawful basis and permission.</p><h3>4. Templates, mockups and third-party materials</h3><p>Some Edsizer layouts and device artwork are original Edsizer work; third-party resources may be linked for convenience. A link does not grant you rights to another provider's content. You must review and follow each provider's current licence, attribution, trademark, and usage restrictions before downloading or using external assets. Do not remove licence notices or redistribute third-party files unless the applicable licence permits it.</p><h3>5. Acceptable use</h3><p>You must not use Edsizer to create unlawful, deceptive, abusive, or harmful content; infringe intellectual-property or privacy rights; interfere with the service; attempt unauthorized access; distribute malware; or bypass technical restrictions. You must not misrepresent device frames, store compliance, app functionality, or product claims.</p><h3>6. Exports and app-store requirements</h3><p>Dimensions, file limits, preflight checks, and ASO guidance are provided as practical design aids only. Platform requirements change and may vary by device, locale, app category, or submission context. You are responsible for checking current official requirements and reviewing every exported file before submission. Edsizer does not guarantee app-store acceptance, ranking, downloads, revenue, or conversion performance.</p><h3>7. Local storage and backups</h3><p>Projects may be stored in your browser profile. Browser resets, private browsing, storage eviction, device failure, or clearing site data can remove projects. You are responsible for exporting backups of important work. Edsizer does not provide recovery for deleted local data.</p><h3>8. Third-party services</h3><p>External websites, hosting providers, email applications, device mockup libraries, and platform documentation are operated by third parties and are subject to their own terms. Edsizer is not responsible for their content, availability, or practices.</p><h3>9. Intellectual property in Edsizer</h3><p>Except for your content and third-party materials governed by their own licences, Edsizer's original interface, code, visual design, and branding are owned by or licensed to [INSERT LEGAL NAME]. No ownership is transferred to you. You may use the service as provided, subject to these terms and applicable law.</p><h3>10. Availability, warranty and liability</h3><p>To the maximum extent permitted by applicable law, the service is provided on an “as is” and “as available” basis without promises that it will be uninterrupted, error-free, secure, or suitable for every purpose. Nothing in these terms excludes rights or liability that cannot lawfully be excluded. To the extent permitted by law, the operator is not liable for indirect or consequential loss, loss of profits, business interruption, or loss of local project data arising from use of the service.</p><h3>11. Suspension and changes</h3><p>We may modify, suspend, or discontinue features for maintenance, security, legal, or operational reasons. We may update these terms when the service changes. Continued use after updated terms are published constitutes acceptance where permitted by law.</p><h3>12. Governing law and contact</h3><p>These terms are governed by the laws of [INSERT GOVERNING JURISDICTION], subject to any mandatory consumer protections that apply where you live. Questions about these terms: <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>.</p><p class="notice">Launch checklist: insert the legal operator, governing jurisdiction, and address; confirm the legal entity owns or is licensed to use the Edsizer code and branding; obtain local legal review before launch.</p></div></section>
+<section id="privacy-page" class="page info-page" hidden>
+  <div class="section legal-copy">
+    <p class="label">LEGAL · PRIVACY</p>
+    <h2>Privacy policy</h2>
+    <button class="button" id="privacy-info" type="button">Your data and local projects</button>
+    <p><strong>Effective date: 30 November 2026</strong></p>
+    <p><strong>About the operator:</strong> Edsizer is an independent creative software project founded by Codertech and developed by Isaac. For privacy questions, contact <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>.</p>
+    <h3>1. How Edsizer works</h3>
+    <p>Edsizer is a browser-based creative workspace. Images you open in the editor and Store Studio are processed in your browser. Projects and preferences may be stored in your browser using IndexedDB and localStorage. Edsizer does not currently provide user accounts or cloud project storage.</p>
+    <h3>2. Images and projects</h3>
+    <p>Your source images and project files are not routinely uploaded to an Edsizer application server. Your browser keeps local project data on your device until you delete it, browser storage is cleared or the browser removes stored data. Exporting, sharing or opening an external service happens at your direction.</p>
+    <h3>3. Website and connection data</h3>
+    <p>When you visit the website, the hosting and content-delivery provider may process ordinary technical information such as your IP address, browser and device details, requested files, request times and security logs to deliver and protect the site. The provider's own privacy notice applies to its processing of this information.</p>
+    <h3>4. Contact messages</h3>
+    <p>The contact form prepares a message in your device's email application. It does not submit the message to an Edsizer form server. If you send the email, your email provider and the recipient's mailbox will process and store it. Please do not include passwords, payment details or sensitive personal information.</p>
+    <h3>5. Browser storage and offline access</h3>
+    <p>Edsizer uses browser storage and service-worker caching for project persistence and application functionality. Browser storage is not a separate encrypted vault. Anyone with access to your unlocked device or browser profile may be able to access locally stored work. Export backups of important projects and secure your device.</p>
+    <h3>6. External resources</h3>
+    <p>Some links open third-party websites. The Icon Packs workspace loads its open-source icon library from the esm.sh content-delivery service when you open that workspace. Those providers may receive ordinary connection information such as your IP address and browser request metadata. Your image projects are not sent to the icon library provider.</p>
+    <h3>7. Cookies, analytics and advertising</h3>
+    <p>Edsizer does not currently integrate an advertising network or analytics service. Browser storage and service-worker caches are used to operate the application. If this changes, this policy will be updated before the new processing is introduced.</p>
+    <h3>8. Your choices and deletion</h3>
+    <p>You can remove local projects and preferences through your browser's site-data settings for the Edsizer website. This may also remove offline caches. Export a backup before clearing site data. Edsizer cannot restore project data deleted from your browser.</p>
+    <h3>9. Children and privacy requests</h3>
+    <p>Edsizer is a general creative tool and is not designed to collect personal information from children. For privacy questions or requests, contact <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>.</p>
+    <h3>10. Policy updates</h3>
+    <p>This policy may be updated when the service changes. The effective date at the top identifies the current version.</p>
+  </div>
+</section>
+<section id="terms-page" class="page info-page" hidden>
+  <div class="section legal-copy">
+    <p class="label">LEGAL · SERVICE TERMS</p>
+    <h2>Terms of service</h2>
+    <p><strong>Effective date: 30 November 2026</strong></p>
+    <p><strong>About Edsizer:</strong> Edsizer is an independent creative software project founded by Codertech and developed by Isaac. Questions about these terms may be sent to <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>.</p>
+    <h3>1. Using the service</h3>
+    <p>These terms apply when you use Edsizer's browser-based image editing, design, template, icon, batch and Store Studio features. By using the service, you agree to use it lawfully and responsibly. Stop using the service if you do not agree to these terms.</p>
+    <h3>2. Service availability</h3>
+    <p>Edsizer is provided as a browser-based tool. Features may vary with your browser, device and available memory. The service may be changed or temporarily unavailable for maintenance, security or operational reasons. No uninterrupted or error-free operation is guaranteed.</p>
+    <h3>3. Your content</h3>
+    <p>You retain your rights in images, text, logos, screenshots and other content you import or create. You are responsible for ensuring that you have the rights and permissions needed to use, edit, publish and distribute that content. Do not use Edsizer to infringe intellectual-property, privacy or other rights.</p>
+    <h3>4. Templates and third-party materials</h3>
+    <p>Some layouts and design resources are provided by Edsizer; other resources may be provided under third-party licences. You must follow the applicable licence, attribution and usage requirements. A link to a third-party resource does not transfer ownership or grant rights beyond the provider's terms.</p>
+    <h3>5. Acceptable use</h3>
+    <p>You must not use Edsizer to create unlawful or harmful content, distribute malware, interfere with the service, attempt unauthorized access or bypass technical restrictions. Do not misrepresent product functionality, device compatibility or platform approval.</p>
+    <h3>6. Exports and platform requirements</h3>
+    <p>Dimensions, file limits, preflight checks and design guidance are practical aids. Platform requirements can change. You are responsible for checking current official requirements and reviewing exported files before submission. Edsizer does not guarantee app-store acceptance, rankings, downloads, revenue or conversion performance.</p>
+    <h3>7. Local projects and backups</h3>
+    <p>Projects may be stored in your browser profile. Browser resets, private browsing, storage eviction, device failure or clearing site data can remove projects. Export backups of important work. Edsizer cannot recover local data deleted from your device.</p>
+    <h3>8. Third-party services</h3>
+    <p>Hosting providers, email applications, icon libraries and external websites are operated by third parties and are subject to their own terms and privacy notices. Edsizer does not control their availability or practices.</p>
+    <h3>9. Edsizer intellectual property</h3>
+    <p>Edsizer's original interface, code, visual design and branding are maintained by its independent developer, subject to applicable third-party licences. These terms do not transfer ownership of Edsizer materials to you. Third-party materials remain subject to their respective licences.</p>
+    <h3>10. Disclaimers and liability</h3>
+    <p>To the extent permitted by applicable law, Edsizer is provided on an “as is” and “as available” basis. Nothing in these terms excludes rights or liability that cannot lawfully be excluded. To the extent permitted by law, the developer is not liable for indirect or consequential loss, loss of profits, business interruption or loss of local project data arising from use of the service.</p>
+    <h3>11. Changes to these terms</h3>
+    <p>These terms may be updated when the service changes. The effective date at the top identifies the current version.</p>
+    <h3>12. Contact</h3>
+    <p>Questions about these terms: <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>.</p>
+  </div>
+</section>
 <section id="integrations-page" class="page" hidden>
-        <div class="section">
-          <h2>Real features need real infrastructure.</h2><p><a href="LAUNCH-READINESS-V18.md" target="_blank" rel="noopener noreferrer">Open V18 launch and supervised user-testing checklist ↗</a></p>
-          <p class="subtitle">These capabilities are intentionally not represented by fake working buttons.</p>
-          <div class="notice">This is an expanded frontend development build. It must be tested and hardened before commercial launch. There are no connected paid services or automatic store-compliance claims.</div>
-          <div class="integration-list">
-            <article class="integration"><h3>AI processing</h3><p>Background removal, object removal, subject-aware crop, upscaling, image generation and translation need local models or a secured backend. Online processing must require explicit image-upload consent. Never expose service API keys in this HTML file.</p></article>
-            <article class="integration"><h3>Cloud & teams</h3><p>Authentication, subscriptions, shared assets, comments, approvals, roles and audit history require a database, server-side authorization, storage policies, billing webhooks and production security tests.</p></article>
-            <article class="integration"><h3>Advanced formats</h3><p>PSD import, editable vector SVG, video timelines, RAW development, arbitrary image layers, complex distortion and ICC-managed print export require dedicated parsers or rendering engines. Raster SVG export is not vector conversion.</p></article>
-            <article class="integration"><h3>Offline installation</h3><p>Deploy a manifest, generated icons and a service worker as separate same-origin files over HTTPS. Cache the application shell and version assets deliberately. Offline tools and online AI must have separate availability indicators.</p></article>
-            <article class="integration"><h3>Store presets</h3><p>Maintain versioned presets against official Apple and Google documentation. Test adaptive Android resources on multiple launcher masks and validate iOS asset catalogs in Xcode. Generic frames do not reproduce licensed hardware exactly.</p></article>
-            <article class="integration"><h3>Advertising & affiliates</h3><p>AdSense is not active. Apply only after the site has original useful content, clear navigation, privacy disclosures and an approved publisher account. Add ad placements only after approval and never click your own ads. Affiliate links must be clearly disclosed and use tracked links supplied by each approved program. No affiliate partnerships are currently active.</p></article>
-            <article class="integration"><h3>Premium readiness</h3><p>Free core tools remain available. Premium labels are informational only until secure authentication, server-side entitlement checks, billing, cancellation and receipts are implemented. Do not collect payments through client-side-only code.</p></article>
-            <article class="integration"><h3>Launch checklist</h3><p>GitHub repository, browser tests, mobile memory tests, accessibility audit, CSP and security headers, HTTPS, cache headers, monitoring, privacy terms, dependency review, and automated export tests are still required.</p></article>
-          </div>
-        </div>
-      </section>
+  <div class="section about-edsizer-page">
+    <p class="label">ABOUT EDSIZER</p>
+    <h2>Independent tools for creative work.</h2>
+    <p class="subtitle">Edsizer helps you create, refine and export product visuals from one browser workspace.</p>
+    <div class="about-identity">
+      <div><span class="label">PRODUCT / ORGANIZATION</span><strong>Edsizer</strong></div>
+      <div><span class="label">FOUNDER</span><strong>Codertech</strong></div>
+      <div><span class="label">INDEPENDENT DEVELOPER</span><strong>Isaac</strong></div>
+    </div>
+    <h3>How Edsizer connects to other services</h3>
+    <div class="integration-list">
+      <article class="integration"><h3>Icon library</h3><p>The Icon Packs workspace loads the open-source IconPark library when you open it. This requires an internet connection. Your image projects are not sent to the library provider.</p></article>
+      <article class="integration"><h3>Email and contact</h3><p>The contact form opens your device's email application so you can review and send your message. Edsizer does not receive form submissions through a website server.</p></article>
+      <article class="integration"><h3>External platform resources</h3><p>Links to app-store documentation and other resources open websites operated by their respective providers. Their own terms and privacy notices apply.</p></article>
+      <article class="integration"><h3>Your files stay on your device</h3><p>Image editing and project storage run in your browser. Keep a downloaded backup of important projects and avoid clearing site data until you have saved your work.</p></article>
+    </div>
+    <p class="about-contact">Questions or feedback? <a href="mailto:edsizer23tech@gmail.com">Contact Edsizer</a>.</p>
+  </div>
+</section>
     
 <section id="home-page" class="page hub-page">
   <div class="hub-hero">
@@ -502,7 +556,11 @@ No remote image uploads. Google Fonts are not required by the app shell.
     <button class="hub-card" data-go="store"><span class="hub-icon">▣</span><strong>Store Studio</strong><span>Compose app-store screenshots and launch boards.</span><b>Build store assets →</b></button>
     <button class="hub-card" data-go="batch"><span class="hub-icon">◫</span><strong>Batch Studio</strong><span>Resize, convert and package multiple images.</span><b>Process a batch →</b></button>
   </div>
-  <section class="plan-strip"><div><span class="plan-tag free-tag">FREE</span><strong>Core creative tools</strong><p>Image editing, editable templates and local exports.</p></div><div><span class="plan-tag premium-tag">PREMIUM · COMING SOON</span><strong>Advanced workflow tools</strong><p>Future: larger batch workflows, expanded template packs and team/cloud features.</p></div></section>
+  <section class="plan-strip feature-levels" aria-label="Tools included in this free release">
+    <div class="feature-level"><span class="plan-tag free-tag">BASIC · FREE</span><strong>Everyday essentials</strong><p>Image editing, resize and crop, editable templates, icon browsing, local projects and brand colors.</p></div>
+    <div class="feature-level"><span class="plan-tag free-tag">ADVANCED · FREE</span><strong>Creative workspaces</strong><p>Store Studio, Icon Studio, Batch Studio, layered editing and export tools are included in this release.</p></div>
+  </section>
+  <p class="free-release-note">All features currently available in Edsizer are free to use. No account or payment is required.</p>
   <div class="hub-section"><div><p class="label">YOUR CREATIVE TOOLKIT</p><h2>Everything has its own page.</h2></div><p>Choose a workspace below or use the navigation to move between focused pages.</p></div>
   <div class="hub-grid hub-grid-secondary">
 
@@ -540,7 +598,7 @@ No remote image uploads. Google Fonts are not required by the app shell.
 
     </main>
   </div>
-        <footer class="app-footer"><span>EDSIZER · CREATIVE ASSET STUDIO</span><nav aria-label="Footer links"><button data-workspace="help">Help</button><button data-workspace="contact">Contact</button><button data-workspace="privacy">Privacy</button><button data-workspace="terms">Terms</button><button data-workspace="licenses">Licenses</button></nav><span>Free tools · Local-first</span></footer>
+        <footer class="app-footer"><span>EDSIZER · INDEPENDENT CREATIVE STUDIO</span><nav aria-label="Footer links"><button data-workspace="help">Help</button><button data-workspace="contact">Contact</button><button data-workspace="privacy">Privacy</button><button data-workspace="terms">Terms</button><button data-workspace="licenses">Licenses</button></nav><span>Independent product · Codertech</span></footer>
 
   <!-- Mobile-only primary navigation. Desktop browsers retain the full sidebar. -->
   <nav class="mobile-bottom-nav" aria-label="Primary mobile navigation">
@@ -563,7 +621,7 @@ No remote image uploads. Google Fonts are not required by the app shell.
     <button class="mobile-more-item" data-workspace="iconpark">Icon Packs</button>
     <button class="mobile-more-item" data-workspace="batch">Batch Studio</button>
     <button class="mobile-more-item" data-workspace="projects">Projects &amp; Brand</button>
-    <button class="mobile-more-item" data-workspace="integrations">Integrations</button>
+    <button class="mobile-more-item" data-workspace="integrations">About Edsizer</button>
   </div>
 
   <input id="image-input" type="file" accept="image/*,.svg,.avif" hidden>
@@ -577,8 +635,8 @@ No remote image uploads. Google Fonts are not required by the app shell.
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="assets/js/app.js?v=20" defer></script>
-  <script src="assets/js/iconpark.js?v=20" defer></script>
-  <script src="assets/js/pwa.js?v=20" defer></script>
+  <script src="assets/js/app.js?v=21.1" defer></script>
+  <script src="assets/js/iconpark.js?v=21.1" defer></script>
+  <script src="assets/js/pwa.js?v=21.1" defer></script>
 </body>
 </html>

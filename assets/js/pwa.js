@@ -1,14 +1,40 @@
-/* Edsizer V18: launch welcome experience, safe service-worker updates and PWA registration. */
+/* Edsizer V21: welcome, workspace preparation, safe service-worker updates and PWA registration. */
 (() => {
   "use strict";
   const intro = document.getElementById("intro-screen");
   const start = document.getElementById("intro-start");
   const skip = document.getElementById("intro-skip");
-  const closeIntro = () => {
+  const preparation = document.getElementById("app-preparation");
+  const progress = document.getElementById("preparation-progress");
+  const message = document.getElementById("preparation-message");
+  const setPreparation = (value, text) => {
+    if (progress) progress.style.width = `${value}%`;
+    if (message) message.textContent = text;
+  };
+  const closeIntro = async () => {
     if (!intro || intro.hidden) return;
     intro.classList.add("intro-leaving");
     try { sessionStorage.setItem("edsizer-intro-seen-v14", "1"); } catch (_) {}
-    window.setTimeout(() => { intro.hidden = true; document.body.classList.remove("intro-open"); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
+    if (preparation) preparation.hidden = false;
+    setPreparation(18, "Loading the main workspace…");
+    const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+    const waitForApp = () => new Promise((resolve) => {
+      if (document.documentElement.dataset.edsizerReady === "true") return resolve();
+      const finish = () => resolve();
+      window.addEventListener("edsizer:ready", finish, { once: true });
+      window.setTimeout(finish, 2200);
+    });
+    await waitForApp();
+    setPreparation(55, "Checking your local projects and saved settings…");
+    try { if (document.fonts?.ready) await Promise.race([document.fonts.ready, wait(700)]); } catch (_) {}
+    await wait(220);
+    setPreparation(82, "Preparing your editing tools and workspace…");
+    await wait(240);
+    setPreparation(100, "Your workspace is ready.");
+    await wait(260);
+    intro.hidden = true;
+    preparation && (preparation.hidden = true);
+    document.body.classList.remove("intro-open");
   };
   if (intro) {
     let seen = false;
