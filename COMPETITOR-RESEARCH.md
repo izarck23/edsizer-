@@ -1,6 +1,6 @@
 # Edsizer competitor scan and premium product strategy
 
-**Research date:** 27 November 2026  
+**Research date:** 27 November 2026
 **Scope:** Limited public-source scan; not an exhaustive review of every competitor, paid tier, regional variant, beta feature or logged-in product.
 
 ## What the reviewed products emphasize

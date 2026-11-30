@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Edsizer \u2014 Creative Asset Studio",
+  "name": "Edsizer — Creative Asset Studio",
   "short_name": "Edsizer",
-  "description": "A local-first creative studio for editable designs, image editing, app-store screenshots and platform icon assets.",
+  "description": "A free, local-first creative studio with 34 editable designs, image editing, app-store screenshots, app icons, batch processing and private browser-based projects.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

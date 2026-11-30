@@ -137,3 +137,15 @@ html { scroll-behavior:smooth; }
   .store-slides-panel, .store-preview-panel, .store-inspector { padding: 10px; }
   .store-preview-actions { flex-wrap: wrap; justify-content: flex-end; }
 }
+
+
+/* V22.0 — contact page visual background; declared after base contact styles. */
+.contact-hero-pro {
+  background:
+    linear-gradient(100deg,rgba(8,53,46,.88),rgba(8,75,66,.62)),
+    url("../images/edsizer-contact-bg.webp") center/cover no-repeat,
+    linear-gradient(118deg,#102f2b 0%,#15594e 68%,#247568 100%);
+}
+@media(max-width:560px) {
+  .contact-hero-pro { background-position:center,right center; }
+}

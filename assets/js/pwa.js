@@ -1,4 +1,4 @@
-/* Edsizer V21: welcome, workspace preparation, safe service-worker updates and PWA registration. */
+/* Edsizer V22: welcome, workspace preparation, safe service-worker updates and PWA registration. */
 (() => {
   "use strict";
   const intro = document.getElementById("intro-screen");
@@ -7,6 +7,30 @@
   const preparation = document.getElementById("app-preparation");
   const progress = document.getElementById("preparation-progress");
   const message = document.getElementById("preparation-message");
+  const headline = document.getElementById("intro-headline");
+  const preparationMessage = "Please wait a moment while EdSizer prepares your workspaces.";
+  const animateIntro = () => {
+    if (!intro) return;
+    const first = headline?.firstChild;
+    const second = headline?.querySelector("span");
+    if (!headline || !first || first.nodeType !== Node.TEXT_NODE || !second) { intro.classList.add("intro-animate"); return; }
+    const firstText = "Your ideas,";
+    const secondText = "ready for the world.";
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) { first.textContent = firstText; second.textContent = secondText; intro.classList.add("intro-animate"); return; }
+    first.textContent = ""; second.textContent = "";
+    const chars = [...firstText, ...secondText];
+    let index = 0;
+    const typeNext = () => {
+      if (!intro.isConnected || intro.hidden) return;
+      if (index < chars.length) {
+        if (index < firstText.length) first.textContent += chars[index];
+        else second.textContent += chars[index];
+        index += 1; window.setTimeout(typeNext, 32);
+      } else { intro.classList.add("intro-animate"); }
+    };
+    typeNext();
+  };
   const setPreparation = (value, text) => {
     if (progress) progress.style.width = `${value}%`;
     if (message) message.textContent = text;
@@ -16,7 +40,7 @@
     intro.classList.add("intro-leaving");
     try { sessionStorage.setItem("edsizer-intro-seen-v14", "1"); } catch (_) {}
     if (preparation) preparation.hidden = false;
-    setPreparation(18, "Loading the main workspace…");
+    setPreparation(18, preparationMessage);
     const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
     const waitForApp = () => new Promise((resolve) => {
       if (document.documentElement.dataset.edsizerReady === "true") return resolve();
@@ -43,6 +67,7 @@
       intro.hidden = false;
       document.body.classList.add("intro-open");
       (start || skip)?.focus({ preventScroll: true });
+      animateIntro();
     }
     start?.addEventListener("click", closeIntro);
     skip?.addEventListener("click", closeIntro);

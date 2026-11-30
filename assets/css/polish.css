@@ -571,3 +571,114 @@ input,select,textarea,button { color-scheme:light; }
 .about-contact { margin-top:18px; font-size:12px; }
 .about-contact a { color:var(--primary); font-weight:700; }
 @media(max-width:620px) { .about-identity { grid-template-columns:1fr; } }
+
+
+/* V21.2 — Android portrait correction and staged intro motion. */
+.intro-screen { box-sizing:border-box; width:100%; max-width:100%; }
+.intro-screen *, .intro-screen *::before, .intro-screen *::after { box-sizing:border-box; }
+.intro-content { min-width:0; max-width:100%; }
+.intro-content h1 { max-width:100%; overflow-wrap:anywhere; }
+.intro-copy { width:min(100%,650px); }
+.intro-showcase { min-width:0; }
+.intro-shot { min-width:0; }
+.intro-shot-image { max-width:100%; }
+.intro-start { max-width:100%; }
+@media (orientation:portrait) and (max-width:900px) {
+  .intro-screen {
+    display:flex; align-items:flex-start; justify-content:center;
+    overflow-x:hidden; overflow-y:auto; padding:clamp(16px,3.2vh,30px) clamp(14px,4vw,26px) max(20px,env(safe-area-inset-bottom));
+  }
+  .intro-content {
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    width:min(100%,560px); margin:0 auto; padding:0 0 12px; text-align:center;
+    gap:0; transform:none;
+  }
+  .intro-brand-mark { width:72px; height:72px; margin:0 auto 12px; flex:0 0 auto; }
+  .intro-logo { display:block; width:64px; height:64px; margin:0 auto; border-radius:18px; }
+  .intro-kicker { max-width:100%; margin:0 0 12px; font-size:clamp(8px,2.1vw,10px); letter-spacing:clamp(1.5px,.5vw,2.5px); line-height:1.5; }
+  .intro-content h1 { width:100%; margin:0; font-size:clamp(30px,7.2vw,48px); line-height:1.04; letter-spacing:-.055em; overflow-wrap:normal; }
+  .intro-copy { max-width:480px; margin:14px auto 14px; font-size:clamp(12px,2.7vw,15px); line-height:1.55; }
+  .intro-feature-row { justify-content:center; width:100%; gap:7px 12px; margin:0 0 17px; font-size:clamp(9px,2.1vw,11px); }
+  .intro-showcase {
+    display:flex; flex:0 0 auto; width:100%; max-width:100%; margin:0 auto 18px; padding:2px 2px 10px;
+    overflow-x:auto; overflow-y:hidden; gap:10px; scroll-snap-type:x mandatory;
+    overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch;
+  }
+  .intro-shot { flex:0 0 min(78%,300px); width:auto; max-width:300px; padding:9px; scroll-snap-align:center; }
+  .intro-shot-head b { font-size:11px; }
+  .intro-shot-head span,.intro-shot-foot b { font-size:7px; }
+  .intro-shot-image { width:100%; height:clamp(104px,24vw,150px) !important; object-fit:contain; object-position:top center; }
+  .intro-shot-foot { font-size:8px; }
+  .intro-start { align-self:center; width:min(100%,280px); min-width:0; min-height:50px !important; margin:0 auto; font-size:14px !important; }
+  .intro-skip { align-self:center; margin:9px auto 0; min-height:40px; padding:10px 14px; }
+  .intro-bottom { position:static; display:flex; justify-content:center; flex-wrap:wrap; gap:8px 14px; width:100%; margin:12px auto 0; text-align:center; font-size:8px; }
+}
+@media (orientation:portrait) and (max-width:380px) {
+  .intro-screen { padding-left:12px; padding-right:12px; }
+  .intro-brand-mark { width:62px; height:62px; margin-bottom:8px; }
+  .intro-logo { width:56px; height:56px; }
+  .intro-content h1 { font-size:clamp(28px,8vw,34px); }
+  .intro-copy { font-size:12px; }
+  .intro-shot { flex-basis:84%; }
+}
+.intro-screen.intro-animate .intro-logo { animation:intro-mark-reveal .8s cubic-bezier(.2,.8,.2,1) both,intro-mark-float 5s ease-in-out .9s infinite !important; }
+.intro-screen.intro-animate .intro-spark { animation:intro-spark 2.8s ease-in-out infinite !important; }
+.intro-screen.intro-animate .intro-shot { animation:intro-shot-in .65s cubic-bezier(.2,.75,.25,1) both !important; }
+.intro-screen.intro-animate .intro-shot:nth-child(2) { animation-delay:.12s !important; }
+.intro-screen.intro-animate .intro-shot:nth-child(3) { animation-delay:.24s !important; }
+@media (prefers-reduced-motion:reduce) {
+  .intro-screen.intro-animate .intro-logo,.intro-screen.intro-animate .intro-spark,.intro-screen.intro-animate .intro-shot { animation:none !important; }
+  .intro-screen.intro-animate .intro-content h1 { transition:none !important; }
+}
+
+
+/* V22.0 — optimized visual identity backgrounds and mobile overflow guard. */
+.hub-hero {
+  background:
+    linear-gradient(100deg,rgba(5,42,36,.92) 0%,rgba(5,70,60,.78) 58%,rgba(5,70,60,.48) 100%),
+    url("../images/edsizer-home-hero.webp") center/cover no-repeat,
+    linear-gradient(116deg,#103d36 0%,#087768 65%,#16917c 100%);
+}
+.contact-hero-pro {
+  background:
+    linear-gradient(100deg,rgba(8,53,46,.88),rgba(8,75,66,.62)),
+    url("../images/edsizer-contact-bg.webp") center/cover no-repeat,
+    linear-gradient(118deg,#102f2b 0%,#15594e 68%,#247568 100%);
+}
+.hub-hero,.contact-hero-pro { background-blend-mode:normal; }
+html,body { max-width:100%; overflow-x:clip; }
+img,svg,canvas,video { max-width:100%; }
+.page,.content-card,.hub-page,.info-page { min-width:0; }
+@media(max-width:860px) {
+  .hub-hero { background-position:center,right center; }
+  .hub-hero>div:first-child { max-width:100%; }
+  .hub-hero .row { display:flex; flex-wrap:wrap; gap:10px; }
+  .hub-hero .button { min-height:46px; }
+  .contact-hero-pro { background-position:center,right center; }
+}
+@media(max-width:540px) {
+  .hub-hero { padding:20px 16px; }
+  .hub-hero h2 { overflow-wrap:anywhere; }
+  .hub-hero .row .button { flex:1 1 100%; justify-content:center; }
+  .contact-hero-pro { min-height:180px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hub-hero,.contact-hero-pro { scroll-behavior:auto; }
+}
+
+
+/* V22.0 — stronger action hierarchy and touch-friendly controls. */
+.button.primary {
+  min-height:48px;
+  padding:12px 18px;
+  font-weight:800;
+  box-shadow:0 5px 14px rgba(8,91,77,.20);
+}
+.button.primary:focus-visible,.button:focus-visible,.nav:focus-visible,
+.mobile-nav-item:focus-visible,.mobile-more-item:focus-visible {
+  outline:3px solid #e2b95e;
+  outline-offset:3px;
+}
+@media(max-width:860px) {
+  .button,.nav,.mobile-nav-item,.mobile-more-item { touch-action:manipulation; }
+}

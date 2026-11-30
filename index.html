@@ -14,20 +14,27 @@
   <link rel="icon" href="assets/icons/edsizer.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icons/favicon-64.png" sizes="64x64" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon-180.png">
-  <meta name="description" content="Edsizer is a free online image editor and mobile app design studio. Create app screens, icons and store screenshots, then export your assets.">
-  <meta name="keywords" content="free image editor, online image resizer, mobile app design, app store screenshot maker, play store screenshot maker, app icon creator, batch image converter, image editor online, Edsizer">
+  <meta name="description" content="Edit images, create app icons and design App Store and Google Play screenshots with Edsizer’s free, browser-based creative studio. No account required.">
+  <meta name="keywords" content="Edsizer, free online image editor, image resizer, app store screenshot maker, Google Play screenshot maker, app icon creator, batch image converter, editable design templates, social media post maker, browser-based design studio, local image editing, PWA image editor">
   <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://izarck23.github.io/edsizer-/">
+  <link rel="preload" as="image" href="assets/images/edsizer-home-hero.webp" fetchpriority="high">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Edsizer — Free Creative Asset Studio">
+  <meta property="og:title" content="Edsizer — Free Image Editor & App Asset Studio">
+  <meta property="og:url" content="https://izarck23.github.io/edsizer-/">
+  <meta property="og:image" content="https://izarck23.github.io/edsizer-/assets/images/edsizer-home-hero.webp">
   <meta property="og:description" content="Edit images, design mobile screens, create store screenshots and export launch-ready app assets.">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Edsizer","applicationCategory":"DesignApplication","operatingSystem":"Web","description":"Free browser-based image editing, app store screenshot creation, app icon creation and store asset design tools."}</script>
-  <title>Edsizer — Asset Studio</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=21.1">
-  <link rel="stylesheet" href="assets/css/responsive.css?v=21.1">
-  <link rel="stylesheet" href="assets/css/polish.css?v=21.1">
-  <link rel="stylesheet" href="assets/css/iconpark.css?v=21.1">
-  <link rel="stylesheet" href="assets/css/store-studio.css?v=21.1">
+  <meta name="twitter:title" content="Edsizer — Free Image Editor & App Asset Studio">
+  <meta name="twitter:description" content="Create editable designs, app icons and store-ready screenshots in a free, private browser workspace.">
+  <meta name="twitter:image" content="https://izarck23.github.io/edsizer-/assets/images/edsizer-home-hero.webp">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Edsizer","url":"https://izarck23.github.io/edsizer-/","applicationCategory":"DesignApplication","operatingSystem":"Web","description":"Free browser-based image editing, editable design templates, app icon creation, batch image processing and app-store screenshot design.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <title>Edsizer — Free Image Editor & App Asset Studio</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=22.0">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=22.0">
+  <link rel="stylesheet" href="assets/css/polish.css?v=22.0">
+  <link rel="stylesheet" href="assets/css/iconpark.css?v=22.0">
+  <link rel="stylesheet" href="assets/css/store-studio.css?v=22.0">
 </head>
 <body>
   <section class="intro-screen" id="intro-screen" hidden aria-label="Welcome to Edsizer" aria-modal="true" role="dialog">
@@ -35,7 +42,7 @@
     <div class="intro-content">
       <div class="intro-brand-mark" aria-hidden="true"><img class="intro-logo" src="assets/icons/icon-192.png" alt="" width="88" height="88"><span class="intro-spark intro-spark-a">✦</span><span class="intro-spark intro-spark-b">✧</span></div>
       <p class="intro-kicker">WELCOME TO EDSIZER STUDIO</p>
-      <h1>Your ideas,<br><span>ready for the world.</span></h1>
+      <h1 id="intro-headline" aria-label="Your ideas, ready for the world.">Your ideas,<br><span>ready for the world.</span></h1>
       <p class="intro-copy">A focused creative workspace to edit images, customize original designs, prepare app-store visuals and build platform icon assets — privately in your browser.</p>
       <div class="intro-feature-row"><span>✦ Editable templates</span><span>◈ Private, local-first editing</span><span>↗ Export-ready assets</span></div>
       <div class="intro-showcase" aria-label="Real Edsizer workspace screenshots">
@@ -53,7 +60,7 @@
       <img src="assets/icons/icon-192.png" alt="" width="56" height="56">
       <p class="label">EDSIZER WORKSPACE</p>
       <h2>Preparing your workspace</h2>
-      <p id="preparation-message">Restoring your workspace and getting your tools ready.</p>
+      <p id="preparation-message">Please wait a moment while EdSizer prepares your workspaces.</p>
       <div class="preparation-track"><span id="preparation-progress"></span></div>
       <ul><li id="prep-step-one">Loading workspace</li><li id="prep-step-two">Checking local projects</li><li id="prep-step-three">Ready to create</li></ul>
     </div>
@@ -116,7 +123,7 @@
           <button class="button primary" id="project-save" type="button" hidden><svg class="button-icon" aria-hidden="true"><use href="#icon-save"/></svg><span>Save Project</span></button>
         </div>
       </header>
-       
+
 <section id="editor-page" class="page" hidden>
         <div class="workspace-return"><button class="button back-button" type="button" data-workspace="home" aria-label="Back to home workspace">← <span>Back to workspace</span></button></div>
         <div class="editor">
@@ -392,7 +399,7 @@
           </div>
         </div>
       </section>
-       
+
 <section id="projects-page" class="page" hidden>
         <div class="workspace-return"><button class="button back-button" type="button" data-workspace="home" aria-label="Back to home workspace">← <span>Back to workspace</span></button></div>
         <div class="content-grid">
@@ -474,11 +481,11 @@
     <h3>2. Images and projects</h3>
     <p>Your source images and project files are not routinely uploaded to an Edsizer application server. Your browser keeps local project data on your device until you delete it, browser storage is cleared or the browser removes stored data. Exporting, sharing or opening an external service happens at your direction.</p>
     <h3>3. Website and connection data</h3>
-    <p>When you visit the website, the hosting and content-delivery provider may process ordinary technical information such as your IP address, browser and device details, requested files, request times and security logs to deliver and protect the site. The provider's own privacy notice applies to its processing of this information.</p>
+    <p>When you visit Edsizer, the active hosting and content-delivery providers may process ordinary technical information such as your IP address, browser and device details, requested files, request times and security logs to deliver, maintain and protect the site. The hosting provider may change if the site moves between GitHub Pages and Hostinger. Each provider's own privacy notice and terms apply to its processing of this information.</p>
     <h3>4. Contact messages</h3>
     <p>The contact form prepares a message in your device's email application. It does not submit the message to an Edsizer form server. If you send the email, your email provider and the recipient's mailbox will process and store it. Please do not include passwords, payment details or sensitive personal information.</p>
     <h3>5. Browser storage and offline access</h3>
-    <p>Edsizer uses browser storage and service-worker caching for project persistence and application functionality. Browser storage is not a separate encrypted vault. Anyone with access to your unlocked device or browser profile may be able to access locally stored work. Export backups of important projects and secure your device.</p>
+    <p>Edsizer uses browser storage and service-worker caching for project persistence and application functionality. The application is designed to use HTTPS hosting and browser security controls; the hosting platform remains responsible for its infrastructure and server-side protections. Browser storage is not a separate encrypted vault. Anyone with access to your unlocked device or browser profile may be able to access locally stored work. Export backups of important projects and secure your device.</p>
     <h3>6. External resources</h3>
     <p>Some links open third-party websites. The Icon Packs workspace loads its open-source icon library from the esm.sh content-delivery service when you open that workspace. Those providers may receive ordinary connection information such as your IP address and browser request metadata. Your image projects are not sent to the icon library provider.</p>
     <h3>7. Cookies, analytics and advertising</h3>
@@ -543,15 +550,15 @@
     <p class="about-contact">Questions or feedback? <a href="mailto:edsizer23tech@gmail.com">Contact Edsizer</a>.</p>
   </div>
 </section>
-    
+
 <section id="home-page" class="page hub-page">
   <div class="hub-hero">
-    <div><p class="label">ED SIZER CREATIVE WORKSPACE</p><h2>Make launch-ready visuals, faster.</h2><p>Design mobile screens, prepare product assets and export platform-ready artwork from one private workspace.</p>
+    <div><p class="label">ED SIZER CREATIVE WORKSPACE</p><h2>Make launch-ready visuals, faster.</h2><p>A free, browser-based image editor and app asset studio for designing mobile screens, preparing store visuals and exporting platform-ready artwork privately.</p>
       <div class="row"><button class="button primary" data-go="templates">Explore templates</button><button class="button" data-go="editor">Open image editor</button></div>
     </div><div class="hub-stat"><strong>Local-first</strong><span>Your images stay in this browser while you edit.</span></div>
   </div>
   <div class="hub-grid">
-    <button class="hub-card" data-go="templates"><span class="hub-icon">▦</span><strong>Template library</strong><span>Start with polished mobile and social layouts.</span><b>Browse templates →</b></button>
+    <button class="hub-card" data-go="templates"><span class="hub-icon">▦</span><strong>Template library</strong><span>Start with 34 editable designs for mobile, business and social assets.</span><b>Browse templates →</b></button>
 
     <button class="hub-card" data-go="store"><span class="hub-icon">▣</span><strong>Store Studio</strong><span>Compose app-store screenshots and launch boards.</span><b>Build store assets →</b></button>
     <button class="hub-card" data-go="batch"><span class="hub-icon">◫</span><strong>Batch Studio</strong><span>Resize, convert and package multiple images.</span><b>Process a batch →</b></button>
@@ -571,7 +578,7 @@
 </section>
 
 <section id="templates-page" class="page hub-page" hidden>
-  <div class="hub-section"><div><p class="label">EDSIZER TEMPLATE STUDIO</p><h2>Start with a design you can make yours</h2><p>Explore original, fully layered starter designs. Choose a category, open a template, then tap any text on the design to replace it. Tap a photo area to add or replace an image; use Layers for precise styling and placement.</p></div><span class="template-count" id="template-count">24 EDITABLE DESIGNS</span></div>
+  <div class="hub-section"><div><p class="label">EDSIZER TEMPLATE STUDIO</p><h2>Start with a design you can make yours</h2><p>Explore original, fully layered starter designs. Choose a category, open a template, then tap any text on the design to replace it. Tap a photo area to add or replace an image; use Layers for precise styling and placement.</p></div><span class="template-count" id="template-count">34 EDITABLE DESIGNS</span></div>
   <div class="notice template-origin-note">These are original Edsizer starter layouts, built from editable layers. Third-party template packs are not bundled unless their licences explicitly permit redistribution inside an end-user editor. Browse <a href="https://heropatterns.com/" target="_blank" rel="noopener noreferrer">Hero Patterns</a> for CC BY 4.0 background patterns (credit Steve Schoger and note changes), or use <a href="https://haikei.app/pricing/" target="_blank" rel="noopener noreferrer">Haikei</a> to create your own project artwork under its current terms. <a href="TEMPLATE-LICENSE-REVIEW.md" target="_blank" rel="noopener noreferrer">Template source &amp; licence review</a>.</div>
   <div class="template-library-tools">
     <label class="template-search-label" for="template-search">Find a template</label>
@@ -635,8 +642,8 @@
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="assets/js/app.js?v=21.1" defer></script>
-  <script src="assets/js/iconpark.js?v=21.1" defer></script>
-  <script src="assets/js/pwa.js?v=21.1" defer></script>
+  <script src="assets/js/app.js?v=22.0" defer></script>
+  <script src="assets/js/iconpark.js?v=22.0" defer></script>
+  <script src="assets/js/pwa.js?v=22.0" defer></script>
 </body>
 </html>

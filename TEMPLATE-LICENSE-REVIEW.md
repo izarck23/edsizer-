@@ -42,3 +42,7 @@ These are software/editor projects, not a blanket licence for all external templ
 ## Future approval checklist
 
 Before importing any third-party template, retain the exact source URL, author, file, licence version/date, attribution requirements, commercial-use grant, modification rights, redistribution rights, sublicensing rights, and explicit permission for inclusion in an end-user template editor. A free download or free personal-use licence is not sufficient.
+
+
+## V22.0 — ten additional starter designs
+The ten V22.0 additions are original Edsizer-authored layout definitions made from the app's existing editable text, shape and photo-placeholder layers. They do not bundle downloaded third-party HTML themes, photos, font files or template packs. This distinction matters: website starter themes are not directly compatible with the canvas template data model, and a source repository's licence must explicitly permit redistribution in an end-user product before its assets can be bundled.

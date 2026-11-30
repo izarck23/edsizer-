@@ -878,7 +878,7 @@ function reorderLayer(direction) {
       refreshLayers();
       updateHistory();
     }
- 
+
     function buildStarterTemplate(kind) {
       const presets = {
         finance:{title:"YOUR MONEY",sub:"IN CONTROL",tag:"MONTHLY OVERVIEW",value:"$8,420.50",bg:["#092e37","#126c70"],accent:"#9fe0c5"},
@@ -981,7 +981,17 @@ function reorderLayer(direction) {
       {id:"business-property",photoReady:true,category:"business",title:"Luxury property listing",format:"Portrait · 4:5",w:1080,h:1350,colors:["#101c2a","#47596b"],accent:"#d9bd8d",brand:"THE PROPERTY COLLECTION",tag:"NOW AVAILABLE · NAIROBI",headline:"Space to\ncall your own.",value:"4 BEDROOMS · PRIVATE GARDEN",note:"Architecture, light and room to live well.",cta:"ARRANGE A VIEWING",layout:"business"},
       {id:"food-restaurant",photoReady:true,category:"food",title:"Restaurant signature menu",format:"Portrait · 4:5",w:1080,h:1350,colors:["#261d18","#70503b"],accent:"#e8bd78",brand:"SUNDAY TABLE",tag:"SEASONAL KITCHEN · EST. 2024",headline:"Made fresh.\nServed with love.",value:"BRUNCH · LUNCH · DINNER",note:"A little more care in every plate.",cta:"VIEW THE MENU",layout:"editorial"},
       {id:"events-festival",photoReady:true,category:"events",title:"Live music festival poster",format:"Poster · 4:5",w:1080,h:1350,colors:["#100f20","#38285d"],accent:"#ffcf5c",brand:"AFTER DARK PRESENTS",tag:"LIVE MUSIC · ONE NIGHT ONLY",headline:"Feel the\nwhole sound.",value:"SATURDAY · 7:00 PM · CITY ARENA",note:"A night of new sounds and unforgettable energy.",cta:"GET TICKETS",layout:"poster"},
-      {id:"travel-escape",photoReady:true,category:"travel",title:"Destination escape campaign",format:"Portrait · 4:5",w:1080,h:1350,colors:["#102d3a","#347c82"],accent:"#f4d8a2",brand:"ELSEWHERE / TRAVEL",tag:"YOUR NEXT CHAPTER STARTS HERE",headline:"Somewhere\nbeyond ordinary.",value:"COASTAL ESCAPES · 2026",note:"Slow mornings, open horizons and room to breathe.",cta:"EXPLORE THE ESCAPE",layout:"wide"}
+      {id:"travel-escape",photoReady:true,category:"travel",title:"Destination escape campaign",format:"Portrait · 4:5",w:1080,h:1350,colors:["#102d3a","#347c82"],accent:"#f4d8a2",brand:"ELSEWHERE / TRAVEL",tag:"YOUR NEXT CHAPTER STARTS HERE",headline:"Somewhere\nbeyond ordinary.",value:"COASTAL ESCAPES · 2026",note:"Slow mornings, open horizons and room to breathe.",cta:"EXPLORE THE ESCAPE",layout:"wide"},
+      {id:"app-onboarding",photoReady:true,category:"app",title:"Mobile app onboarding",format:"Portrait · 4:5",w:1080,h:1350,colors:["#102d46","#3479b9"],accent:"#8ee4dc",brand:"NOVA / MOBILE",tag:"A BETTER DAILY ROUTINE",headline:"Your day,\nin better flow.",value:"PLAN · FOCUS · FINISH",note:"A calmer way to keep every important thing moving.",cta:"EXPLORE THE APP",layout:"app"},
+      {id:"app-dashboard",category:"app",title:"Product dashboard feature",format:"Square post",w:1080,h:1080,colors:["#172b3c","#285c69"],accent:"#9de1cf",brand:"NORTH / PRODUCT",tag:"MADE FOR CLEARER DECISIONS",headline:"See the whole\npicture.",value:"ONE VIEW · BETTER WORK",note:"Bring the details together and move forward with confidence.",cta:"VIEW THE DASHBOARD",layout:"feature"},
+      {id:"business-launch",category:"business",title:"Startup launch announcement",format:"Portrait · 4:5",w:1080,h:1350,colors:["#17223b","#485b91"],accent:"#f1ca77",brand:"FOUNDERS / STUDIO",tag:"NOW OPEN · BUILT WITH PURPOSE",headline:"A new idea\ntakes shape.",value:"INTRODUCING OUR NEW STUDIO",note:"Thoughtful work for people building what comes next.",cta:"MEET THE TEAM",layout:"wide"},
+      {id:"marketing-beauty",photoReady:true,category:"marketing",title:"Beauty and wellness campaign",format:"Portrait · 4:5",w:1080,h:1350,colors:["#4c2639","#b77983"],accent:"#f5d6bd",brand:"MUSE / BEAUTY",tag:"A MOMENT FOR YOURSELF",headline:"Care that\nfeels like you.",value:"A NEW EVERYDAY RITUAL",note:"Simple essentials, considered ingredients and a softer pace.",cta:"DISCOVER THE EDIT",layout:"editorial",dark:true},
+      {id:"business-open-house",photoReady:true,category:"business",title:"Property open house",format:"Portrait · 4:5",w:1080,h:1350,colors:["#1d3440","#678b82"],accent:"#e7d1a1",brand:"HOMESTEAD / PROPERTY",tag:"OPEN HOUSE · THIS WEEKEND",headline:"Find your\nnext address.",value:"VIEWING · SATURDAY 10 AM",note:"Explore a place designed for living well.",cta:"BOOK A VIEWING",layout:"business"},
+      {id:"food-special",photoReady:true,category:"food",title:"Chef's special menu card",format:"Portrait · 4:5",w:1080,h:1350,colors:["#39251d","#9b6442"],accent:"#f0c27a",brand:"THE GATHERING TABLE",tag:"FRESH FROM OUR KITCHEN",headline:"A little\nsomething special.",value:"CHEF'S SEASONAL PICK",note:"Prepared with care, served while it lasts.",cta:"RESERVE YOUR TABLE",layout:"editorial"},
+      {id:"social-podcast",category:"social",title:"Podcast episode cover",format:"Square post",w:1080,h:1080,colors:["#202044","#5b4b91"],accent:"#f1bd79",brand:"THE GOOD QUESTION / PODCAST",tag:"NEW EPISODE · OUT NOW",headline:"Let's talk\nabout change.",value:"EPISODE 018 · 32 MIN",note:"Fresh perspectives and honest conversations.",cta:"LISTEN NOW",layout:"poster"},
+      {id:"events-webinar",category:"events",title:"Webinar registration poster",format:"Portrait · 4:5",w:1080,h:1350,colors:["#123b43","#278477"],accent:"#f0d18b",brand:"EDS / LEARNING SERIES",tag:"LIVE ONLINE SESSION",headline:"Make your\nnext move.",value:"THURSDAY · 5 PM EAT",note:"Practical ideas you can put to work immediately.",cta:"SAVE YOUR SEAT",layout:"poster"},
+      {id:"travel-itinerary",photoReady:true,category:"travel",title:"Travel itinerary feature",format:"Portrait · 4:5",w:1080,h:1350,colors:["#17414b","#5e9a8a"],accent:"#f3d79c",brand:"ROAM / TRAVEL NOTES",tag:"A THREE-DAY CITY GUIDE",headline:"Take the\nscenic route.",value:"STAYS · FOOD · HIDDEN GEMS",note:"A thoughtful guide to making every hour count.",cta:"EXPLORE THE GUIDE",layout:"wide"},
+      {id:"business-impact",category:"business",title:"Community impact report",format:"Widescreen · 16:9",w:1920,h:1080,colors:["#183a36","#4c8b75"],accent:"#d5e6a7",brand:"GOODWORK / IMPACT",tag:"PEOPLE · PROGRESS · PURPOSE",headline:"Small steps.\nLasting change.",value:"2026 COMMUNITY REVIEW",note:"A snapshot of the work and people moving us forward.",cta:"READ THE STORY",layout:"wide"}
     ];
 
     let activeTemplateCategory = "all";
@@ -1912,7 +1922,7 @@ const end = new Uint8Array(22);
           blob: await toBlob(renderIcon(image, size))
         });
       }
-       
+
 entries.push(textEntry("manifest.webmanifest", JSON.stringify({
         name: app.brand.name,
         short_name: app.brand.name,
@@ -2011,7 +2021,7 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
       );
       download(await createZIP(entries), `${safeName(app.filename)}-ios-appicon.zip`);
     });
-     
+
      /* ==========================================================
        10. STORE STUDIO — MULTI-SLIDE, STORE-READY WORKFLOW
        Original vector device artwork; no third-party mock-up assets.

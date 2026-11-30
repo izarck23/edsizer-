@@ -1,2 +1,1 @@
-User-agent: *
-Allow: /
+User-agent: *\nAllow: /\nSitemap: https://izarck23.github.io/edsizer-/sitemap.xml\n

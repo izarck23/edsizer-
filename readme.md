@@ -37,3 +37,11 @@ Service-worker and install behaviour require `localhost` or an HTTPS website. Op
 ## Contact
 
 For questions or feedback, email **edsizer23tech@gmail.com**.
+
+
+## Edsizer V22.0
+- 34 original editable canvas starter designs, including ten new V22 layouts.
+- Local WebP home and contact backgrounds, improved SEO metadata and sitemap.
+- Hostinger deployment instructions are in `HOSTINGER-DEPLOYMENT.md`.
+- Competitor and source-licence review: `COMPETITOR-RESEARCH-V22.md`.
+- Production scan notes: `PROJECT-AUDIT-V22.0.md`.

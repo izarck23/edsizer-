@@ -14,7 +14,7 @@ Your source images and project files are not routinely uploaded to an Edsizer ap
 
 ## 3. Website and connection data
 
-When you visit the website, the hosting and content-delivery provider may process ordinary technical information such as your IP address, browser and device details, requested files, request times, and security logs to deliver and protect the site. The provider's own privacy notice applies to its processing of this information.
+When you visit Edsizer, the active hosting and content-delivery providers may process ordinary technical information such as your IP address, browser and device details, requested files, request times, and security logs to deliver, maintain and protect the site. The hosting provider may change if the site moves between GitHub Pages and Hostinger. Each provider's own privacy notice and terms apply to its processing of this information.
 
 ## 4. Contact messages
 
@@ -22,7 +22,7 @@ The contact form prepares a message in your device's email application. It does 
 
 ## 5. Browser storage and offline access
 
-Edsizer uses browser storage and service-worker caching for project persistence and application functionality. Browser storage is not a separate encrypted vault. Anyone with access to your unlocked device or browser profile may be able to access locally stored work. Export backups of important projects and secure your device.
+Edsizer uses browser storage and service-worker caching for project persistence and application functionality. The application is designed to use HTTPS hosting and browser security controls; the hosting platform remains responsible for its infrastructure and server-side protections. Browser storage is not a separate encrypted vault. Anyone with access to your unlocked device or browser profile may be able to access locally stored work. Export backups of important projects and secure your device.
 
 ## 6. External resources
 
