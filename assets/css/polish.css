@@ -682,3 +682,49 @@ img,svg,canvas,video { max-width:100%; }
 @media(max-width:860px) {
   .button,.nav,.mobile-nav-item,.mobile-more-item { touch-action:manipulation; }
 }
+
+
+/* V22.1 — portrait product-tour previews, slower motion and minimal circular loader. */
+.intro-showcase .intro-shot-image {
+  width:auto; max-width:100%; height:clamp(190px,26vw,260px) !important;
+  aspect-ratio:9 / 16; object-fit:contain; object-position:center;
+  margin:10px auto 0; background:#e7eee9;
+}
+.intro-shot { animation-duration:1.15s; }
+.intro-screen.intro-animate .intro-shot { animation-duration:1.15s !important; }
+.intro-screen.intro-animate .intro-shot:nth-child(2) { animation-delay:.28s !important; }
+.intro-screen.intro-animate .intro-shot:nth-child(3) { animation-delay:.56s !important; }
+.intro-screen.intro-animate .intro-logo { animation-duration:1.25s,7s !important; }
+.app-preparation {
+  background:rgba(4,30,26,.96); color:#f7fbf7;
+  backdrop-filter:blur(8px);
+}
+.preparation-card {
+  width:min(100%,320px); padding:18px; border:0; border-radius:0;
+  background:transparent; box-shadow:none;
+}
+.preparation-card img,.preparation-card .label,.preparation-card h2,
+.preparation-track,.preparation-card ul { display:none !important; }
+.preparation-card::before {
+  content:""; display:block; width:48px; height:48px; margin:0 auto 22px;
+  border:4px solid rgba(190,232,211,.22); border-top-color:#e8c77e;
+  border-right-color:#8ed8b8; border-radius:50%;
+  animation:edsizer-loader-spin .9s linear infinite;
+}
+.preparation-card>p:not(.label) {
+  color:#e0eee7; font-size:14px; line-height:1.6; font-weight:650;
+}
+@keyframes edsizer-loader-spin { to { transform:rotate(360deg); } }
+@media (orientation:portrait) and (max-width:900px) {
+  .intro-screen { display:flex; align-items:flex-start; justify-content:center; }
+  .intro-showcase { display:flex !important; width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden; }
+  .intro-shot { flex:0 0 min(76%,270px); max-width:270px; }
+  .intro-showcase .intro-shot-image { height:clamp(205px,54vw,260px) !important; }
+}
+@media (orientation:landscape) and (max-height:600px) {
+  .intro-showcase .intro-shot-image { height:clamp(120px,32vh,190px) !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .intro-screen.intro-animate .intro-shot,.intro-screen.intro-animate .intro-logo,
+  .preparation-card::before { animation:none !important; }
+}

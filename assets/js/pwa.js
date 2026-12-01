@@ -26,21 +26,21 @@
       if (index < chars.length) {
         if (index < firstText.length) first.textContent += chars[index];
         else second.textContent += chars[index];
-        index += 1; window.setTimeout(typeNext, 32);
+        index += 1; window.setTimeout(typeNext, 78);
       } else { intro.classList.add("intro-animate"); }
     };
     typeNext();
   };
-  const setPreparation = (value, text) => {
+  const setPreparation = (value) => {
     if (progress) progress.style.width = `${value}%`;
-    if (message) message.textContent = text;
+    if (message) message.textContent = preparationMessage;
   };
   const closeIntro = async () => {
     if (!intro || intro.hidden) return;
     intro.classList.add("intro-leaving");
     try { sessionStorage.setItem("edsizer-intro-seen-v14", "1"); } catch (_) {}
     if (preparation) preparation.hidden = false;
-    setPreparation(18, preparationMessage);
+    setPreparation(18);
     const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
     const waitForApp = () => new Promise((resolve) => {
       if (document.documentElement.dataset.edsizerReady === "true") return resolve();
@@ -49,12 +49,12 @@
       window.setTimeout(finish, 2200);
     });
     await waitForApp();
-    setPreparation(55, "Checking your local projects and saved settings…");
+    setPreparation(55);
     try { if (document.fonts?.ready) await Promise.race([document.fonts.ready, wait(700)]); } catch (_) {}
     await wait(220);
-    setPreparation(82, "Preparing your editing tools and workspace…");
+    setPreparation(82);
     await wait(240);
-    setPreparation(100, "Your workspace is ready.");
+    setPreparation(100);
     await wait(260);
     intro.hidden = true;
     preparation && (preparation.hidden = true);
