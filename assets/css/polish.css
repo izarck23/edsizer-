@@ -821,3 +821,9 @@ img,svg,canvas,video { max-width:100%; }
     text-align:center;
   }
 }
+
+
+/* V22.3 — keep intro actions above animated and horizontally scrolling previews. */
+.intro-content { position:relative; z-index:2; }
+.intro-start, .intro-skip { position:relative; z-index:3; pointer-events:auto; touch-action:manipulation; }
+.intro-start:disabled, .intro-skip:disabled { opacity:.72; cursor:wait; }

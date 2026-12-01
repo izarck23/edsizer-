@@ -35,8 +35,13 @@
     if (progress) progress.style.width = `${value}%`;
     if (message) message.textContent = preparationMessage;
   };
-  const closeIntro = async () => {
-    if (!intro || intro.hidden) return;
+  let introClosing = false;
+  const closeIntro = async (event) => {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    if (!intro || intro.hidden || introClosing) return;
+    introClosing = true;
+    if (start) start.disabled = true;
+    if (skip) skip.disabled = true;
     intro.classList.add("intro-leaving");
     try { sessionStorage.setItem("edsizer-intro-seen-v14", "1"); } catch (_) {}
     if (preparation) preparation.hidden = false;
@@ -69,8 +74,12 @@
       (start || skip)?.focus({ preventScroll: true });
       animateIntro();
     }
-    start?.addEventListener("click", closeIntro);
-    skip?.addEventListener("click", closeIntro);
+    // Capture at the intro root so nested spans/animation layers cannot swallow
+    // the Enter/Skip activation on touch browsers.
+    intro.addEventListener("click", (event) => {
+      const action = event.target instanceof Element ? event.target.closest("#intro-start, #intro-skip") : null;
+      if (action && intro.contains(action)) closeIntro(event);
+    }, true);
     intro.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeIntro();
     });
