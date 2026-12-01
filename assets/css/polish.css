@@ -728,3 +728,96 @@ img,svg,canvas,video { max-width:100%; }
   .intro-screen.intro-animate .intro-shot,.intro-screen.intro-animate .intro-logo,
   .preparation-card::before { animation:none !important; }
 }
+
+
+/* V22.2 — portrait intro flex-axis regression fix.
+   The intro contains two direct children: .intro-content and .intro-bottom.
+   A row flex container squeezed them side-by-side on portrait phones. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .intro-screen {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    gap:0 !important;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    padding:clamp(14px,2.4vh,26px) clamp(14px,3.5vw,24px) max(16px,env(safe-area-inset-bottom));
+  }
+  .intro-content {
+    display:flex !important;
+    flex:0 0 auto !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    width:min(100%,620px) !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    margin:0 auto !important;
+    padding:0 0 8px !important;
+    text-align:center !important;
+  }
+  .intro-content > * { max-width:100%; }
+  .intro-content h1 { width:100%; text-align:center; }
+  .intro-copy { width:100%; max-width:560px; }
+  .intro-feature-row { width:100%; justify-content:center; }
+  .intro-showcase {
+    display:flex !important;
+    flex:0 0 auto !important;
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    margin:0 auto 14px !important;
+    padding:2px 2px 8px !important;
+    gap:12px !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+    scroll-snap-type:x mandatory;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .intro-showcase::-webkit-scrollbar { display:none; }
+  .intro-shot {
+    flex:0 0 min(44%,260px) !important;
+    width:auto !important;
+    min-width:210px !important;
+    max-width:260px !important;
+    scroll-snap-align:start;
+  }
+  .intro-showcase .intro-shot-image {
+    display:block;
+    width:100% !important;
+    height:clamp(170px,24vh,230px) !important;
+    aspect-ratio:auto;
+    object-fit:contain !important;
+    object-position:center top !important;
+  }
+  .intro-start {
+    flex:0 0 auto;
+    align-self:center !important;
+    width:min(100%,320px) !important;
+    max-width:100%;
+    margin:0 auto !important;
+  }
+  .intro-skip {
+    flex:0 0 auto;
+    align-self:center !important;
+    margin:8px auto 0 !important;
+  }
+  .intro-bottom {
+    position:static !important;
+    display:flex !important;
+    flex:0 0 auto !important;
+    align-self:stretch !important;
+    justify-content:center !important;
+    flex-wrap:wrap;
+    width:100% !important;
+    margin:10px auto 0 !important;
+    text-align:center;
+  }
+}

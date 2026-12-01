@@ -1,10 +1,10 @@
-/* Edsizer V22.1 service worker — versioned shell cache and safe upgrades. */
+/* Edsizer V22.2 service worker — versioned shell cache and safe upgrades. */
 "use strict";
-const CACHE_VERSION = "edsizer-shell-v22-1";
+const CACHE_VERSION = "edsizer-shell-v22-2";
 const APP_SHELL = [
   "./index.html", "./manifest.json",
-  "./assets/css/style.css?v=22.1", "./assets/css/responsive.css?v=22.1", "./assets/css/polish.css?v=22.1",
-  "./assets/js/app.js?v=22.1", "./assets/js/pwa.js?v=22.1", "./assets/js/iconpark.js?v=22.1", "./assets/css/iconpark.css?v=22.1", "./assets/css/store-studio.css?v=22.1",
+  "./assets/css/style.css?v=22.2", "./assets/css/responsive.css?v=22.2", "./assets/css/polish.css?v=22.2",
+  "./assets/js/app.js?v=22.2", "./assets/js/pwa.js?v=22.2", "./assets/js/iconpark.js?v=22.2", "./assets/css/iconpark.css?v=22.2", "./assets/css/store-studio.css?v=22.2",
   "./assets/icons/edsizer.svg", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/favicon-64.png", "./assets/icons/apple-touch-icon-180.png",
   "./assets/previews/templates.webp", "./assets/previews/editor.webp", "./assets/previews/projects.webp",
   "./assets/images/edsizer-home-hero.webp", "./assets/images/edsizer-contact-bg.webp"

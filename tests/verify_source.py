@@ -55,7 +55,7 @@ assert 'createObjectStore("projects"' in js
 assert 'id="autosave-state"' in html
 assert "independently scrollable" in polish and "max-height:38svh" in polish
 assert "flow-hotspot-transition" not in html
-assert "edsizer-shell-v22-1" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v22-2" in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert "EDSIZER_UPDATE_READY" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert "Reload to update" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert 'key.startsWith("edsizer-")' in (ROOT / "sw.js").read_text(encoding="utf-8")
@@ -69,7 +69,7 @@ assert '.store-artboard-wrap [hidden], .store-studio-page [hidden] { display:non
 assert 'id="help-heading"' in html and 'Your first project in four steps' in html and 'Store Studio' in html
 assert 'editorPage.addEventListener("click"' not in js
 assert "store-studio-v17" in js and "saveStoreStudioProject" in js
-assert "edsizer-shell-v22-1" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v22-2" in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert "EDSIZER_UPDATE_READY" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert "Reload to update" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert "assets/js/app.js?v=22" in html, "Versioned app script must bypass stale browser caches"
@@ -142,7 +142,7 @@ assert "app.replacePhotoLayerId" in js, "Photo placeholders should support repla
 assert "window.prompt(\"Replace this text\", hit.content)" in js and "function makeTemplateLayers(t)" in js and 'mk("tpl-background","shape","",0,0,100,100,1,t.colors[0],"background")' in js
 assert 'layer.kind === "background"' in js
 assert "data-template-filter" in html and "renderTemplateLibrary" in js
-assert "edsizer-shell-v22-1" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v22-2" in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert "EDSIZER_UPDATE_READY" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert "Reload to update" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert 'key.startsWith("edsizer-")' in (ROOT / "sw.js").read_text(encoding="utf-8")
@@ -203,7 +203,7 @@ assert 'id="project-save"' in html and 'Save Project' in html
 assert 'id="install-app"' not in html and 'beforeinstallprompt' not in js
 assert 'id="share-app"' in html and 'setAttribute("aria-label", "Share Edsizer")' in js
 assert 'async function saveCurrentProject' in js and 'editorDirty' in js and 'beforeunload' in js
-assert 'edsizer-shell-v22-1' in (ROOT / 'sw.js').read_text(encoding='utf-8')
+assert 'edsizer-shell-v22-2' in (ROOT / 'sw.js').read_text(encoding='utf-8')
 assert 'key.startsWith("edsizer-")' in (ROOT / 'sw.js').read_text(encoding='utf-8')
 assert 'localStorage.clear' not in (ROOT / 'sw.js').read_text(encoding='utf-8')
 assert 'indexedDB.deleteDatabase' not in (ROOT / 'sw.js').read_text(encoding='utf-8')
@@ -241,7 +241,7 @@ assert "store-studio-v17" in js, "V17 local Store Studio projects must remain co
 assert "PRIVACY-POLICY.md" in (ROOT / "README.md").read_text(encoding="utf-8")
 assert (ROOT / "TERMS-OF-SERVICE.md").exists() and (ROOT / "TEMPLATE-LICENSE-REVIEW.md").exists()
 assert (ROOT / "DEVICE-MOCKUP-SOURCES.md").exists()
-assert "edsizer-shell-v22-1" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v22-2" in (ROOT / "sw.js").read_text(encoding="utf-8")
 print("V18 Store Studio image import, crop controls, mockups, legal and licence reviews: PASS")
 
 
@@ -259,7 +259,7 @@ assert '["Facebook","social"]' in icon_js and '["Briefcase","business"]' in icon
 assert '["Shield","security"]' in icon_js and '["Calendar","business"]' in icon_js
 assert "typeof packageModule?.[item.exportName] === \"function\"" in icon_js
 assert 'value="social"' in html and 'value="business"' in html
-assert "edsizer-shell-v22-1" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v22-2" in (ROOT / "sw.js").read_text(encoding="utf-8")
 print("V20 workspace scroll isolation, responsive Store Studio and expanded IconPark catalog: PASS")
 
 
@@ -283,7 +283,7 @@ assert "API keys" not in about_page and "future premium" not in about_page.lower
 assert "API keys" not in html and "Infrastructure requirements" not in html
 assert "color-scheme: light !important" in v21_css
 assert "store-studio-grid { display:grid !important; grid-template-columns:minmax(0,1fr) !important;" in v21_css
-assert "edsizer-shell-v22-1" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v22-2" in (ROOT / "sw.js").read_text(encoding="utf-8")
 print("V21 landscape intro, startup preparation, navigation, light UI, public-page cleanup and identity: PASS")
 
 assert not re.search(r"coming soon|future:|further development|API keys?|launch checklist|development build", html, re.I)
@@ -303,7 +303,7 @@ assert "Please wait a moment while EdSizer prepares your workspaces." in html
 assert "Please wait a moment while EdSizer prepares your workspaces." in v220_pwa
 assert "typeNext" in v220_pwa and "intro-animate" in v220_pwa
 assert "prefers-reduced-motion:reduce" in v220_css
-assert "edsizer-shell-v22-1" in v220_sw and "?v=22.1" in v220_sw
+assert "edsizer-shell-v22-2" in v220_sw and "?v=22.2" in v220_sw
 print("V22 Android portrait intro, typing, preview motion, exact preparation message and cache refresh: PASS")
 
 
@@ -314,7 +314,7 @@ assert 'assets/images/edsizer-home-hero.webp' in html_text
 assert 'edsizer-contact-bg.webp' in (ROOT / 'assets/css/polish.css').read_text(encoding='utf-8') + (ROOT / 'assets/css/store-studio.css').read_text(encoding='utf-8')
 assert (ROOT / "robots.txt").exists() and (ROOT / "sitemap.xml").exists()
 assert 'rel="canonical"' in html_text and 'og:image' in html_text and 'twitter:image' in html_text
-assert "edsizer-shell-v22-1" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v22-2" in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert "max-age=31536000, immutable" in (ROOT / ".htaccess").read_text(encoding="utf-8")
 print("V22 SEO metadata, sitemap, robots, image assets and cache version: PASS")
 print("V22 expanded 34-design editable template library: PASS")
@@ -329,5 +329,18 @@ assert "edsizer-loader-spin" in v221_css
 assert "preparation-card::before" in v221_css
 assert "display:none !important" in v221_css and ".preparation-track" in v221_css
 assert "Please wait a moment while EdSizer prepares your workspaces." in v221_pwa
-assert "edsizer-shell-v22-1" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v22-2" in (ROOT / "sw.js").read_text(encoding="utf-8")
 print("V22.1 portrait onboarding previews, slower typewriter, circular loader and cache refresh: PASS")
+
+
+# V22.2 — prevent the portrait intro from placing content and footer side-by-side.
+v222_css = (ROOT / "assets/css/polish.css").read_text(encoding="utf-8")
+v222_html = (ROOT / "index.html").read_text(encoding="utf-8")
+v222_sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "flex-direction:column !important" in v222_css
+assert "width:min(100%,620px) !important" in v222_css
+assert ".intro-showcase::-webkit-scrollbar { display:none; }" in v222_css
+assert "flex:0 0 auto !important" in v222_css
+assert "polish.css?v=22.2" in v222_html
+assert "edsizer-shell-v22-2" in v222_sw
+print("V22.2 portrait flex-column regression, full-width content, carousel bounds and cache refresh: PASS")
