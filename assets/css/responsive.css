@@ -190,7 +190,8 @@ body { min-height:100dvh; }
   .shell { display:block; min-height:calc(100dvh - 64px); overflow:visible; }
   main { height:auto; min-height:0; overflow:visible; padding-bottom:calc(100px + env(safe-area-inset-bottom)); }
   .editor { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"tools" "canvas" "inspector"; gap:10px; min-height:0; height:auto; overflow:visible; }
-  .tools { grid-area:tools; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-height:180px; overflow:auto; position:relative; top:auto; }
+  .tools { grid-area:tools; display:flex; flex-wrap:nowrap; align-items:stretch; gap:7px; max-height:none; overflow-x:auto; overflow-y:hidden; position:relative; top:auto; padding:8px 4px; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; overscroll-behavior-x:contain; }
+  .tools>.tool { flex:0 0 78px; min-width:78px; min-height:54px; scroll-snap-align:start; touch-action:manipulation; }
   .canvas-column { grid-area:canvas; position:relative; top:auto; height:auto; max-height:none; min-height:0; }
   .stage { height:clamp(260px,52svh,560px); min-height:260px; max-height:560px; overflow:auto; }
   .canvas-holder { max-width:100%; }

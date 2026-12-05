@@ -12,7 +12,15 @@
     ["Instagram","social"],["Facebook","social"],["Twitter","social"],["Youtube","social"],["Linkedin","social"],["Pinterest","social"],["TikTok","social"],["Whatsapp","social"],["Telegram","social"],["Discord","social"],["Github","social"],["Dribbble","social"],["Behance","social"],
     ["Briefcase","business"],["Building","business"],["ChartLine","business"],["ChartHistogram","business"],["PieChart","business"],["Presentation","business"],["Calendar","business"],["Clock","business"],["Invoice","business"],["Mail","business"],["Phone","business"],["Megaphone","business"],["Headset","business"],["Handshake","business"],
     ["Lock","security"],["Shield","security"],["Key","security"],["Safe","security"],["Fingerprint","security"],
-    ["Link","productivity"],["Copy","productivity"],["Save","productivity"],["Print","productivity"],["Bookmark","productivity"],["List","productivity"],["Task","productivity"],["EditName","productivity"]
+    ["Link","productivity"],["Copy","productivity"],["Save","productivity"],["Print","productivity"],["Bookmark","productivity"],["List","productivity"],["Task","productivity"],["EditName","productivity"],
+    ["Book","education"],["BookOpen","education"],["Notebook","education"],["GraduationCap","education"],["School","education"],["Calculator","education"],["Pencil","education"],["Ruler","education"],["Certificate","education"],["Translate","education"],
+    ["Code","development"],["CodeOne","development"],["Terminal","development"],["Bug","development"],["GitBranch","development"],["GitCommit","development"],["GitPullRequest","development"],["Api","development"],["Server","development"],["CloudServer","development"],["Command","development"],["Brackets","development"],
+    ["Desktop","devices"],["Laptop","devices"],["Tablet","devices"],["Mobile","devices"],["Monitor","devices"],["Keyboard","devices"],["Mouse","devices"],["Printer","devices"],["Wifi","devices"],["Bluetooth","devices"],["BatteryFull","devices"],["Usb","devices"],
+    ["Heart","shapes"],["Star","shapes"],["Like","shapes"],["ThumbsUp","shapes"],["Crown","shapes"],["Fire","shapes"],["Rocket","shapes"],["Light","shapes"],["Magic","shapes"],["Gift","shapes"],
+    ["Sun","weather"],["Moon","weather"],["Cloudy","weather"],["Rain","weather"],["Snowflake","weather"],["Wind","weather"],["Umbrella","weather"],
+    ["Bell","communication"],["Notification","communication"],["Comment","communication"],["CommentOne","communication"],["ChatDot","communication"],["MailOpen","communication"],["AtSign","communication"],["ShareOne","communication"],["Send","communication"],
+    ["Scan","utilities"],["QrCode","utilities"],["ZoomIn","utilities"],["ZoomOut","utilities"],["Fullscreen","utilities"],["Crop","utilities"],["Rotate","utilities"],["MagicWand","utilities"],["FilterOne","utilities"],["Sort","utilities"],
+    ["Accessibility","accessibility"],["Wheelchair","accessibility"],["Ear","accessibility"],["Eye","accessibility"],["Blind","accessibility"],["Voice","accessibility"]
   ].map(([name, category]) => ({ name, category, exportName: name }));
   const THEMES = ["outline", "filled", "two-tone", "multi-color"];
   const COLORS = ["#2F88FF", "#22C55E", "#FF8A34", "#8B5CF6"];

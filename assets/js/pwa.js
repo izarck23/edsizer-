@@ -1,6 +1,23 @@
-/* Edsizer V22: welcome, workspace preparation, safe service-worker updates and PWA registration. */
+/* Edsizer V23.0: welcome, workspace preparation, safe service-worker updates and PWA registration. */
 (() => {
   "use strict";
+  window.addEventListener("error", (event) => {
+    const message = String(event.message || "Application startup failed").slice(0, 180);
+    console.error("Edsizer startup/runtime error:", message, event.filename || "", event.lineno || "");
+    if (document.documentElement.dataset.edsizerReady === "true") return;
+    let notice = document.getElementById("edsizer-startup-error");
+    if (!notice) {
+      notice = document.createElement("section");
+      notice.id = "edsizer-startup-error";
+      notice.setAttribute("role", "alert");
+      notice.innerHTML = '<div><strong>Edsizer could not finish loading.</strong><p>Check that the ZIP was fully extracted and that index.html, assets/css and assets/js are kept together. In Acode, open the extracted project folder and run its preview again.</p><button type="button">Reload Edsizer</button></div>';
+      document.body.append(notice);
+      notice.querySelector("button").addEventListener("click", () => window.location.reload());
+    }
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    console.warn("Edsizer background task:", event.reason);
+  });
   const intro = document.getElementById("intro-screen");
   const start = document.getElementById("intro-start");
   const skip = document.getElementById("intro-skip");
@@ -8,14 +25,14 @@
   const progress = document.getElementById("preparation-progress");
   const message = document.getElementById("preparation-message");
   const headline = document.getElementById("intro-headline");
-  const preparationMessage = "Please wait a moment while EdSizer prepares your workspaces.";
+  const preparationMessage = "Getting your workspace ready…";
   const animateIntro = () => {
     if (!intro) return;
     const first = headline?.firstChild;
     const second = headline?.querySelector("span");
     if (!headline || !first || first.nodeType !== Node.TEXT_NODE || !second) { intro.classList.add("intro-animate"); return; }
-    const firstText = "Your ideas,";
-    const secondText = "ready for the world.";
+    const firstText = "Create. Refine.";
+    const secondText = "Launch.";
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduced) { first.textContent = firstText; second.textContent = secondText; intro.classList.add("intro-animate"); return; }
     first.textContent = ""; second.textContent = "";

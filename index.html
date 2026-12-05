@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#006A60">
   <meta name="application-name" content="Edsizer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self' mailto:; script-src 'self' https://esm.sh; connect-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; base-uri 'self' file:; object-src 'none'; form-action 'self' mailto:; script-src 'self' file: https://esm.sh; connect-src 'self' file: https://esm.sh; style-src 'self' 'unsafe-inline' file:; img-src 'self' file: data: blob:; font-src 'self' file: data:; worker-src 'self' file: blob:">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icons/edsizer.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icons/favicon-64.png" sizes="64x64" type="image/png">
@@ -18,40 +18,39 @@
   <meta name="keywords" content="Edsizer, free online image editor, image resizer, app store screenshot maker, Google Play screenshot maker, app icon creator, batch image converter, editable design templates, social media post maker, browser-based design studio, local image editing, PWA image editor">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://izarck23.github.io/edsizer-/">
-  <link rel="preload" as="image" href="assets/images/edsizer-home-hero.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/edsizer-workspace-v23-3.webp" fetchpriority="high">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Edsizer — Free Image Editor & App Asset Studio">
   <meta property="og:url" content="https://izarck23.github.io/edsizer-/">
-  <meta property="og:image" content="https://izarck23.github.io/edsizer-/assets/images/edsizer-home-hero.webp">
+  <meta property="og:image" content="https://izarck23.github.io/edsizer-/assets/images/edsizer-workspace-v23-3.webp">
   <meta property="og:description" content="Edit images, design mobile screens, create store screenshots and export launch-ready app assets.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Edsizer — Free Image Editor & App Asset Studio">
   <meta name="twitter:description" content="Create editable designs, app icons and store-ready screenshots in a free, private browser workspace.">
-  <meta name="twitter:image" content="https://izarck23.github.io/edsizer-/assets/images/edsizer-home-hero.webp">
+  <meta name="twitter:image" content="https://izarck23.github.io/edsizer-/assets/images/edsizer-workspace-v23-3.webp">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Edsizer","url":"https://izarck23.github.io/edsizer-/","applicationCategory":"DesignApplication","operatingSystem":"Web","description":"Free browser-based image editing, editable design templates, app icon creation, batch image processing and app-store screenshot design.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <title>Edsizer — Free Image Editor & App Asset Studio</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=22.2">
-  <link rel="stylesheet" href="assets/css/responsive.css?v=22.2">
-  <link rel="stylesheet" href="assets/css/polish.css?v=22.2">
-  <link rel="stylesheet" href="assets/css/iconpark.css?v=22.2">
-  <link rel="stylesheet" href="assets/css/store-studio.css?v=22.2">
+  <link rel="stylesheet" href="assets/css/style.css?v=23.3">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=23.3">
+  <link rel="stylesheet" href="assets/css/polish.css?v=23.3">
+  <link rel="stylesheet" href="assets/css/iconpark.css?v=23.3">
+  <link rel="stylesheet" href="assets/css/store-studio.css?v=23.3">
 </head>
 <body>
   <section class="intro-screen" id="intro-screen" hidden aria-label="Welcome to Edsizer" aria-modal="true" role="dialog">
+    <div class="intro-backdrop" aria-hidden="true"></div>
     <div class="intro-orbit intro-orbit-one" aria-hidden="true"></div><div class="intro-orbit intro-orbit-two" aria-hidden="true"></div>
     <div class="intro-content">
-      <div class="intro-brand-mark" aria-hidden="true"><img class="intro-logo" src="assets/icons/icon-192.png" alt="" width="88" height="88"><span class="intro-spark intro-spark-a">✦</span><span class="intro-spark intro-spark-b">✧</span></div>
-      <p class="intro-kicker">WELCOME TO EDSIZER STUDIO</p>
-      <h1 id="intro-headline" aria-label="Your ideas, ready for the world.">Your ideas,<br><span>ready for the world.</span></h1>
-      <p class="intro-copy">A focused creative workspace to edit images, customize original designs, prepare app-store visuals and build platform icon assets — privately in your browser.</p>
-      <div class="intro-feature-row"><span>✦ Editable templates</span><span>◈ Private, local-first editing</span><span>↗ Export-ready assets</span></div>
-      <div class="intro-showcase" aria-label="Real Edsizer workspace screenshots">
-        <article class="intro-shot"><div class="intro-shot-head"><b>Template library</b><span>EDITABLE DESIGNS</span></div><img class="intro-shot-image" loading="lazy" decoding="async" src="assets/previews/templates.webp" alt="Screenshot of Edsizer's template library showing editable design cards"><div class="intro-shot-foot"><span>Original layouts · Layers</span><b>01 / 03</b></div></article>
-        <article class="intro-shot"><div class="intro-shot-head"><b>Image editor</b><span>CREATIVE TOOLS</span></div><img class="intro-shot-image" loading="lazy" decoding="async" src="assets/previews/editor.webp" alt="Screenshot of Edsizer's image editor with an image canvas and editing controls"><div class="intro-shot-foot"><span>Resize · Adjust · Export</span><b>02 / 03</b></div></article>
-        <article class="intro-shot"><div class="intro-shot-head"><b>Projects &amp; brand</b><span>YOUR WORKSPACE</span></div><img class="intro-shot-image" loading="lazy" decoding="async" src="assets/previews/projects.webp" alt="Screenshot of Edsizer's project backup and brand kit workspace"><div class="intro-shot-foot"><span>Backups · Brand kit</span><b>03 / 03</b></div></article>
+      <p class="intro-kicker">YOUR CREATIVE WORKSPACE</p>
+      <h1 id="intro-headline" aria-label="Create. Refine. Launch.">Create. Refine.<br><span>Launch.</span></h1>
+      <p class="intro-copy">Design better. Launch ready.</p>
+      <div class="intro-showcase" aria-label="Three Edsizer workspace previews">
+        <article class="intro-shot"><div class="intro-shot-head"><b>Template Studio</b><span>01</span></div><img class="intro-shot-image" loading="eager" decoding="async" src="assets/previews/templates.webp" alt="Edsizer editable template library"><div class="intro-shot-foot"><span>Editable layouts</span><b>01 / 03</b></div></article>
+        <article class="intro-shot"><div class="intro-shot-head"><b>Image Editor</b><span>02</span></div><img class="intro-shot-image" loading="eager" decoding="async" src="assets/previews/editor.webp" alt="Edsizer image editor workspace"><div class="intro-shot-foot"><span>Refine every detail</span><b>02 / 03</b></div></article>
+        <article class="intro-shot"><div class="intro-shot-head"><b>Projects &amp; Brand</b><span>03</span></div><img class="intro-shot-image" loading="eager" decoding="async" src="assets/previews/projects.webp" alt="Edsizer projects and brand kit workspace"><div class="intro-shot-foot"><span>Keep work organized</span><b>03 / 03</b></div></article>
       </div>
-      <button class="button primary intro-start" id="intro-start" type="button">Enter Edsizer <span aria-hidden="true">→</span></button>
-      <button class="intro-skip" id="intro-skip" type="button">Skip introduction</button>
+      <button class="button primary intro-start" id="intro-start" type="button">Start creating <span aria-hidden="true">→</span></button>
+      <button class="intro-skip" id="intro-skip" type="button">Skip</button>
     </div>
     <div class="intro-bottom" aria-hidden="true"><span>EDSIZER STUDIO</span><span>DESIGN · REFINE · LAUNCH</span></div>
   </section>
@@ -97,6 +96,7 @@
       <p class="label">Your workspace</p>
       <button class="nav active" data-workspace="home"><svg><use href="#icon-grid"/></svg>Home</button>
       <button class="nav" data-workspace="templates"><svg><use href="#icon-spark"/></svg>Templates</button>
+      <button class="nav" data-workspace="premium"><svg><use href="#icon-spark"/></svg>Premium Studio</button>
 
       <button class="nav" data-workspace="editor"><svg><use href="#icon-image"/></svg>Image editor</button>
       <button class="nav" data-workspace="store"><svg><use href="#icon-phone"/></svg>Store Studio</button>
@@ -313,7 +313,13 @@
 
       <section id="store-studio-page" class="page store-studio-page" hidden aria-labelledby="store-studio-heading">
         <div class="workspace-return"><button class="button back-button" type="button" data-workspace="home" aria-label="Back to home workspace">← <span>Back to workspace</span></button></div>
-        <div class="store-welcome"><div><p class="label eyebrow">APP STORE ASSET WORKFLOW</p><h2 id="store-studio-heading">Build a screenshot story.</h2><p>Bring your real app screens. Choose a visual system. Create a consistent listing set, then export each slide at the exact store dimensions.</p></div><div class="store-project-actions"><button class="button primary" id="store-create" type="button">New screenshot set</button><button class="button" id="store-upload-trigger" type="button" disabled>Add app screenshots</button><input id="store-upload" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden></div></div>
+        <div class="store-welcome"><div><p class="label eyebrow">APP STORE ASSET WORKFLOW</p><h2 id="store-studio-heading">Build a screenshot story.</h2><p>Bring your real app screens. Choose a visual system. Create a consistent listing set, then export each slide at the exact store dimensions.</p></div><div class="store-project-actions"><button class="button primary" id="store-create" type="button">New screenshot set</button><button class="button" id="store-upload-trigger" type="button">Add app screenshots</button><input id="store-upload" type="file" accept="image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.jpeg,.webp,.avif" multiple hidden><input id="store-replace-upload" type="file" accept="image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.jpeg,.webp,.avif" hidden></div></div>
+        <section class="store-platform-guides" aria-label="Official app store asset requirements">
+          <div class="store-guide-intro"><span class="label">PUBLISHING RESOURCES</span><h3>Check the official requirements before you export</h3><p>Platform specifications can change. Open the official guidance for the latest accepted sizes, formats and listing rules.</p></div>
+          <a class="store-guide-card" href="https://support.google.com/googleplay/android-developer/answer/9866151?hl=en" target="_blank" rel="noopener noreferrer"><img class="store-brand-lockup" src="assets/icons/google-play-lockup.svg" alt="Google Play" width="320" height="92"><strong>Google Play</strong><span>Official Android developer listing and screenshot guidance ↗</span></a>
+          <a class="store-guide-card" href="https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/" target="_blank" rel="noopener noreferrer"><img class="store-brand-lockup" src="assets/icons/app-store-lockup.svg" alt="Apple App Store" width="320" height="92"><strong>Apple App Store</strong><span>Official iPhone and iPad screenshot specifications ↗</span></a>
+          <a class="store-guide-card" href="https://apkpure.com/" target="_blank" rel="noopener noreferrer"><img class="store-brand-lockup" src="assets/icons/apkpure-lockup.svg" alt="APKPure" width="320" height="92"><strong>APKPure</strong><span>Visit the official APKPure website and publishing information ↗</span></a>
+        </section>
         <div class="store-workflow" id="store-workflow" hidden>
           <div class="store-config-bar">
             <label>Project name<input id="ss-project-name" type="text" maxlength="80" value="Store screenshot set"></label>
@@ -324,7 +330,7 @@
           </div>
           <div class="store-studio-grid">
             <aside class="store-slides-panel"><div class="store-panel-heading"><div><span class="label">YOUR LISTING</span><h3>Screenshot set <span id="ss-count">0</span></h3></div><button class="button small" id="ss-add" type="button">＋ Add</button></div><div class="store-slide-list" id="ss-slides" aria-label="Screenshot slides"></div><p class="hint">Drag slides to reorder. Each slide keeps its own screen and copy while sharing the project theme.</p></aside>
-            <section class="store-preview-panel"><div class="store-preview-head"><div><span class="label">LIVE ARTBOARD</span><strong id="ss-preview-label">Create a set to begin</strong></div><div class="store-preview-actions"><button class="button small" id="ss-fit" type="button">Fit preview</button><button class="button small" id="ss-full-preview" type="button">Listing preview</button></div></div><div class="store-artboard-wrap"><canvas id="ss-canvas" width="360" height="780" aria-label="Live app store screenshot preview"></canvas><div class="store-empty-state" id="ss-empty">Upload real app screenshots to start your listing.</div></div><div class="store-quality" id="ss-quality" role="status" aria-live="polite"><strong>Preflight checks</strong><span>Add screenshots to review your set.</span></div></section>
+            <section class="store-preview-panel"><div class="store-preview-head"><div><span class="label">LIVE ARTBOARD</span><strong id="ss-preview-label">Create a set to begin</strong></div><div class="store-preview-actions"><button class="button small" id="ss-fit" type="button">Fit preview</button><button class="button small" id="ss-full-preview" type="button">Listing preview</button></div></div><div class="store-artboard-wrap"><canvas id="ss-canvas" width="360" height="780" aria-label="Live app store screenshot preview"></canvas><img id="ss-preview-fallback" class="store-preview-fallback" alt="Uploaded app screenshot preview" hidden><div class="store-empty-state" id="ss-empty">Upload real app screenshots to start your listing.</div></div><div class="store-quality" id="ss-quality" role="status" aria-live="polite"><strong>Preflight checks</strong><span>Add screenshots to review your set.</span></div></section>
             <aside class="store-inspector"><div class="store-panel-heading"><div><span class="label">SLIDE SETTINGS</span><h3>Refine this screen</h3></div><span class="store-slide-number" id="ss-slide-number">—</span></div>
               <div class="store-field"><label for="ss-headline">Headline</label><textarea id="ss-headline" rows="2" maxlength="90" placeholder="A clear benefit-led headline" disabled></textarea><small>Keep it concise for thumbnail readability.</small></div>
               <div class="store-field"><label for="ss-subtitle">Supporting text</label><textarea id="ss-subtitle" rows="2" maxlength="120" placeholder="One short supporting idea" disabled></textarea></div>
@@ -334,7 +340,7 @@
               <div class="store-field"><label for="ss-frame-angle">Device angle <output id="ss-angle-output">0°</output></label><input id="ss-frame-angle" type="range" min="-8" max="8" value="0" disabled></div>
               <div class="store-field"><label for="ss-accent">Accent color</label><input id="ss-accent" type="color" value="#087d70" disabled></div>
               <div class="store-field"><label for="ss-background">Background color</label><input id="ss-background" type="color" value="#e8f3ee" disabled></div>
-              <div class="store-slide-tools"><button class="button" id="ss-secondary" type="button" disabled>Add second device screen</button><button class="button" id="ss-secondary-remove" type="button" disabled>Remove second screen</button><input id="ss-secondary-input" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="button" id="ss-move-up" type="button" disabled>Move up</button><button class="button" id="ss-move-down" type="button" disabled>Move down</button><button class="button" id="ss-replace" type="button" disabled>Replace screen</button><button class="button" id="ss-duplicate" type="button" disabled>Duplicate</button><button class="button danger" id="ss-delete" type="button" disabled>Delete</button><button class="button" id="ss-reset" type="button" disabled>Reset slide</button><input id="ss-replace-input" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+              <div class="store-slide-tools"><button class="button" id="ss-secondary" type="button" disabled>Add second device screen</button><button class="button" id="ss-secondary-remove" type="button" disabled>Remove second screen</button><input id="ss-secondary-input" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="button" id="ss-move-up" type="button" disabled>Move up</button><button class="button" id="ss-move-down" type="button" disabled>Move down</button><button class="button" id="ss-replace" type="button" disabled>Replace screen</button><button class="button" id="ss-duplicate" type="button" disabled>Duplicate</button><button class="button danger" id="ss-delete" type="button" disabled>Delete</button><button class="button" id="ss-reset" type="button" disabled>Reset slide</button><input id="ss-replace-input" type="file" accept="image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.jpeg,.webp,.avif" hidden></div>
               <div class="store-export-tools"><label>Export format<select id="ss-export-format"><option value="image/png">PNG · lossless</option><option value="image/jpeg">JPEG · store-safe</option><option value="image/webp">WebP · browser support</option></select></label><button class="button" id="ss-export-one" type="button" disabled>Export this slide</button><button class="button primary" id="ss-export-all" type="button" disabled>Export complete set · ZIP</button></div>
             </aside>
           </div>
@@ -345,10 +351,10 @@
 
       <section id="iconpark-page" class="page iconpark-page" hidden aria-labelledby="iconpark-heading">
         <div class="workspace-return"><button class="button back-button" type="button" data-workspace="home" aria-label="Back to home workspace">← <span>Back to workspace</span></button></div>
-        <div class="iconpark-intro"><div><p class="label eyebrow">OFFICIAL ICONPARK COLLECTION</p><h2 id="iconpark-heading">Find an icon. Make it yours.</h2><p class="subtitle">Browse selected icons from the official IconPark SVG package, then open any icon in the vector editor.</p></div><a href="https://github.com/bytedance/IconPark" target="_blank" rel="noopener noreferrer">IconPark source ↗</a></div>
+        <div class="iconpark-intro"><div><p class="label eyebrow">OFFICIAL ICONPARK COLLECTION</p><h2 id="iconpark-heading">Find an icon. Make it yours.</h2><p class="subtitle">Explore an expanded collection of open-source vector icons from IconPark, customize their colors and styles, then export them. Distributed under Apache-2.0; review the license before redistribution.</p></div><a href="https://github.com/bytedance/IconPark" target="_blank" rel="noopener noreferrer">IconPark source ↗</a></div>
         <div class="iconpark-toolbar">
           <label class="iconpark-search"><span class="sr-only">Search IconPark icons</span><input id="ip-search" type="search" placeholder="Search icons by name…" autocomplete="off"></label>
-          <label>Category <select id="ip-category"><option value="all">All categories</option><option value="interface">Interface</option><option value="media">Media</option><option value="people">People</option><option value="files">Files</option><option value="commerce">Commerce</option><option value="travel">Travel</option><option value="social">Social media</option><option value="business">Business</option><option value="security">Security</option><option value="productivity">Productivity</option></select></label>
+          <label>Category <select id="ip-category"><option value="all">All categories</option><option value="interface">Interface</option><option value="media">Media</option><option value="people">People</option><option value="files">Files</option><option value="commerce">Commerce</option><option value="travel">Travel</option><option value="social">Social media</option><option value="business">Business</option><option value="security">Security</option><option value="productivity">Productivity</option><option value="education">Education</option><option value="development">Development</option><option value="devices">Devices</option><option value="shapes">Shapes</option><option value="weather">Weather</option><option value="communication">Communication</option><option value="utilities">Utilities</option><option value="accessibility">Accessibility</option></select></label>
           <label>Style <select id="ip-style"><option value="all">All styles</option><option value="outline">Outline</option><option value="filled">Filled</option><option value="two-tone">Two-tone</option><option value="multi-color">Multi-color</option></select></label>
           <label class="ip-colorful"><input id="ip-colorful" type="checkbox"> Colorful only</label>
         </div>
@@ -417,17 +423,20 @@
           <div class="section">
             <h2>Your Brand Kit</h2>
             <p class="subtitle">A local color system for your launch assets.</p>
-            <div class="field"><label for="brand-name">Brand name</label><input id="brand-name" value="My product"></div>
+            <div class="field"><label for="brand-kit-select">Saved brand kits</label><select id="brand-kit-select" aria-label="Choose a saved brand kit"></select></div>
+            <div class="row brand-kit-actions"><button class="button" id="new-brand-kit" type="button">＋ New kit</button><button class="button" id="duplicate-brand-kit" type="button">Duplicate</button><button class="button" id="delete-brand-kit" type="button">Delete</button></div>
+            <div class="field"><label for="brand-name">Brand name</label><input id="brand-name" value="My product" maxlength="100"></div>
             <div class="pair">
-              <div class="field"><label for="brand-primary">Primary</label><input id="brand-primary" type="color" value="#006a60"></div>
-              <div class="field"><label for="brand-secondary">Secondary</label><input id="brand-secondary" type="color" value="#d9f2e7"></div>
+              <div class="field"><label for="brand-primary">Primary</label><input id="brand-primary" type="color" value="#6759e8"></div>
+              <div class="field"><label for="brand-secondary">Secondary</label><input id="brand-secondary" type="color" value="#eaf3ff"></div>
             </div>
-            <div class="row"><button class="button primary" id="save-brand">Save brand</button><button class="button" id="apply-brand">Apply</button></div>
-            <p class="hint">Your brand colors and project backups are stored locally in this browser.</p>
+            <div class="row"><button class="button primary" id="save-brand" type="button">Save brand</button><button class="button" id="apply-brand" type="button">Apply</button><button class="button" id="export-brand-guidelines" type="button">Export guidelines</button></div>
+            <p class="hint">Save multiple brand identities, reuse their colors and export a simple brand-guidelines file. Kits stay in this browser.</p>
           </div>
         </div>
 </section>
 <section id="help-page" class="page info-page help-center-page" hidden aria-labelledby="help-heading">
+  <div class="help-visual-banner"><img src="assets/previews/editor.webp" alt="Learner using an online learning portal" width="1024" height="1536" loading="lazy"><div><span class="label">LEARN THE WORKFLOW</span><h2>Make better assets, one step at a time.</h2><p>Use the help guides to get more from each Edsizer workspace.</p></div></div>
   <div class="help-hero"><div><p class="label">EDSIZER HELP CENTRE</p><h2 id="help-heading">Make your first great asset.</h2><p>A practical guide to the main Edsizer workspaces, from importing an image to exporting store-ready artwork. Your work is processed locally in this browser.</p></div><div class="help-hero-mark" aria-hidden="true">E</div></div>
   <div class="help-content">
     <section class="help-start"><div class="help-section-heading"><span>01 · START HERE</span><h3>Your first project in four steps</h3></div><ol class="help-steps"><li><b>Choose a workspace</b><p>Open Image Editor for a single image, Templates for a designed starting point, Store Studio for app listing screenshots, or Batch for multiple files.</p></li><li><b>Import your own file</b><p>Use the upload or open-image action. Keep an original copy of important source files. Supported formats and limits are shown beside the relevant upload controls.</p></li><li><b>Make your changes</b><p>Choose a tool or template, adjust its settings, and review the live preview. On phones, swipe the tool strip horizontally and scroll down to reach the remaining settings.</p></li><li><b>Export and keep a backup</b><p>Choose the output format and dimensions, export your result, and download a project backup when the workspace supports it. Browser storage is not a cloud backup.</p></li></ol></section>
@@ -555,14 +564,19 @@
   <div class="hub-hero">
     <div><p class="label">ED SIZER CREATIVE WORKSPACE</p><h2>Make launch-ready visuals, faster.</h2><p>A free, browser-based image editor and app asset studio for designing mobile screens, preparing store visuals and exporting platform-ready artwork privately.</p>
       <div class="row"><button class="button primary" data-go="templates">Explore templates</button><button class="button" data-go="editor">Open image editor</button></div>
-    </div><div class="hub-stat"><strong>Local-first</strong><span>Your images stay in this browser while you edit.</span></div>
+    </div><div class="hub-hero-visual"><img class="hub-hero-main-image" src="assets/images/edsizer-workspace-v23-3.webp" alt="A modern creative workspace displaying a digital image editor and mobile design previews" width="1536" height="1024" fetchpriority="high" decoding="async"><span class="hub-visual-label">Create with Edsizer</span></div>
   </div>
   <div class="hub-grid">
     <button class="hub-card" data-go="templates"><span class="hub-icon">▦</span><strong>Template library</strong><span>Start with 34 editable designs for mobile, business and social assets.</span><b>Browse templates →</b></button>
 
     <button class="hub-card" data-go="store"><span class="hub-icon">▣</span><strong>Store Studio</strong><span>Compose app-store screenshots and launch boards.</span><b>Build store assets →</b></button>
     <button class="hub-card" data-go="batch"><span class="hub-icon">◫</span><strong>Batch Studio</strong><span>Resize, convert and package multiple images.</span><b>Process a batch →</b></button>
+    <button class="hub-card" data-go="iconpark"><span class="hub-icon">✧</span><strong>Free Icon Packs</strong><span>Browse open-source vector icons, customize colors and export SVG or PNG.</span><b>Explore free icons →</b></button>
   </div>
+  <section class="home-visual-feature" aria-label="Ready-made mobile design templates">
+    <img src="assets/images/edsizer-template-showcase.webp" alt="Mobile website and app profile template showcase" width="1024" height="1536" loading="lazy">
+    <div><p class="label">START WITH A STRONG FOUNDATION</p><h3>Professional layouts. Your brand. Your ideas.</h3><p>Explore editable designs and device mockups, then customize every detail in your workspace.</p><button class="button primary" data-go="templates" type="button">Explore templates →</button></div>
+  </section>
   <section class="plan-strip feature-levels" aria-label="Tools included in this free release">
     <div class="feature-level"><span class="plan-tag free-tag">BASIC · FREE</span><strong>Everyday essentials</strong><p>Image editing, resize and crop, editable templates, icon browsing, local projects and brand colors.</p></div>
     <div class="feature-level"><span class="plan-tag free-tag">ADVANCED · FREE</span><strong>Creative workspaces</strong><p>Store Studio, Icon Studio, Batch Studio, layered editing and export tools are included in this release.</p></div>
@@ -574,7 +588,29 @@
     <button class="hub-card" data-go="editor"><span class="hub-icon">✎</span><strong>Image editor</strong><span>Resize, crop, adjust and compose editable image assets.</span><b>Edit an image →</b></button>
     <button class="hub-card" data-go="icons"><span class="hub-icon">▣</span><strong>Icon Studio</strong><span>Create app icons and platform-ready icon packages.</span><b>Open Icon Studio →</b></button>
     <button class="hub-card" data-go="projects"><span class="hub-icon">▤</span><strong>Projects & Brand Kit</strong><span>Keep local backups and reusable brand colors.</span><b>Manage projects →</b></button>
+    <button class="hub-card" data-go="premium"><span class="hub-icon">✦</span><strong>Premium Studio</strong><span>Explore advanced creative tools included free in this release.</span><b>Explore included features →</b></button>
   </div>
+</section>
+
+<section id="premium-page" class="page premium-page" hidden aria-labelledby="premium-heading">
+  <div class="premium-hero">
+    <div><p class="label eyebrow">EDSIZER PREMIUM STUDIO</p><h2 id="premium-heading">More creative power. No payment required.</h2><p>Explore the advanced creative tools already included in Edsizer. Premium-labelled capabilities are free to use during the current free period.</p></div>
+    <div class="premium-free-note"><span class="premium-free-mark">✓</span><strong>Free during the current release</strong><span>No subscription, payment or account required.</span></div>
+  </div>
+  <div class="premium-access-grid" aria-label="Current Edsizer access levels">
+    <article class="premium-access-card"><span class="premium-access-kicker">BASIC</span><h3>Everyday creative tools</h3><p>Core editing, templates, icon creation, local projects and supported exports remain available without payment.</p><span class="premium-access-label">FREE</span></article>
+    <article class="premium-access-card premium-access-card-featured"><span class="premium-access-kicker">PREMIUM</span><h3>Expanded creative workflows</h3><p>Premium-labelled tools and enhancements are being introduced progressively and are free during the current free period.</p><span class="premium-access-label">FREE FOR A LIMITED PERIOD</span></article>
+  </div>
+  <div class="premium-section-heading"><div><p class="label">INCLUDED CAPABILITIES</p><h2>Choose a creative workspace</h2></div><span class="premium-access-label">ACCESS INCLUDED</span></div>
+  <div class="premium-grid">
+    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">▣</span><span class="premium-status">Included free</span></div><h3>Store Studio</h3><p>Create multi-slide app listing artwork, customize layouts and device frames, reorder slides, and export individual images or a packaged screenshot set.</p><button class="button primary" type="button" data-go="store">Open Store Studio</button></article>
+    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">◫</span><span class="premium-status">Included free</span></div><h3>Batch Studio</h3><p>Process up to 20 images in one run. Resize, fit, convert to PNG, JPEG or WebP, add a text watermark and download a ZIP package.</p><button class="button primary" type="button" data-go="batch">Open Batch Studio</button></article>
+    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">▦</span><span class="premium-status">Included free</span></div><img class="premium-card-preview" src="assets/previews/templates.webp" alt="Preview of Edsizer editable template designs" loading="lazy" width="640" height="360"><h3>Editable Templates</h3><p>Start from 34 built-in designs. Replace text and photos, then customize editable layers in the image editor.</p><button class="button primary" type="button" data-go="templates">Browse templates</button></article>
+    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">◇</span><span class="premium-status">Included free</span></div><h3>Icon Studio</h3><p>Prepare app icons at common platform sizes, customize backgrounds and padding, and package a multi-size icon set.</p><button class="button primary" type="button" data-go="icons">Open Icon Studio</button></article>
+    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">◈</span><span class="premium-status">Included free</span></div><img class="premium-card-preview" src="assets/previews/projects.webp" alt="Preview of Edsizer local projects workspace" loading="lazy" width="640" height="360"><h3>Brand Studio</h3><p>Save multiple local brand kits, reuse their colors and export a basic text brand-guidelines file.</p><button class="button primary" type="button" data-go="projects">Open Brand Kit</button></article>
+    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">⇧</span><span class="premium-status">Included free</span></div><img class="premium-card-preview" src="assets/previews/editor.webp" alt="Preview of Edsizer image editing workspace" loading="lazy" width="640" height="360"><h3>Export Tools</h3><p>Export artwork in supported image formats and use existing project, icon and screenshot ZIP packaging workflows.</p><button class="button primary" type="button" data-go="editor">Explore editor exports</button></article>
+  </div>
+  <p class="premium-footnote">Export formats and limits depend on the selected workspace and browser support. Your files are processed locally in this browser.</p>
 </section>
 
 <section id="templates-page" class="page hub-page" hidden>
@@ -623,6 +659,7 @@
     </button>
   </nav>
   <div class="mobile-more-menu" id="mobile-more-menu" hidden aria-label="More workspaces">
+    <button class="mobile-more-item" data-workspace="premium">Premium Studio</button>
     <button class="mobile-more-item" data-workspace="store">Store Studio</button>
     <button class="mobile-more-item" data-workspace="icons">Icon Studio</button>
     <button class="mobile-more-item" data-workspace="iconpark">Icon Packs</button>
@@ -642,8 +679,8 @@
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="assets/js/app.js?v=22.2" defer></script>
-  <script src="assets/js/iconpark.js?v=22.2" defer></script>
-  <script src="assets/js/pwa.js?v=22.3" defer></script>
+  <script src="assets/js/app.js?v=23.3" defer></script>
+  <script src="assets/js/iconpark.js?v=23.3" defer></script>
+  <script src="assets/js/pwa.js?v=23.3" defer></script>
 </body>
 </html>

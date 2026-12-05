@@ -1124,6 +1124,7 @@ function reorderLayer(direction) {
     const workspaceTitles = {
       home: ["Your creative workspace.", "A focused home for every stage of your product visuals."],
       templates: ["Start with a proven layout.", "Editable starter designs for mobile products and launch campaigns."],
+      premium: ["Advanced tools. Included free.", "Explore the creative capabilities available in Edsizer today."],
       editor: ["Your everyday image studio.", "Precise tools. Flexible output. A little less repetition."],
       icons: ["Small artwork. Lasting identity.", "From favicon to launcher: assets that belong together."],
       iconpark: ["Find an icon. Make it yours.", "Browse official IconPark artwork and customize editable SVG vectors."],
@@ -1166,6 +1167,7 @@ function reorderLayer(direction) {
       $("licenses-page").hidden = workspace !== "licenses";
       if (workspace === "iconpark" && window.EdsizerIconPark) window.EdsizerIconPark.open();
       $("templates-page").hidden = workspace !== "templates";
+      $("premium-page").hidden = workspace !== "premium";
 
       $("editor-page").hidden = !editing;
       $("store-studio-page").hidden = workspace !== "store";
@@ -2071,7 +2073,25 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
     }
     function renderStoreSlideList(){
       const list=$("ss-slides"); list.replaceChildren(); const slides=app.storeProject?.slides||[]; $("ss-count").textContent=slides.length;
-      slides.forEach((slide,index)=>{const item=document.createElement("button");item.type="button";item.className="store-slide-card"+(index===app.storeSelected?" active":"");item.draggable=true;item.dataset.index=index;item.setAttribute("aria-label",`Select slide ${index+1}: ${slide.name}`);const thumb=document.createElement("span");thumb.className="store-slide-thumb";if(slide.screenshot){const image=document.createElement("img");image.src=slide.screenshot;image.alt="";image.loading="lazy";thumb.append(image);}else thumb.textContent=String(index+1).padStart(2,"0");const meta=document.createElement("span");meta.className="store-slide-meta";const title=document.createElement("strong");title.textContent=slide.headline||slide.name;const sub=document.createElement("small");sub.textContent=slide.name;meta.append(title,sub);item.append(thumb,meta);item.addEventListener("click",()=>{app.storeSelected=index;syncStoreInspector();renderStoreStudio();requestAnimationFrame(()=>$("ss-slides").children[index]?.focus());});item.addEventListener("dragstart",e=>{storeDragIndex=index;e.dataTransfer.effectAllowed="move";});item.addEventListener("keydown",e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();const next=index+(e.key==="ArrowUp"?-1:1);if(next<0||next>=app.storeProject.slides.length)return;[app.storeProject.slides[index],app.storeProject.slides[next]]=[app.storeProject.slides[next],app.storeProject.slides[index]];app.storeSelected=next;setStoreDirty("Slide order changed");renderStoreStudio();$("ss-slides").children[next]?.focus();});item.addEventListener("dragend",()=>{storeDragIndex=null;});item.addEventListener("dragover",e=>{e.preventDefault();item.classList.add("drag-over");});item.addEventListener("dragleave",()=>item.classList.remove("drag-over"));item.addEventListener("drop",e=>{e.preventDefault();item.classList.remove("drag-over");if(storeDragIndex===null||storeDragIndex===index)return;const target=storeDragIndex<index?index-1:index;const [moved]=app.storeProject.slides.splice(storeDragIndex,1);app.storeProject.slides.splice(target,0,moved);app.storeSelected=target;storeDragIndex=null;renderStoreStudio();setStoreDirty("Slide order changed");});list.append(item);});
+      slides.forEach((slide,index)=>{
+        const item=document.createElement("article");item.className="store-slide-card"+(index===app.storeSelected?" active":"");item.draggable=true;item.dataset.index=index;
+        const select=document.createElement("button");select.type="button";select.className="store-slide-select";select.setAttribute("aria-label",`Select slide ${index+1}: ${slide.name}`);
+        const thumb=document.createElement("span");thumb.className="store-slide-thumb";
+        if(slide.screenshot){const image=document.createElement("img");image.src=slide.screenshot;image.alt="";image.loading="lazy";thumb.append(image);}else thumb.textContent=String(index+1).padStart(2,"0");
+        const meta=document.createElement("span");meta.className="store-slide-meta";const title=document.createElement("strong");title.textContent=slide.headline||slide.name;const sub=document.createElement("small");sub.textContent=slide.name;meta.append(title,sub);select.append(thumb,meta);
+        select.addEventListener("click",()=>{app.storeSelected=index;syncStoreInspector();renderStoreStudio();});
+        const actions=document.createElement("span");actions.className="store-slide-actions";
+        const replace=document.createElement("button");replace.type="button";replace.className="button small";replace.textContent="Replace";replace.setAttribute("aria-label",`Replace screenshot for slide ${index+1}`);replace.addEventListener("click",()=>{app.storeReplaceIndex=index;$("store-replace-upload").click();});
+        const remove=document.createElement("button");remove.type="button";remove.className="button small store-slide-delete";remove.textContent="Delete";remove.setAttribute("aria-label",`Delete slide ${index+1}`);remove.addEventListener("click",()=>{if(!confirm(`Delete slide ${index+1} (${slide.name})?`))return;app.storeProject.slides.splice(index,1);app.storeSelected=Math.min(index,Math.max(0,app.storeProject.slides.length-1));setStoreDirty("Slide deleted · save project to keep this change");renderStoreStudio();notify("Screenshot slide deleted.");});
+        actions.append(replace,remove);item.append(select,actions);
+        item.addEventListener("keydown",e=>{if(e.target!==item||!["ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();const next=index+(e.key==="ArrowUp"?-1:1);if(next<0||next>=app.storeProject.slides.length)return;[app.storeProject.slides[index],app.storeProject.slides[next]]=[app.storeProject.slides[next],app.storeProject.slides[index]];app.storeSelected=next;setStoreDirty("Slide order changed");renderStoreStudio();});
+        item.addEventListener("dragstart",e=>{storeDragIndex=index;e.dataTransfer.effectAllowed="move";});
+        item.addEventListener("dragend",()=>{storeDragIndex=null;item.classList.remove("drag-over");});
+        item.addEventListener("dragover",e=>{e.preventDefault();item.classList.add("drag-over");});
+        item.addEventListener("dragleave",()=>item.classList.remove("drag-over"));
+        item.addEventListener("drop",e=>{e.preventDefault();item.classList.remove("drag-over");if(storeDragIndex===null||storeDragIndex===index)return;const target=storeDragIndex<index?index-1:index;const [moved]=app.storeProject.slides.splice(storeDragIndex,1);app.storeProject.slides.splice(target,0,moved);app.storeSelected=target;storeDragIndex=null;renderStoreStudio();setStoreDirty("Slide order changed");});
+        list.append(item);
+      });
     }
     function storeRoundedRect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);return;}ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
     function storeDrawImage(ctx,img,x,y,w,h,fit="cover",zoom=100,offsetX=0,offsetY=0){
@@ -2096,7 +2116,7 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
       if(!tablet){if(kind==="android"){ctx.beginPath();ctx.arc(0,-h*.472,w*.022,0,Math.PI*2);ctx.fillStyle="#080f15";ctx.fill();}else{storeRoundedRect(ctx,-w*.11,-h*.478,w*.22,h*.012,h*.008);ctx.fillStyle="#080f15";ctx.fill();}}else{ctx.beginPath();ctx.arc(0,-h*.485,w*.012,0,Math.PI*2);ctx.fillStyle="#111b22";ctx.fill();}
       ctx.beginPath();ctx.moveTo(-w*.35,h*.485);ctx.lineTo(w*.35,h*.485);ctx.strokeStyle="rgba(255,255,255,.48)";ctx.lineWidth=w*.006;ctx.stroke();ctx.restore();
     }
-    function decodeStoreImage(src){return new Promise((resolve,reject)=>{const img=new Image();let settled=false;const done=(error)=>{if(settled)return;settled=true;if(error)reject(error);else if(img.naturalWidth>0&&img.naturalHeight>0)resolve(img);else reject(new Error("The screenshot loaded without usable image dimensions. Try PNG or JPEG."));};img.onload=()=>done();img.onerror=()=>done(new Error("A screenshot could not be decoded. Try exporting it as PNG or JPEG and uploading again."));img.src=src;if(typeof img.decode==="function")img.decode().then(()=>done()).catch(()=>{if(img.complete&&img.naturalWidth)done();});});}
+    function decodeStoreImage(src){return new Promise((resolve,reject)=>{const img=new Image();let settled=false;const done=(error)=>{if(settled)return;settled=true;if(error)reject(error);else if(img.naturalWidth>0&&img.naturalHeight>0)resolve(img);else reject(new Error("The screenshot loaded without usable image dimensions. Try PNG or JPEG."));};img.onload=()=>done();img.onerror=()=>done(new Error("This browser could not decode the screenshot. Export it as PNG or JPEG and try again."));img.src=src;if(typeof img.decode==="function")img.decode().then(()=>done()).catch(()=>{if(img.complete&&img.naturalWidth)done();});});}
     function drawStoreLaptop(ctx,img,cx,cy,w,angle=0,finish="light",screenFit="cover",zoom=100,offsetX=0,offsetY=0){
       ctx.save();ctx.translate(cx,cy);ctx.rotate(angle*Math.PI/180);const screenH=w*.61,baseH=w*.055,corner=w*.035;
       ctx.shadowColor="rgba(14,29,39,.25)";ctx.shadowBlur=w*.055;ctx.shadowOffsetY=w*.035;
@@ -2136,23 +2156,48 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
       return {canvas:canvasOut,format:fmt,titleOverflow:title.overflow,subtitleOverflow:subtitle.overflow,sourceRatio};
     }
     async function renderStoreStudio(){
-      const token=++storeRenderToken;const project=app.storeProject;const slide=currentStoreSlide();renderStoreSlideList();syncStoreInspector();$("ss-empty").hidden=!!slide;$("ss-canvas").hidden=!slide;
+      const token=++storeRenderToken;const project=app.storeProject;const slide=currentStoreSlide();renderStoreSlideList();syncStoreInspector();$("ss-empty").hidden=!!slide;$("ss-canvas").hidden=!slide;$("ss-preview-fallback").hidden=true;
       if(!project||!slide){$("ss-quality").innerHTML="<strong>Preflight checks</strong><span>Add screenshots to review your set.</span>";return;}
       $("ss-quality").innerHTML="<strong>Preparing preview…</strong><span>Rendering the selected screenshot and device frame.</span>";
-      try{const {canvas:art,format,titleOverflow,subtitleOverflow,sourceRatio}=await renderStoreArtwork(slide,project.format||$("ss-format").value,Math.min(1,700/Math.max((storeFormats[project.format]||storeFormats["play-phone"]).width,(storeFormats[project.format]||storeFormats["play-phone"]).height)));if(token!==storeRenderToken)return;const preview=$("ss-canvas");preview.width=art.width;preview.height=art.height;preview.getContext("2d").drawImage(art,0,0);preview.dataset.outputWidth=format.width;preview.dataset.outputHeight=format.height;
+      try{const {canvas:art,format,titleOverflow,subtitleOverflow,sourceRatio}=await renderStoreArtwork(slide,project.format||$("ss-format").value,Math.min(1,700/Math.max((storeFormats[project.format]||storeFormats["play-phone"]).width,(storeFormats[project.format]||storeFormats["play-phone"]).height)));if(token!==storeRenderToken)return;const preview=$("ss-canvas");preview.width=art.width;preview.height=art.height;const previewContext=preview.getContext("2d");if(!previewContext)throw new Error("Your browser could not create the screenshot preview canvas.");previewContext.clearRect(0,0,preview.width,preview.height);previewContext.drawImage(art,0,0);preview.hidden=false;$("ss-preview-fallback").hidden=true;preview.dataset.outputWidth=format.width;preview.dataset.outputHeight=format.height;
         const warnings=[];const theme=storeThemes[project.theme]||storeThemes.clean;if(!slide.screenshot)warnings.push("Missing app screenshot");if(slide.layout==="duo"&&!slide.secondaryScreenshot)warnings.push("Duo layout needs a second device screenshot.");if(project.format==="feature"&&sourceRatio&&Math.abs(sourceRatio-1024/500)>.35)warnings.push("Feature graphic input should be wide 1024 × 500 artwork; portrait phone screens will appear narrow.");if(sourceRatio&&project.format!=="feature"&&["iphone","android","tablet","laptop"].includes(slide.device)&&Math.abs(sourceRatio-(slide.device==="tablet"?.78:slide.device==="laptop"?1.6:.5))>.18)warnings.push("Screen crop may hide important UI; replace or adjust the source screenshot.");if(!slide.headline.trim())warnings.push("Missing headline");if(project.format==="feature"&&(String(slide.headline||"").trim()||String(slide.subtitle||"").trim()||String(slide.callout||"").trim()))warnings.push("Google Play guidance recommends feature graphics without added text or duplicated app-icon branding.");if(slide.headline.length>48||slide.subtitle.length>82||(slide.callout||"").length>36)warnings.push("Copy may be too dense at store-thumbnail size");if(titleOverflow||subtitleOverflow)warnings.push("Text may overflow its text area");if(contrastRatio(theme.ink,slide.background)<4.5)warnings.push("Headline contrast may be too low");if(contrastRatio(slide.accent,slide.background)<3)warnings.push("Accent contrast is low against the background");if(slide.titleOffset < -3)warnings.push("Headline is close to the top safe area");if(slide.background!==theme.bg||slide.accent!==theme.accent)warnings.push("This slide differs from the shared theme colors");if(project.slides.length<storeSlideMinimum(project.format))warnings.push(`This store format recommends at least ${storeSlideMinimum(project.format)} screenshot${storeSlideMinimum(project.format)>1?"s":""}.`);if(project.slides.length>storeSlideLimit(project.format))warnings.push(`This format supports up to ${storeSlideLimit(project.format)} slides; remove extra slides before exporting.`);const safe=format.safeArea||{top:.06,right:.06,bottom:.06,left:.06};const safeNote=project.format==="feature"?"Feature graphic focal safe zone: approximately 15% top, 20% bottom and 10% sides; keep key artwork centered.":`Composition guide: keep key copy inside top ${(safe.top*100).toFixed(0)}%, bottom ${(safe.bottom*100).toFixed(0)}% and side ${(safe.left*100).toFixed(0)}% margins.`;if(warnings.length)$("ss-quality").innerHTML="<strong>Review this slide</strong>"+warnings.map(w=>`<span>• ${escapeHTML(w)}</span>`).join("")+`<span>${safeNote}</span>`;else $("ss-quality").innerHTML=`<strong>Looks good at a glance</strong><span>${safeNote} Review device-screen cropping and verify current store requirements.</span>`;
         $("ss-format-note").textContent=`${format.platform} · ${format.category} · ${format.width} × ${format.height} px · ${format.orientation} · ${format.note}`;$("ss-preview-label").textContent=slide.name; $("ss-secondary-remove").disabled=!slide.secondaryScreenshot;
-      }catch(error){$("ss-quality").innerHTML=`<strong>Preview error</strong><span>${escapeHTML(error.message)}</span>`;}
+      }catch(error){if(token!==storeRenderToken)return;const fallback=$("ss-preview-fallback");if(slide?.screenshot){fallback.src=slide.screenshot;fallback.hidden=false;$("ss-canvas").hidden=true;}$("ss-quality").innerHTML=`<strong>Preview fallback shown</strong><span>${escapeHTML(error.message||"The designed preview could not be rendered")}</span><span>Your uploaded source image is still visible. Try a PNG or JPEG export if the device frame cannot be rendered.</span>`;console.warn("Store Studio preview render failed:",error);}
     }
     function contrastRatio(hexA,hexB){const lum=hex=>{const rgb=hex.match(/[a-f\d]{2}/gi)?.map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)||[0,0,0];return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};const a=lum(hexA),b=lum(hexB);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);}
     function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
     function storeProjectImageBytes(project){return (project?.slides||[]).reduce((sum,slide)=>sum+((slide.screenshot?.length||0)+(slide.secondaryScreenshot?.length||0))*.75,0);}
-    function readStoreImage(file){return new Promise((resolve,reject)=>{if(!file)return reject(new Error("Choose an image file first."));const validType=["image/png","image/jpeg","image/webp"].includes(file.type);const ext=(file.name||"").match(/\.(png|jpe?g|webp)$/i)?.[1]?.toLowerCase();if(!validType&&!ext)return reject(new Error("Choose a PNG, JPEG or WebP app screenshot."));if(file.size>15*1024*1024)return reject(new Error("Each screenshot must be 15 MB or smaller."));const mime=validType?file.type:(ext==="png"?"image/png":ext==="webp"?"image/webp":"image/jpeg");const normalized=file.type===mime?file:new Blob([file],{type:mime});const reader=new FileReader();reader.onload=async()=>{try{const data=String(reader.result||"");if(!data.startsWith("data:image/"))throw new Error("The selected file is not a readable image.");const img=await decodeStoreImage(data);if(!img.naturalWidth||!img.naturalHeight)throw new Error("The selected image has no usable dimensions.");resolve(data);}catch(error){reject(error);}};reader.onerror=()=>reject(new Error("The selected screenshot could not be read. Try a smaller PNG or JPEG file."));reader.onabort=()=>reject(new Error("Screenshot import was cancelled."));reader.readAsDataURL(normalized);});}
+    function readStoreImage(file){return new Promise((resolve,reject)=>{
+      if(!file)return reject(new Error("Choose an image file first."));
+      const ext=(file.name||"").match(/\.(png|jpe?g|webp|avif)$/i)?.[1]?.toLowerCase();
+      const mimeMap={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",avif:"image/avif"};
+      const mime=["image/png","image/jpeg","image/webp","image/avif"].includes(file.type)?file.type:mimeMap[ext];
+      if(!mime)return reject(new Error("Choose a PNG, JPEG, WebP or browser-supported AVIF app screenshot."));
+      if(file.size<=0)return reject(new Error("This image file is empty."));
+      if(file.size>15*1024*1024)return reject(new Error("Each screenshot must be 15 MB or smaller."));
+      const normalized=file.type===mime?file:new Blob([file],{type:mime});
+      const reader=new FileReader();
+      reader.onload=async()=>{
+        try{
+          const data=String(reader.result||"");
+          if(!data.startsWith("data:image/"))throw new Error("The selected file is not a readable image.");
+          const img=await decodeStoreImage(data);
+          if(!img.naturalWidth||!img.naturalHeight)throw new Error("The selected image has no usable dimensions.");
+          if(img.naturalWidth>12000||img.naturalHeight>12000)throw new Error("This image is too large in pixel dimensions. Resize it below 12,000 px per side and try again.");
+          resolve(data);
+        }catch(error){reject(error);}
+      };
+      reader.onerror=()=>reject(new Error("The selected screenshot could not be read. Try exporting it as PNG or JPEG and upload it again."));
+      reader.onabort=()=>reject(new Error("Screenshot import was cancelled."));
+      reader.readAsDataURL(normalized);
+    });}
     async function addStoreFiles(files){
+      if(app.storeImportBusy)return notify("Screenshot import is already in progress. Please wait.");
+      app.storeImportBusy=true;
       if(!app.storeProject)startStoreProject();
       const limit=storeSlideLimit(app.storeProject.format),remaining=limit-app.storeProject.slides.length;
-      if(remaining<=0)return notify(`This ${storeFormats[app.storeProject.format].platform} set supports up to ${limit} slides for this preset.`);
-      const list=[...files].slice(0,remaining);if(!list.length)return;
+      if(remaining<=0){app.storeImportBusy=false;return notify(`This ${storeFormats[app.storeProject.format].platform} set supports up to ${limit} slides for this preset.`);}
+      const selected=[...files];const list=selected.slice(0,remaining);if(!list.length){app.storeImportBusy=false;return;}if(selected.length>remaining)notify(`Only ${remaining} more slide${remaining===1?"":"s"} fit this preset; the remaining files were skipped.`);
       const trigger=$("store-upload-trigger"),addButton=$("ss-add");if(trigger)trigger.disabled=true;if(addButton)addButton.disabled=true;
       $("ss-save-status").textContent=`Importing ${list.length} screenshot${list.length===1?"":"s"}…`;
       let totalBytes=storeProjectImageBytes(app.storeProject),added=0,failed=[];
@@ -2161,7 +2206,7 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
           try{
             if(file.size>15*1024*1024)throw new Error("Each source screenshot must be 15 MB or smaller.");
             if(totalBytes+file.size>30*1024*1024)throw new Error("This project reached the 30 MB local screenshot limit. Export the set or use smaller images.");
-            const data=await readStoreImage(file);totalBytes+=file.size;
+            const data=await readStoreImage(file);const encodedBytes=Math.ceil(data.length*.75);if(totalBytes+encodedBytes>30*1024*1024)throw new Error("This project reached the 30 MB local screenshot limit. Export the set or use smaller images.");totalBytes+=encodedBytes;
             const theme=storeThemes[app.storeProject.theme]||storeThemes.clean;
             app.storeProject.slides.push(makeStoreSlide({name:file.name.replace(/\.[^.]+$/,""),screenshot:data,background:theme.bg,accent:theme.accent,device:app.storeProject.device,finish:app.storeProject.finish,layout:storeTemplateDefaults[app.storeProject.template].layout}));
             added++;
@@ -2169,7 +2214,7 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
         }
         app.storeSelected=Math.max(0,app.storeProject.slides.length-1);setStoreDirty(added?`${added} screenshot${added===1?"":"s"} imported · save project to keep your changes`:"No screenshots imported");await renderStoreStudio();
         if(failed.length)notify(`${added} imported. ${failed.slice(0,2).join(" · ")}${failed.length>2?` · and ${failed.length-2} more failed`:""}`);else if(added)notify(`${added} screenshot${added===1?"":"s"} imported and displayed.`);
-      }finally{if(trigger)trigger.disabled=false;if(addButton)addButton.disabled=false;}
+      }finally{if(trigger)trigger.disabled=false;if(addButton)addButton.disabled=false;app.storeImportBusy=false;}
     }
     async function saveStoreStudioProject(){if(!app.storeProject)return notify("Create a Store Studio project first.");app.storeProject.name=$("ss-project-name").value.trim().slice(0,80)||"Store screenshot set";const button=$("project-save"),label=button?.querySelector("span");if(button)button.disabled=true;if(label)label.textContent="Saving…";$("ss-save-status").textContent="Saving privately on this device…";try{app.storeProject.savedAt=new Date().toISOString();app.storeProject.name=app.storeProject.name||"Store screenshot set";await databaseAction("readwrite",store=>store.put(app.storeProject,"store-studio-v17"));app.storeDirty=false;$("ss-save-status").textContent=`Saved on this device · ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;notify("Store Studio project saved privately on this device.");}catch(error){$("ss-save-status").textContent="Save failed · export your images before leaving";notify(error.message||"Store project could not be saved.");}finally{if(button)button.disabled=false;if(label)label.textContent="Save Project";}}
     async function encodeStoreBlob(canvasOut,type){if(type==="image/png")return encodeOpaquePNG(canvasOut);return new Promise((resolve,reject)=>canvasOut.toBlob(blob=>blob?resolve(blob):reject(new Error(`This browser could not encode ${type}.`)),type,.94));}
@@ -2188,7 +2233,17 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
     }
     $("store-create").addEventListener("click",()=>{if(app.storeDirty&&!confirm("Start a new screenshot set and discard unsaved changes?"))return;app.storeProject=null;app.storeDirty=false;startStoreProject();});
     $("store-upload-trigger").addEventListener("click",()=>$("store-upload").click());$("ss-add").addEventListener("click",()=>$("store-upload").click());
-    $("store-upload").addEventListener("change",async e=>{await addStoreFiles(e.target.files);e.target.value="";});
+    $("store-upload").addEventListener("change",async e=>{try{await addStoreFiles(e.target.files);}catch(error){notify(error.message||"Screenshots could not be imported.");}finally{e.target.value="";}});
+    $("store-replace-upload").addEventListener("change",async e=>{
+      const file=e.target.files?.[0],index=app.storeReplaceIndex;e.target.value="";app.storeReplaceIndex=null;
+      if(!file||!app.storeProject||!Number.isInteger(index)||!app.storeProject.slides[index])return;
+      const slide=app.storeProject.slides[index];$("ss-save-status").textContent="Validating replacement screenshot…";
+      try{const data=await readStoreImage(file);const oldBytes=(slide.screenshot?.length||0)*.75;const newBytes=data.length*.75;
+        if(storeProjectImageBytes(app.storeProject)-oldBytes+newBytes>30*1024*1024)throw new Error("Replacement would exceed the 30 MB project image limit. Choose a smaller image.");
+        slide.screenshot=data;slide.name=file.name.replace(/\.[^.]+$/,"")||slide.name;slide.screenZoom=100;slide.screenX=0;slide.screenY=0;slide.screenFit="cover";
+        app.storeSelected=index;setStoreDirty("Screenshot replaced · save project to keep this change");await renderStoreStudio();notify("Screenshot replaced successfully.");
+      }catch(error){$("ss-save-status").textContent="Replacement failed · original screenshot retained";notify(error.message||"Could not replace this screenshot.");}
+    });
     function updateStoreExportOptions(){const fmt=storeFormats[$("ss-format").value]||storeFormats["play-phone"];const select=$("ss-export-format");[...select.options].forEach(option=>{option.disabled=!fmt.exportTypes.includes(option.value);});if(!fmt.exportTypes.includes(select.value))select.value=fmt.exportTypes[0];}
     $("ss-project-name").addEventListener("input",()=>{if(app.storeProject){app.storeProject.name=$("ss-project-name").value.slice(0,80);setStoreDirty("Project name changed");}});
     $("ss-format").addEventListener("change",()=>{if(!app.storeProject)return;app.storeProject.format=$("ss-format").value;updateStoreExportOptions();setStoreDirty("Store format changed");renderStoreStudio();});
@@ -2688,66 +2743,51 @@ async function databaseAction(mode, callback) {
         notify(error.message);
       }
     };
-try {
-      const brand = JSON.parse(localStorage.getItem("edsizer-brand-v2"));
-
-      if (brand) {
-        app.brand = {
-          name: String(brand.name || "My product").slice(0, 100),
-          primary: validateColor(brand.primary, "#006a60"),
-          secondary: validateColor(brand.secondary, "#d9f2e7")
-        };
-      }
-    } catch {
-      // Storage may be unavailable in private or restricted browsers.
+const BRAND_KITS_KEY = "edsizer-brand-kits-v1";
+    const DEFAULT_BRAND = { name: "My product", primary: "#6759e8", secondary: "#eaf3ff" };
+    let brandKits = [];
+    let activeBrandKitId = "";
+    const makeBrandId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : `brand-${Date.now()}-${Math.random().toString(36).slice(2,8)}`);
+    function normalizeBrandKit(item) {
+      return { id: String(item?.id || makeBrandId()).slice(0,80), name: String(item?.name || "My product").slice(0,100), primary: validateColor(item?.primary,"#6759e8"), secondary: validateColor(item?.secondary,"#eaf3ff") };
     }
-
-    $("brand-name").value = app.brand.name;
-    $("brand-primary").value = app.brand.primary;
-    $("brand-secondary").value = app.brand.secondary;
-
+    function persistBrandKits() {
+      try { localStorage.setItem(BRAND_KITS_KEY, JSON.stringify({ version:1, activeId:activeBrandKitId, kits:brandKits })); return true; }
+      catch { notify("Brand kits could not be saved. Browser storage may be full or unavailable."); return false; }
+    }
+    function currentBrandKit() { return brandKits.find(item => item.id === activeBrandKitId) || brandKits[0] || normalizeBrandKit(DEFAULT_BRAND); }
+    function syncBrandFields() {
+      const kit = currentBrandKit(); app.brand = { name:kit.name, primary:kit.primary, secondary:kit.secondary };
+      $("brand-name").value=kit.name; $("brand-primary").value=kit.primary; $("brand-secondary").value=kit.secondary;
+      $("brand-kit-select").value=kit.id; $("delete-brand-kit").disabled=brandKits.length<=1;
+    }
+    function renderBrandKitOptions() {
+      const select=$("brand-kit-select"); select.replaceChildren();
+      brandKits.forEach(kit=>{const option=document.createElement("option");option.value=kit.id;option.textContent=kit.name;select.append(option);});
+      syncBrandFields();
+    }
     function readBrand() {
-      app.brand = {
-        name: $("brand-name").value,
-        primary: $("brand-primary").value,
-        secondary: $("brand-secondary").value
-      };
+      const kit=currentBrandKit(); kit.name=$("brand-name").value.trim().slice(0,100)||"Untitled brand";
+      kit.primary=validateColor($("brand-primary").value,"#6759e8"); kit.secondary=validateColor($("brand-secondary").value,"#eaf3ff");
+      app.brand={name:kit.name,primary:kit.primary,secondary:kit.secondary};
     }
-
-    $("save-brand").onclick = () => {
-      readBrand();
-
-      try {
-        localStorage.setItem("edsizer-brand-v2", JSON.stringify(app.brand));
-        notify("Brand Kit saved in this browser.");
-      } catch {
-        notify("Brand settings could not be persisted in this browser.");
+    try {
+      const savedKits=JSON.parse(localStorage.getItem(BRAND_KITS_KEY)||"null");
+      if(savedKits&&Array.isArray(savedKits.kits)&&savedKits.kits.length){brandKits=savedKits.kits.slice(0,20).map(normalizeBrandKit);activeBrandKitId=brandKits.some(k=>k.id===savedKits.activeId)?savedKits.activeId:brandKits[0].id;}
+      else {
+        // One-time, non-destructive migration from the V22 single-brand key.
+        let legacy=null; try{legacy=JSON.parse(localStorage.getItem("edsizer-brand-v2")||"null");}catch{}
+        const first=normalizeBrandKit(legacy||DEFAULT_BRAND); brandKits=[first]; activeBrandKitId=first.id; persistBrandKits();
       }
-    };
-
-    $("apply-brand").onclick = () => {
-      readBrand();
-      $("store-background").value = app.brand.secondary;
-      $("store-text-color").value = app.brand.primary;
-      $("icon-background").value = app.brand.primary;
-      scheduleRender();
-      notify("Brand colors applied to store, icon and duotone output.");
-    };
-     /* ==========================================================
-       12. ACCESSIBILITY, PRIVACY & INITIALIZATION
-       ========================================================== */
-
-    $("close-dialog").onclick = () => $("dialog").close();
-    const brandHome = $("brand-home");
-    brandHome?.addEventListener("click", async () => {
-      if (app.workspace === "editor" && app.source && editorDirty) {
-        clearTimeout(autosaveTimer);
-        await runAutosave();
-        if (editorDirty) { notify("Could not finish saving. Your editor remains open; try Save Project again."); return; }
-      }
-      switchWorkspace("home");
-      window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    });
+    } catch { const first=normalizeBrandKit(DEFAULT_BRAND); brandKits=[first]; activeBrandKitId=first.id; }
+    renderBrandKitOptions();
+    $("brand-kit-select").addEventListener("change",()=>{readBrand();activeBrandKitId=$("brand-kit-select").value;persistBrandKits();renderBrandKitOptions();});
+    $("new-brand-kit").addEventListener("click",()=>{if(brandKits.length>=20)return notify("You can save up to 20 brand kits in this browser.");readBrand();const kit=normalizeBrandKit({name:`Brand ${brandKits.length+1}`,primary:"#6759e8",secondary:"#eaf3ff"});brandKits.push(kit);activeBrandKitId=kit.id;persistBrandKits();renderBrandKitOptions();notify("New brand kit created.");});
+    $("duplicate-brand-kit").addEventListener("click",()=>{if(brandKits.length>=20)return notify("You can save up to 20 brand kits in this browser.");readBrand();const source=currentBrandKit();const copy=normalizeBrandKit({...source,id:makeBrandId(),name:`${source.name} copy`});brandKits.push(copy);activeBrandKitId=copy.id;persistBrandKits();renderBrandKitOptions();notify("Brand kit duplicated.");});
+    $("delete-brand-kit").addEventListener("click",()=>{if(brandKits.length<=1)return notify("Keep at least one brand kit.");const kit=currentBrandKit();if(!confirm(`Delete the “${kit.name}” brand kit from this browser?`))return;brandKits=brandKits.filter(item=>item.id!==kit.id);activeBrandKitId=brandKits[0].id;persistBrandKits();renderBrandKitOptions();notify("Brand kit deleted.");});
+    $("save-brand").addEventListener("click",()=>{readBrand();if(persistBrandKits())notify("Brand kit saved in this browser.");renderBrandKitOptions();});
+    $("apply-brand").addEventListener("click",()=>{readBrand();persistBrandKits();$("store-background").value=app.brand.secondary;$("store-text-color").value=app.brand.primary;$("icon-background").value=app.brand.primary;scheduleRender();notify("Brand colors applied to supported store and icon outputs.");});
+    $("export-brand-guidelines").addEventListener("click",()=>{readBrand();persistBrandKits();const kit=currentBrandKit();const lines=[`${kit.name} — Brand Guidelines`,"",`Primary color: ${kit.primary}`,`Secondary color: ${kit.secondary}`,"",`Generated by Edsizer · ${new Date().toLocaleDateString()}`,"Stored locally in your browser; this export contains only the selected brand kit."];const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`${safeName(kit.name)}-brand-guidelines.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 
     // Share the web app using the native share sheet when available.
     const shareButton = $("share-app");

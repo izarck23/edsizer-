@@ -1,4 +1,4 @@
-# Edsizer V22.0 — Hostinger Apache hardening and static asset caching.
+# Edsizer V23.3 — Apache hardening and static asset caching.
 # HSTS assumes this domain and its subdomains are permanently HTTPS-only.
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
