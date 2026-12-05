@@ -1,0 +1,54 @@
+ .htaccess                              |   2 [32m+[m[31m-[m
+ CHANGELOG-V12.md                       |  34 [31m--[m
+ CHANGELOG-V13.md                       |  23 [31m--[m
+ CHANGELOG-V14.md                       |  14 [31m-[m
+ CHANGELOG-V15.md                       |  12 [31m-[m
+ CHANGELOG-V16.md                       |  12 [31m-[m
+ CHANGELOG-V17.md                       |  22 [31m--[m
+ CHANGELOG-V18.md                       |  33 [31m--[m
+ CHANGELOG-V19.md                       |  12 [31m-[m
+ CHANGELOG-V20.md                       |  20 [31m--[m
+ CHANGELOG-V21.1.md                     |   8 [31m-[m
+ CHANGELOG-V21.2.md                     |   8 [31m-[m
+ CHANGELOG-V21.md                       |  11 [31m-[m
+ CHANGELOG-V22.0.md                     |  23 [31m--[m
+ CHANGELOG-V22.2.md                     |  11 [31m-[m
+ CHANGELOG-V23.2.md                     |  18 [32m++[m
+ CHANGELOG-V23.3.md                     |  27 [32m++[m
+ CHANGELOG-V23.4-RC.md                  |  13 [32m+[m
+ COMPETITOR-RESEARCH.md                 |  54 [31m----[m
+ DESIGN-REVIEW-V6.md                    |  32 [31m--[m
+ FINAL-AUDIT-V23.3.md                   |  34 [32m++[m
+ HOSTINGER-DEPLOYMENT.md                |  34 [31m--[m
+ IMAGE-SOURCES-V23.1.md                 |  33 [32m++[m
+ IMAGE-SOURCES-V23.3.md                 |   9 [32m+[m
+ KENYA-HOSTING-DEPLOYMENT.md            |  64 [32m++++[m
+ NOTICE-PLATFORM-MARKS.md               |  15 [32m+[m
+ PROJECT-AUDIT-V22.0.md                 |  27 [31m--[m
+ PROJECT-AUDIT.md                       | 127 [31m--------[m
+ README (1).md                          | 195 [31m-----------[m
+ README.md                              |  60 [32m++[m[31m--[m
+ TESTING-CHECKLIST-V14.md               |  47 [31m---[m
+ V22.0-AUDIT-RESULTS.md                 |  29 [31m--[m
+ V23.3-QA-REPORT.md                     |  48 [32m+++[m
+ V23.4-INITIAL-TECHNICAL-AUDIT.md       |  60 [32m++++[m
+ V23.4-RELEASE-CANDIDATE-REPORT.md      |  37 [32m+++[m
+ assets/css/polish.css                  | 214 [32m++++++++++[m[31m---[m
+ assets/css/responsive.css              |   3 [32m+[m[31m-[m
+ assets/css/store-studio.css            |  38 [32m++[m[31m-[m
+ assets/css/style.css                   |  36 [32m+[m[31m--[m
+ assets/icons/apkpure-lockup.svg        |   1 [32m+[m
+ assets/icons/app-store-lockup.svg      |   1 [32m+[m
+ assets/icons/google-play-lockup.svg    |   1 [32m+[m
+ assets/images/edsizer-home-hero.webp   | Bin [31m59210[m -> [32m0[m bytes
+ .../edsizer-template-showcase.webp     | Bin [31m0[m -> [32m64546[m bytes
+ .../edsizer-workspace-v23-3.webp       | Bin [31m0[m -> [32m113056[m bytes
+ assets/js/app.js                       | 178 [32m++++++[m[31m----[m
+ assets/js/iconpark.js                  |  10 [32m+[m[31m-[m
+ assets/js/pwa.js                       |  25 [32m+[m[31m-[m
+ index.html                             | 105 [32m++++[m[31m--[m
+ readme.md                              |  60 [32m++[m[31m--[m
+ robots.txt                             |   4 [32m+[m[31m-[m
+ sw.js                                  |  13 [32m+[m[31m-[m
+ tests/verify_source.py                 | 119 [32m+++[m[31m----[m
+ 53 files changed, 917 insertions(+), 1099 deletions(-)
