@@ -1,6 +1,6 @@
 /* Edsizer Current service worker — lean versioned shell cache and safe upgrades. */
 "use strict";
-const CACHE_VERSION = "edsizer-shell-v23-5";
+const CACHE_VERSION = "edsizer-shell-v23-5-1";
 const APP_SHELL = [
   "./index.html", "./manifest.json",
   "./assets/css/style.css?v=23.5", "./assets/css/responsive.css?v=23.5", "./assets/css/polish.css?v=23.5",

@@ -598,25 +598,59 @@
   </section>
 </section>
 
-<section id="premium-page" class="page premium-page" hidden aria-labelledby="premium-heading">
-  <div class="premium-hero">
-    <div><p class="label eyebrow">EDSIZER PREMIUM STUDIO</p><h2 id="premium-heading">More creative power. No payment required.</h2><p>Explore the advanced creative tools already included in Edsizer. All listed capabilities are included at no charge in this version; no subscription or timed trial is active.</p></div>
-    <div class="premium-free-note"><span class="premium-free-mark">✓</span><strong>Free during the current release</strong><span>No subscription, payment or account required.</span></div>
+<section id="premium-page" class="page premium-page premium-pricing-page" hidden aria-labelledby="premium-heading">
+  <header class="pricing-intro">
+    <p class="label eyebrow">ED SIZER PLANS</p>
+    <h2 id="premium-heading">Plans for every creative workflow</h2>
+    <p>Start with the essentials or use the full creative toolkit. Both plans are free in the current release—no payment, account or trial required.</p>
+    <div class="pricing-currently-free" role="status"><span aria-hidden="true">✓</span> All Basic and Premium capabilities are unlocked for $0</div>
+  </header>
+
+  <div class="pricing-plan-grid" aria-label="Edsizer plan comparison">
+    <article class="pricing-plan pricing-plan-basic">
+      <div class="pricing-plan-symbol" aria-hidden="true">✦</div>
+      <span class="pricing-plan-kicker">BASIC</span>
+      <h3>Starter</h3>
+      <p class="pricing-plan-summary">Everyday design essentials for creating, editing and exporting artwork.</p>
+      <div class="pricing-price"><strong>$0</strong><span>/ month</span></div>
+      <p class="pricing-free-caption">Free in this release · no card required</p>
+      <button class="button" type="button" data-go="editor">Start creating</button>
+      <hr>
+      <h4>Included features</h4>
+      <ul class="pricing-feature-list">
+        <li>Image editing, crop, resize and adjustments</li>
+        <li>34 editable templates and replaceable photo layers</li>
+        <li>Local projects and reusable brand colors</li>
+        <li>Supported PNG, JPEG and WebP exports</li>
+        <li>Core icon and artwork workflows</li>
+        <li>Private, browser-based processing for supported tasks</li>
+      </ul>
+    </article>
+
+    <article class="pricing-plan pricing-plan-premium" aria-label="Premium plan, currently free">
+      <div class="pricing-plan-featured-label">FULL TOOLKIT · UNLOCKED</div>
+      <div class="pricing-plan-symbol" aria-hidden="true">✧</div>
+      <span class="pricing-plan-kicker">PREMIUM</span>
+      <h3>Creator</h3>
+      <p class="pricing-plan-summary">Expanded workflows for app listings, batch jobs and production-ready asset sets.</p>
+      <div class="pricing-price"><strong>$0</strong><span>/ month</span></div>
+      <p class="pricing-free-caption">Premium features currently free · no subscription activated</p>
+      <button class="button pricing-plan-cta" type="button" data-go="store">Explore Premium tools</button>
+      <hr>
+      <h4>Everything in Basic, plus</h4>
+      <ul class="pricing-feature-list">
+        <li>Store Studio: multi-screen listing compositions and device frames</li>
+        <li>Listing preview: review each screen in the composed set</li>
+        <li>Batch Studio: process supported image sets and package results</li>
+        <li>Icon Studio: prepare multi-size icon assets</li>
+        <li>Brand Kit: save and reuse multiple local brand presets</li>
+        <li>Project, screenshot and icon ZIP packaging where supported</li>
+        <li>Advanced editor tools and supported export workflows</li>
+      </ul>
+      <p class="pricing-plan-note">No feature is currently paywalled. Availability of specific formats depends on browser support and the selected workflow.</p>
+    </article>
   </div>
-  <div class="premium-access-grid" aria-label="Current Edsizer access levels">
-    <article class="premium-access-card"><span class="premium-access-kicker">BASIC</span><h3>Everyday creative tools</h3><p>Core editing, templates, icon creation, local projects and supported exports remain available without payment.</p><span class="premium-access-label">FREE</span></article>
-    <article class="premium-access-card premium-access-card-featured"><span class="premium-access-kicker">PREMIUM</span><h3>Expanded creative workflows</h3><p>Advanced workspace tools are included at no charge in this build. There is no paid plan or timed trial currently active.</p><span class="premium-access-label">INCLUDED · $0</span></article>
-  </div>
-  <div class="premium-section-heading"><div><p class="label">INCLUDED CAPABILITIES</p><h2>Choose a creative workspace</h2></div><span class="premium-access-label">ACCESS INCLUDED</span></div>
-  <div class="premium-grid">
-    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">▣</span><span class="premium-status">Included free</span></div><h3>Store Studio</h3><p>Create multi-slide app listing artwork, customize layouts and device frames, reorder slides, and export individual images or a packaged screenshot set.</p><button class="button primary" type="button" data-go="store">Open Store Studio</button></article>
-    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">◫</span><span class="premium-status">Included free</span></div><h3>Batch Studio</h3><p>Process up to 20 images in one run. Resize, fit, convert to PNG, JPEG or WebP, add a text watermark and download a ZIP package.</p><button class="button primary" type="button" data-go="batch">Open Batch Studio</button></article>
-    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">▦</span><span class="premium-status">Included free</span></div><img class="premium-card-preview" src="assets/previews/templates.webp" alt="Preview of Edsizer editable template designs" loading="lazy" width="640" height="360"><h3>Editable Templates</h3><p>Start from 34 built-in designs. Replace text and photos, then customize editable layers in the image editor.</p><button class="button primary" type="button" data-go="templates">Browse templates</button></article>
-    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">◇</span><span class="premium-status">Included free</span></div><h3>Icon Studio</h3><p>Prepare app icons at common platform sizes, customize backgrounds and padding, and package a multi-size icon set.</p><button class="button primary" type="button" data-go="icons">Open Icon Studio</button></article>
-    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">◈</span><span class="premium-status">Included free</span></div><img class="premium-card-preview" src="assets/previews/projects.webp" alt="Preview of Edsizer local projects workspace" loading="lazy" width="640" height="360"><h3>Brand Studio</h3><p>Save multiple local brand kits, reuse their colors and export a basic text brand-guidelines file.</p><button class="button primary" type="button" data-go="projects">Open Brand Kit</button></article>
-    <article class="premium-card"><div class="premium-card-top"><span class="premium-card-icon">⇧</span><span class="premium-status">Included free</span></div><img class="premium-card-preview" src="assets/previews/editor.webp" alt="Preview of Edsizer image editing workspace" loading="lazy" width="640" height="360"><h3>Export Tools</h3><p>Export artwork in supported image formats and use existing project, icon and screenshot ZIP packaging workflows.</p><button class="button primary" type="button" data-go="editor">Explore editor exports</button></article>
-  </div>
-  <p class="premium-footnote">Export formats and limits depend on the selected workspace and browser support. Your files are processed locally in this browser.</p>
+  <p class="premium-footnote">Edsizer does not currently charge for these capabilities. This page describes the features available in this build, not an active billing or subscription offer.</p>
 </section>
 
 <section id="templates-page" class="page hub-page" hidden>
