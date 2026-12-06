@@ -18,7 +18,7 @@
 1. Extract the complete ZIP into one project folder. Do not open `index.html` from inside the ZIP viewer.
 2. Open the extracted folder in Acode. Keep `index.html`, `assets/`, `manifest.json` and `sw.js` together.
 3. Start Acode's local preview/server and open the project root (the folder containing `index.html`).
-4. If a previous blank screen persists, close the old preview tab, clear that site's cached data for the local preview origin, then reopen the project. V23.3 uses a new service-worker cache version.
+4. If a previous blank screen persists, close the old preview tab, clear that site's cached data for the local preview origin, then reopen the project. the current service-worker release uses a versioned shell cache and removes older Edsizer cache namespaces during activation.
 5. `file://` can display the static interface in supported WebViews, but service-worker installation and offline/PWA behaviour require localhost or HTTPS.
 
 If the app still fails to start, use the browser console and the visible startup error panel to identify the first script/resource error.
@@ -37,22 +37,16 @@ The Icon Packs workspace loads the open-source IconPark library from `esm.sh` on
 
 The static-site deployment guide is [KENYA-HOSTING-DEPLOYMENT.md](KENYA-HOSTING-DEPLOYMENT.md). It is prepared for Truehost Kenya cPanel hosting. Update canonical URLs, Open Graph URLs, JSON-LD, `robots.txt` and `sitemap.xml` after the final domain is selected.
 
-## V23.3 stability and experience upgrade
+## Current release
 
-- Removed `upgrade-insecure-requests` from the document-level CSP so Acode's local HTTP preview is not forced to HTTPS; retained production HTTPS hardening in host configuration.
-- Rebuilt the intro as a light, image-led Edsizer welcome screen with a short animated headline, no app icon and three genuine product workspace previews.
-- Replaced the home hero image with a generated creative-workspace scene optimized as local WebP.
-- Added an Icon Packs shortcut to the home dashboard and expanded the IconPark catalog with additional development, education, device, accessibility, communication, weather and utility icon candidates. The library still loads its official package on demand and only displays exports actually available in that package.
-- Improved Store Studio import support for browser-decodable AVIF, better error messaging and an original-image fallback when the canvas preview renderer fails.
-- Added locally bundled platform lockup illustrations and linked Google Play, Apple App Store and APKPure cards to official information pages. APKPure is linked to its official website; no unverified submission workflow is claimed.
-- Removed obsolete historical changelogs and unused duplicate/legacy visual assets while retaining current legal, licence, deployment and research references.
-- Updated the service-worker cache to `edsizer-shell-v23-3`.
+The static application is served over HTTPS. Image editing and supported exports run in the browser; no Edsizer upload backend is configured. The service worker maintains a versioned shell cache and purges older Edsizer-managed caches on activation.
 
-## Testing status
 
-See `FINAL-AUDIT-V23.3.md` and `V23.3-QA-REPORT.md` for the source audit and release gates. Image provenance is recorded in `IMAGE-SOURCES-V23.3.md`.
+## Release validation
 
-The included source verifier, JavaScript syntax checks, HTML/ID checks, local asset checks, SVG parsing, image decoding, CSS balance and service-worker precache checks are run before release packaging. Automated static checks do not replace a live Acode/Android browser test, accessibility review, external penetration test or a live hosting/SSL verification. Do not describe this build as vulnerability-free until those checks are completed.
+See [V23.5 Release Audit](V23.5-RELEASE-AUDIT.md) for the current verification results and outstanding deployment gates. Search intent, competitor UX and affiliate research are in [Keyword & Affiliate Research](KEYWORD-AFFILIATE-RESEARCH.md).
+
+The source verifier, JavaScript syntax checks, HTML/ID checks, local asset checks and CSS/service-worker checks are run before release packaging. Automated static checks do not replace a live Acode/Android browser test, accessibility review, external penetration test or a live hosting/SSL verification. Do not describe this build as vulnerability-free until those checks are completed.
 
 ## Contact
 

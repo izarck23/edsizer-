@@ -1117,8 +1117,12 @@ function reorderLayer(direction) {
     document.querySelectorAll("[data-template]:not(#template-grid [data-template])").forEach((button) => {
       button.addEventListener("click", () => openStarterTemplate(button.dataset.template));
     });
-    document.querySelectorAll("[data-go]").forEach((button) => {
-      button.addEventListener("click", () => switchWorkspace(button.dataset.go));
+    document.addEventListener("click", event => {
+      const trigger = event.target.closest("[data-go]");
+      if (!trigger || !document.contains(trigger)) return;
+      event.preventDefault();
+      const destination = trigger.dataset.go;
+      if (workspaceTitles?.[destination]) switchWorkspace(destination);
     });
 
     const workspaceTitles = {
@@ -2266,7 +2270,7 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
     $("ss-delete").addEventListener("click",()=>{if(!app.storeProject)return;app.storeProject.slides.splice(app.storeSelected,1);app.storeSelected=Math.max(0,Math.min(app.storeSelected,app.storeProject.slides.length-1));setStoreDirty("Slide deleted");renderStoreStudio();});
     $("ss-reset").addEventListener("click",()=>{const s=currentStoreSlide();if(!s)return;const theme=storeThemes[app.storeProject.theme]||storeThemes.clean;s.headline="Show what makes your app different.";s.subtitle="A clear benefit, shown with your real app screen.";s.layout=storeTemplateDefaults[app.storeProject.template].layout;s.angle=0;s.screenZoom=100;s.screenX=0;s.screenY=0;s.subtitleOffset=0;s.titleOffset=0;s.callout="";s.titleSize=100;s.titleWeight=800;s.textWidth=100;s.bodySize=100;s.lineHeight=112;s.letterSpacing=0;s.textAlign="center";s.subtitleOffset=0;s.background=theme.bg;s.accent=theme.accent;setStoreDirty("Slide copy and styling reset");renderStoreStudio();});
     $("ss-export-one").addEventListener("click",()=>exportStoreSlide(app.storeSelected));$("ss-export-all").addEventListener("click",exportStoreSet);
-    $("ss-full-preview").addEventListener("click",async()=>{if(!app.storeProject?.slides.length)return notify("Add screenshots to preview the listing.");const wrap=document.createElement("div");wrap.className="store-listing-preview";showDialog("Complete listing story",wrap);for(let i=0;i<app.storeProject.slides.length;i++){const slide=app.storeProject.slides[i];const card=document.createElement("article");const title=document.createElement("strong");title.textContent=`${i+1}. ${slide.headline}`;const note=document.createElement("p");note.textContent=slide.subtitle;card.append(title,note);try{const art=await renderStoreArtwork(slide,app.storeProject.format,Math.min(1,190/Math.max((storeFormats[app.storeProject.format]||storeFormats["play-phone"]).width,(storeFormats[app.storeProject.format]||storeFormats["play-phone"]).height)));const image=document.createElement("img");image.alt=`Preview of slide ${i+1}`;image.src=art.canvas.toDataURL("image/png");card.prepend(image);}catch(error){const issue=document.createElement("small");issue.textContent=error.message;card.append(issue);}wrap.append(card);}});
+    $("ss-full-preview").addEventListener("click",async()=>{if(!app.storeProject?.slides.length)return notify("Add screenshots to preview the listing.");const wrap=document.createElement("div");wrap.className="store-listing-preview";showDialog("Complete listing story",wrap);for(let i=0;i<app.storeProject.slides.length;i++){const slide=app.storeProject.slides[i];const card=document.createElement("article");const title=document.createElement("strong");title.textContent=`${i+1}. ${slide.headline}`;const note=document.createElement("p");note.textContent=slide.subtitle;card.append(title,note);try{const art=await renderStoreArtwork(slide,app.storeProject.format,Math.min(1,190/Math.max((storeFormats[app.storeProject.format]||storeFormats["play-phone"]).width,(storeFormats[app.storeProject.format]||storeFormats["play-phone"]).height)));const image=document.createElement("img");image.className="store-listing-thumb";image.alt=`Preview of slide ${i+1} · tap to enlarge`;image.src=art.canvas.toDataURL("image/png");image.tabIndex=0;image.setAttribute("role","button");image.setAttribute("aria-label",`Open slide ${i+1} full-size preview`);const openSlide=()=>{const enlarged=document.createElement("img");enlarged.className="store-slide-zoom";enlarged.src=image.src;enlarged.alt=`Full-size preview of listing screenshot ${i+1}`;showDialog(`Slide ${i+1} preview`,enlarged);};image.addEventListener("click",openSlide);image.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openSlide();}});card.prepend(image);}catch(error){const issue=document.createElement("small");issue.textContent=error.message;card.append(issue);}wrap.append(card);}});
     $("ss-fit").addEventListener("click",()=>renderStoreStudio());
     async function restoreStoreStudio(){try{const saved=await databaseAction("readonly",store=>store.get("store-studio-v17"));if(!saved||saved.version!==1||!Array.isArray(saved.slides))return;app.storeProject={...saved,name:String(saved.name||"Store screenshot set"),format:storeFormats[saved.format]?saved.format:"play-phone",theme:storeThemes[saved.theme]?saved.theme:"clean",template:storeTemplateDefaults[saved.template]?saved.template:"clean",device:["iphone","android","tablet","laptop","multi","none"].includes(saved.device)?saved.device:"iphone",finish:saved.finish==="dark"?"dark":"light",slides:saved.slides.map(slide=>makeStoreSlide(slide))};app.storeDirty=false;$("ss-project-name").value=saved.name||"Store screenshot set";$("ss-format").value=storeFormats[saved.format]?saved.format:"play-phone";updateStoreExportOptions();$("ss-theme").value=storeThemes[saved.theme]?saved.theme:"clean";$("ss-template").value=storeTemplateDefaults[saved.template]?saved.template:"clean";$("ss-finish").value=saved.finish==="dark"?"dark":"light";$("ss-device").value=["iphone","android","tablet","laptop","multi","none"].includes(saved.device)?saved.device:"iphone";$("store-workflow").hidden=false;$("store-upload-trigger").disabled=false;$("store-create").textContent="New set";await renderStoreStudio();$("ss-save-status").textContent="Restored local Store Studio project";}catch(error){console.warn("Store Studio recovery:",error);}}
     restoreStoreStudio();
@@ -2855,6 +2859,22 @@ const BRAND_KITS_KEY = "edsizer-brand-kits-v1";
     }
 
     if (document.fonts) document.fonts.ready.then(scheduleRender);
+    const dialog = $("dialog");
+    const closeDialog = () => { if (dialog?.open) dialog.close(); };
+    $("close-dialog").addEventListener("click", closeDialog);
+    dialog.addEventListener("click", event => { if (event.target === dialog) closeDialog(); });
+    dialog.addEventListener("close", () => $("dialog-body").replaceChildren());
+    const connectivityNote = $("edsizer-connectivity");
+    const updateConnectivityNote = () => {
+      if (!connectivityNote) return;
+      connectivityNote.textContent = navigator.onLine
+        ? "Connected · image editing, project processing and downloads run locally; internet is used for hosted updates and optional external resources."
+        : "Offline · local editing and supported exports still work; reconnect for hosted updates and external Icon Packs.";
+      connectivityNote.dataset.connection = navigator.onLine ? "online" : "offline";
+    };
+    window.addEventListener("online", updateConnectivityNote);
+    window.addEventListener("offline", updateConnectivityNote);
+    updateConnectivityNote();
     syncControls();
     const initialWorkspace = location.hash.slice(1).toLowerCase();
     switchWorkspace(workspaceTitles[initialWorkspace] ? initialWorkspace : "home", false);

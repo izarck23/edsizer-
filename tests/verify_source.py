@@ -55,12 +55,12 @@ assert 'createObjectStore("projects"' in js
 assert 'id="autosave-state"' in html
 assert "independently scrollable" in polish and "max-height:38svh" in polish
 assert "flow-hotspot-transition" not in html
-assert "edsizer-shell-v23-3" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v23-5" in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert "EDSIZER_UPDATE_READY" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert "Reload to update" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert 'key.startsWith("edsizer-")' in (ROOT / "sw.js").read_text(encoding="utf-8")
-assert "assets/css/polish.css?v=23.3" in html, "Versioned visual stylesheet must bypass stale browser caches"
-assert "assets/css/store-studio.css?v=23.3" in html, "Store Studio stylesheet must be versioned"
+assert "assets/css/polish.css?v=23.5" in html, "Versioned visual stylesheet must bypass stale browser caches"
+assert "assets/css/store-studio.css?v=23.5" in html, "Store Studio stylesheet must be versioned"
 assert 'id="store-studio-page"' in html and 'id="ss-slides"' in html and 'id="ss-canvas"' in html
 assert 'id="store-upload"' in html and 'multiple hidden' in html
 assert "function renderStoreArtwork" in js and "async function exportStoreSet" in js
@@ -69,10 +69,10 @@ assert '.store-artboard-wrap [hidden], .store-studio-page [hidden] { display:non
 assert 'id="help-heading"' in html and 'Your first project in four steps' in html and 'Store Studio' in html
 assert 'editorPage.addEventListener("click"' not in js
 assert "store-studio-v17" in js and "saveStoreStudioProject" in js
-assert "edsizer-shell-v23-3" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v23-5" in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert "EDSIZER_UPDATE_READY" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert "Reload to update" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
-assert "assets/js/app.js?v=23.3" in html, "Versioned app script must bypass stale browser caches"
+assert "assets/js/app.js?v=23.5" in html, "Versioned app script must bypass stale browser caches"
 assert "body[data-workspace=\"home\"] .page-heading" in polish
 assert ".sidebar { display: none !important; }" in polish
 assert ".mobile-bottom-nav { position: fixed" in polish
@@ -142,7 +142,7 @@ assert "app.replacePhotoLayerId" in js, "Photo placeholders should support repla
 assert "window.prompt(\"Replace this text\", hit.content)" in js and "function makeTemplateLayers(t)" in js and 'mk("tpl-background","shape","",0,0,100,100,1,t.colors[0],"background")' in js
 assert 'layer.kind === "background"' in js
 assert "data-template-filter" in html and "renderTemplateLibrary" in js
-assert "edsizer-shell-v23-3" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v23-5" in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert "EDSIZER_UPDATE_READY" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert "Reload to update" in (ROOT / "assets/js/pwa.js").read_text(encoding="utf-8")
 assert 'key.startsWith("edsizer-")' in (ROOT / "sw.js").read_text(encoding="utf-8")
@@ -177,9 +177,9 @@ assert "innerHTML" not in iconpark_js and "EdsizerSanitizeSvg" in (ROOT / "asset
 assert "Open in Editor" in iconpark_js and "ip-export-svg" in html and "ip-export-png" in html
 assert "ip-undo" in html and "ip-redo" in html and "ip-reset" in html
 assert "Apache License 2.0" in html and (ROOT / "licenses/ICONPARK-APACHE-2.0.txt").exists()
-assert "iconpark.css?v=23.3" in html and "iconpark.js?v=23.3" in html
+assert "iconpark.css?v=23.5" in html and "iconpark.js?v=23.5" in html
 assert "iconpark" in (ROOT / "sw.js").read_text(encoding="utf-8")
-assert "pwa.js?v=23.3" in html
+assert "pwa.js?v=23.5" in html
 assert iconpark_css.count("{") == iconpark_css.count("}")
 if node:
     subprocess.run([node, "--check", str(ROOT / "assets/js/iconpark.js")], check=True)
@@ -203,7 +203,7 @@ assert 'id="project-save"' in html and 'Save Project' in html
 assert 'id="install-app"' not in html and 'beforeinstallprompt' not in js
 assert 'id="share-app"' in html and 'setAttribute("aria-label", "Share Edsizer")' in js
 assert 'async function saveCurrentProject' in js and 'editorDirty' in js and 'beforeunload' in js
-assert 'edsizer-shell-v23-3' in (ROOT / 'sw.js').read_text(encoding='utf-8')
+assert 'edsizer-shell-v23-5' in (ROOT / 'sw.js').read_text(encoding='utf-8')
 assert 'key.startsWith("edsizer-")' in (ROOT / 'sw.js').read_text(encoding='utf-8')
 assert 'localStorage.clear' not in (ROOT / 'sw.js').read_text(encoding='utf-8')
 assert 'indexedDB.deleteDatabase' not in (ROOT / 'sw.js').read_text(encoding='utf-8')
@@ -223,7 +223,7 @@ assert "function storeSlideLimit" in js and "async function saveStoreStudioProje
 assert "store-studio-v17" in js and "secondaryScreenshot" in js
 assert "async function exportStoreSet" in js and "store-set-manifest.json" in js
 assert "STORE-STUDIO-RESEARCH.md" in [p.name for p in ROOT.iterdir()]
-assert 'assets/css/store-studio.css?v=23.3' in html and 'assets/css/store-studio.css?v=23.3' in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert 'assets/css/store-studio.css?v=23.5' in html and 'assets/css/store-studio.css?v=23.5' in (ROOT / "sw.js").read_text(encoding="utf-8")
 assert 'id="crop-cancel"' in html and 'id="crop-reset"' in html and 'id="crop-fit"' in html
 assert 'crop-handle' in js and 'Resize crop' in js
 assert 'store-studio-v17' in js and 'beforeunload' in js
@@ -241,7 +241,7 @@ assert "store-studio-v17" in js, "V17 local Store Studio projects must remain co
 assert "PRIVACY-POLICY.md" in (ROOT / "README.md").read_text(encoding="utf-8")
 assert (ROOT / "TERMS-OF-SERVICE.md").exists() and (ROOT / "TEMPLATE-LICENSE-REVIEW.md").exists()
 assert (ROOT / "DEVICE-MOCKUP-SOURCES.md").exists()
-assert "edsizer-shell-v23-3" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v23-5" in (ROOT / "sw.js").read_text(encoding="utf-8")
 print("V18 Store Studio image import, crop controls, mockups, legal and licence reviews: PASS")
 
 
@@ -259,7 +259,7 @@ assert '["Facebook","social"]' in icon_js and '["Briefcase","business"]' in icon
 assert '["Shield","security"]' in icon_js and '["Calendar","business"]' in icon_js
 assert "typeof packageModule?.[item.exportName] === \"function\"" in icon_js
 assert 'value="social"' in html and 'value="business"' in html
-assert "edsizer-shell-v23-3" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v23-5" in (ROOT / "sw.js").read_text(encoding="utf-8")
 print("V20 workspace scroll isolation, responsive Store Studio and expanded IconPark catalog: PASS")
 
 
@@ -283,7 +283,7 @@ assert "API keys" not in about_page and "future premium" not in about_page.lower
 assert "API keys" not in html and "Infrastructure requirements" not in html
 assert "color-scheme: light !important" in v21_css
 assert "store-studio-grid { display:grid !important; grid-template-columns:minmax(0,1fr) !important;" in v21_css
-assert "edsizer-shell-v23-3" in (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v23-5" in (ROOT / "sw.js").read_text(encoding="utf-8")
 print("V21 landscape intro, startup preparation, navigation, light UI, public-page cleanup and identity: PASS")
 
 assert not re.search(r"coming soon|future:|further development|API keys?|launch checklist|development build", html, re.I)
@@ -305,7 +305,7 @@ assert 'aria-label="Create. Refine. Launch."' in html_text
 assert 'intro-logo' not in html_text and 'intro-brand-mark' not in html_text
 assert html_text.count('class="intro-shot"') == 3
 assert 'loading="eager"' in html_text and 'assets/previews/templates.webp' in html_text
-assert 'edsizer-workspace-v23-3.webp' in html_text
+assert 'edsizer-workspace.webp' in html_text
 assert 'id="store-upload"' in html_text and '.avif' in html_text
 assert 'image/avif' in js_text and 'Store Studio preview render failed' in js_text
 assert 'edsizer-startup-error' in pwa_text and 'Reload Edsizer' in pwa_text
@@ -313,8 +313,8 @@ assert 'data-go="iconpark"' in html_text
 assert 'education' in icon_text and 'development' in icon_text and 'accessibility' in icon_text
 for icon in ["google-play-lockup.svg", "app-store-lockup.svg", "apkpure-lockup.svg"]:
     assert (ROOT / "assets/icons" / icon).exists() and icon in sw_text
-assert "edsizer-shell-v23-3" in sw_text and "?v=23.3" in sw_text
-assert "assets/js/app.js?v=23.3" in html_text
+assert "edsizer-shell-v23-5" in sw_text and "?v=23.5" in sw_text
+assert "assets/js/app.js?v=23.5" in html_text
 assert (ROOT / "PRIVACY-POLICY.md").exists() and (ROOT / "TERMS-OF-SERVICE.md").exists()
 print("V23.3 Acode CSP compatibility, compact intro, 3 product previews, Store Studio import diagnostics, icon library expansion, local platform lockups and cache refresh: PASS")
 
@@ -324,3 +324,19 @@ _shell = (ROOT / "sw.js").read_text(encoding="utf-8")
 for _asset in _re.findall(r'"\./([^"?]+)(?:\?[^"]*)?"', _shell.split("const APP_SHELL = [",1)[1].split("];",1)[0]):
     assert (ROOT / _asset).is_file(), f"Missing service-worker shell resource: {_asset}"
 print("V23.3 service-worker precache integrity: PASS")
+
+# Current release regression checks: cache namespace, accessible dialog closure,
+# delegated dashboard navigation, clickable full-slide preview, and connectivity copy.
+current_html = (ROOT / "index.html").read_text(encoding="utf-8")
+current_js = (ROOT / "assets/js/app.js").read_text(encoding="utf-8")
+current_sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+assert "edsizer-shell-v23-5" in current_sw
+assert "v=23.5" in current_html and "v=23.5" in current_sw
+assert 'id="close-dialog"' in current_html and '$("close-dialog").addEventListener("click", closeDialog)' in current_js
+assert 'event.target === dialog' in current_js
+assert 'document.addEventListener("click", event =>' in current_js and 'event.target.closest("[data-go]")' in current_js
+assert "store-listing-thumb" in current_js and "store-slide-zoom" in current_js
+assert 'id="edsizer-connectivity"' in current_html and "Offline · local editing and supported exports still work" in current_js
+assert "image editor without upload" in current_html and "Google Play screenshot generator" in current_html
+assert "edsizer-workspace.webp" in current_html and not (ROOT / "assets/images/edsizer-workspace-v23-3.webp").exists()
+print("Current release: modal close, dashboard navigation, zoomable Store Studio listing preview, connectivity disclosure, SEO intent and cache version: PASS")
