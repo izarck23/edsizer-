@@ -2,7 +2,7 @@
 
 ## Recommended provider: Truehost Kenya
 
-Edsizer is a static HTML/CSS/JavaScript PWA. It does not require Node.js, PHP application code, a database or a build command for the current release. A cPanel shared-hosting plan is sufficient for the current architecture.
+Edsizer is a static HTML/CSS/JavaScript PWA. It does not require Node.js, a database or a build command. The contact form now uses a small PHP endpoint (`contact.php`), so hosting must support PHP 8.1 or later and configured outbound mail. A cPanel shared-hosting plan with PHP/mail support is sufficient; confirm both with the provider.
 
 Truehost's published Kenya hosting information lists cPanel, automated SSL, daily backups and static-site file management. Confirm current plan limits, renewal prices, backup retention, support terms and domain charges with the provider before payment; promotions and package terms can change.
 
@@ -52,13 +52,13 @@ For Android development, extract the ZIP first and open the extracted project ro
 - Import an image into the Image Editor; edit, save, reload and export.
 - Create a Store Studio set, upload multiple PNG/JPEG/WebP/browser-decodable AVIF images, confirm thumbnails and canvas previews, replace a screenshot, save, reload and export. If canvas preview rendering fails, confirm the original uploaded screen remains visible in the fallback preview.
 - Test Icon Packs loading, search, filters, icon customization and SVG export.
-- Test privacy, terms, contact email and WhatsApp links.
+- Test privacy, terms, WhatsApp links and the contact form using a real hosted submission; verify the server acceptance response and receipt in the destination mailbox. A local PHP syntax check does not verify mail delivery.
 - Test PWA installation and offline reload after the first successful online visit.
 - Inspect browser console, network requests, security headers and sitemap.
 - Verify backup and restore before removing the previous live release.
 
 ## Important limitations
 
-The current application stores projects in the user's browser. It has no server-side accounts, cloud synchronization, payment processing, or server-side backup. Local browser storage is not an encrypted vault. Do not advertise those capabilities until a secure backend is designed and independently tested.
+The application stores projects in the user's browser. The contact endpoint is a separate PHP mail handler and does not add accounts, cloud project storage or a database. It has no server-side accounts, cloud synchronization, payment processing, or server-side backup. Local browser storage is not an encrypted vault. Do not advertise those capabilities until a secure backend is designed and independently tested.
 
 No hosting account, domain DNS, payment, or live deployment was accessed or changed during this release preparation. Browser automation was blocked in the build environment, so the Android/Acode and live-domain smoke tests remain owner-side release gates.

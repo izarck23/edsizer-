@@ -889,7 +889,7 @@ body { background:radial-gradient(ellipse at 12% 0%,rgba(208,229,255,.42),transp
 .intro-welcome-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 35%}
 .intro-content h1{font-size:clamp(36px,7vw,68px)}
 .intro-copy{max-width:420px;margin:14px auto 18px;font-size:clamp(13px,1.8vw,15px)}
-.store-platform-guides{display:grid;grid-template-columns:1.2fr repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 22px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.store-platform-guides{display:grid;grid-template-columns:1.2fr repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
 .store-guide-intro{align-self:center;padding:8px}
 .store-guide-intro h3{margin:7px 0;font:800 19px/1.2 var(--heading);color:var(--ink)}
 .store-guide-intro p{font-size:12px;line-height:1.55;color:var(--muted)}
@@ -983,3 +983,33 @@ body { background:radial-gradient(ellipse at 12% 0%,rgba(208,229,255,.42),transp
 .pricing-plan-premium .pricing-plan-note{margin-top:auto;padding-top:10px}
 @media(max-width:760px){.pricing-plan-grid{grid-template-columns:minmax(0,1fr);max-width:520px;gap:16px}.pricing-plan{padding:22px;border-radius:20px}.pricing-plan-summary{min-height:0}.pricing-intro{padding:4px 0}.pricing-plan-featured-label{top:18px;right:18px}}
 @media(max-width:380px){.pricing-plan{padding:18px}.pricing-plan-featured-label{position:static;max-width:none;align-self:flex-start}.pricing-price strong{font-size:42px}}
+
+/* V23.5.2 PWA install affordance */
+.edsizer-install-cta{position:fixed;z-index:8000;right:max(14px,env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));border:1px solid #d9d5ff;border-radius:999px;background:#6254e8;color:#fff;padding:12px 17px;min-height:44px;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 8px 24px #2d246633;cursor:pointer}
+.edsizer-install-cta:focus-visible{outline:3px solid #b7f3df;outline-offset:3px}
+@media(min-width:900px){.edsizer-install-cta{bottom:22px}}
+@media(max-width:420px){.edsizer-install-cta{right:10px;padding:11px 14px;font-size:12px}}
+
+
+/* V23.5.3 feedback: consistent landing-page radii and readable welcome cards. */
+:root { --radius-input:8px; --radius-card:14px; --radius-pill:999px; }
+input:not([type=range]):not([type=checkbox]):not([type=file]), select, textarea { border-radius:var(--radius-input); }
+.badge, .plan-tag, .pricing-currently-free, .pricing-plan-featured-label { border-radius:var(--radius-pill); }
+.hub-page .hub-card, .home-visual-feature, .intro-screen .intro-shot { border-radius:var(--radius-card); }
+.intro-screen .intro-backdrop {
+  background-image:linear-gradient(110deg,rgba(243,247,243,.98) 0%,rgba(243,247,243,.93) 52%,rgba(243,247,243,.84) 100%),url("../images/edsizer-workspace.webp");
+}
+.intro-screen .intro-shot { background:rgba(255,255,255,.97); border-color:rgba(0,106,96,.18); backdrop-filter:none; }
+.intro-screen .intro-shot-head, .intro-screen .intro-shot-foot { color:#20352d; }
+.intro-screen .intro-shot-head span, .intro-screen .intro-shot-foot b { color:#006a60; }
+.intro-screen .intro-shot-foot { color:#40594e; }
+.intro-screen .intro-start { border-radius:var(--radius-pill); }
+
+
+/* Contact submission feedback and non-interactive anti-spam field. */
+.contact-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.contact-form .contact-status{display:block;min-height:1.5em}
+.contact-form .contact-status[data-state="success"]{color:#176b43}
+.contact-form .contact-status[data-state="error"]{color:#a12d2d}
+.contact-form .contact-status[data-state="pending"]{color:var(--muted)}
+.contact-submit:disabled{opacity:.65;cursor:wait}

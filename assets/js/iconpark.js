@@ -161,6 +161,7 @@
   function undo() { if (history.length < 2) return; future.push(history.pop()); restoreSnapshot(history.at(-1)); }
   function redo() { if (!future.length) return; const snap = future.pop(); history.push(snap); restoreSnapshot(snap); }
   function transformedExportSvg() {
+    if (!active || !currentSvg) throw new Error("Choose an icon before exporting.");
     const clean = safeSvg(currentSvg.outerHTML), parsed = new DOMParser().parseFromString(clean, "image/svg+xml"), root = parsed.documentElement;
     const rotation = Number($("ip-rotation").value), requestedScale = Number($("ip-scale").value) / 100, radians = rotation * Math.PI / 180, fitScale = 1 / (Math.abs(Math.cos(radians)) + Math.abs(Math.sin(radians))), sx = $("ip-flip-x").checked ? -1 : 1, sy = $("ip-flip-y").checked ? -1 : 1;
     const padding = Number($("ip-padding").value), contentScale = Math.max(.1, 1 - (padding * 2 / 100)) * Math.min(requestedScale, fitScale);
@@ -169,13 +170,20 @@
     const shiftY = align === "top" ? -free : align === "bottom" ? free : 0;
     const group = parsed.createElementNS("http://www.w3.org/2000/svg", "g");
     while (root.firstChild) group.append(root.firstChild);
-    group.setAttribute("transform", `translate(${24 + shiftX},${24 + shiftY}) rotate(${rotation}) scale(${scale * contentScale * sx},${scale * contentScale * sy}) translate(-24,-24)`);
+    group.setAttribute("transform", `translate(${24 + shiftX},${24 + shiftY}) rotate(${rotation}) scale(${contentScale * sx},${contentScale * sy}) translate(-24,-24)`);
     if ($("ip-use-background").checked) { const bg = parsed.createElementNS("http://www.w3.org/2000/svg", "rect"); bg.setAttribute("x","0"); bg.setAttribute("y","0"); bg.setAttribute("width","48"); bg.setAttribute("height","48"); bg.setAttribute("fill", $("ip-background").value); root.append(bg); }
     root.append(group); root.setAttribute("viewBox", "0 0 48 48"); root.setAttribute("width", "512"); root.setAttribute("height", "512");
     if ($("ip-align").value !== "center") root.setAttribute("data-alignment", $("ip-align").value);
     return safeSvg(new XMLSerializer().serializeToString(root));
   }
-  function downloadBlob(blob, filename) { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  function downloadBlob(blob, filename) {
+    if (!(blob instanceof Blob) || blob.size === 0) throw new Error("The exported icon is empty. Please try again.");
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = filename; a.style.display = "none";
+    document.body.append(a); a.click(); a.remove();
+    // Keep the object URL alive long enough for mobile browsers to begin the download.
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
   async function exportRaster(type) {
     const svg = transformedExportSvg(), blob = new Blob([svg], { type: "image/svg+xml" }), url = URL.createObjectURL(blob);
     try {
@@ -185,6 +193,7 @@
       const output = await new Promise((resolve, reject) => canvas.toBlob((result) => result ? resolve(result) : reject(new Error("This browser could not encode the requested image format.")), type, 0.94));
       if (type === "image/webp" && output.type !== "image/webp") throw new Error("WebP export is not supported by this browser.");
       const ext = type === "image/webp" ? "webp" : "png"; downloadBlob(output, `${active.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-edited.${ext}`);
+      $("ip-status").textContent = `${ext.toUpperCase()} export ready · 512 × 512.`;
     } finally { URL.revokeObjectURL(url); }
   }
   function bindEditor() {
@@ -195,9 +204,15 @@
     ["ip-background","ip-use-background","ip-scale","ip-rotation","ip-padding","ip-align","ip-flip-x","ip-flip-y"].forEach((id) => $(id).addEventListener("change", remember));
     $("ip-undo").addEventListener("click", undo); $("ip-redo").addEventListener("click", redo);
     $("ip-reset").addEventListener("click", () => { if (!active) return; currentSvg = new DOMParser().parseFromString(originalSvg, "image/svg+xml").documentElement; renderPathOptions(); $("ip-background").value="#ffffff"; $("ip-use-background").checked=false; $("ip-scale").value=100; $("ip-rotation").value=0; $("ip-padding").value=8; $("ip-align").value="center"; $("ip-flip-x").checked=false; $("ip-flip-y").checked=false; paintPreview(); remember(); });
-    $("ip-export-svg").addEventListener("click", () => { try { downloadBlob(new Blob([transformedExportSvg()], {type:"image/svg+xml"}), `${active.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-edited.svg`); } catch (error) { $("ip-status").textContent = error.message; } });
-    $("ip-export-png").addEventListener("click", () => exportRaster("image/png").catch((e) => { $("ip-status").textContent = e.message; }));
-    $("ip-export-webp").addEventListener("click", () => exportRaster("image/webp").catch((e) => { $("ip-status").textContent = e.message; }));
+    $("ip-export-svg").addEventListener("click", () => {
+      try {
+        const filename = `${active.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-edited.svg`;
+        downloadBlob(new Blob([transformedExportSvg()], {type:"image/svg+xml;charset=utf-8"}), filename);
+        $("ip-status").textContent = "SVG export ready · vector format.";
+      } catch (error) { $("ip-status").textContent = error.message || "SVG export failed. Please try again."; }
+    });
+    $("ip-export-png").addEventListener("click", () => exportRaster("image/png").catch((e) => { $("ip-status").textContent = e.message || "PNG export failed."; }));
+    $("ip-export-webp").addEventListener("click", () => exportRaster("image/webp").catch((e) => { $("ip-status").textContent = e.message || "WebP export failed."; }));
   }
   async function loadPackage() {
     if (packageModule || loading) return;

@@ -1,4 +1,13 @@
-"use strict";
+import { createCanvas, cloneCanvas, drawFit, roundedPath, wrapText } from "./core/canvas-utils.js?v=23.5.3";
+import { safeName, fileExtension, download, toBlob } from "./core/file-utils.js?v=23.5.3";
+import { createZIP, textEntry } from "./core/zip-utils.js?v=23.5.3";
+import { encodeOpaquePNG } from "./export/image-exports.js?v=23.5.3";
+import { hexRGB, convolve } from "./editor/pixel-processing.js?v=23.5.3";
+import { createHistoryManager } from "./editor/history.js?v=23.5.3";
+import { createImageAdjuster } from "./editor/image-adjustments.js?v=23.5.3";
+import { createLayerRenderer } from "./editor/layer-renderer.js?v=23.5.3";
+import { storeFormats, storeSlideLimit, storeSlideMinimum } from "./store/formats.js?v=23.5.3-r11";
+
      /* ==========================================================
        01. UTILITIES, LIMITS & APPLICATION STATE
        ========================================================== */
@@ -58,19 +67,6 @@
     const layerImageCache = new Map();
     let activeTemplateId = null;
 
-    function createCanvas(width, height) {
-      const result = document.createElement("canvas");
-      result.width = width;
-      result.height = height;
-      return result;
-    }
-
-    function cloneCanvas(source) {
-      const result = createCanvas(source.width, source.height);
-      result.getContext("2d").drawImage(source, 0, 0);
-      return result;
-    }
-
     function validSize(width, height) {
       return Number.isInteger(width) && Number.isInteger(height)
         && width > 0 && height > 0
@@ -103,160 +99,26 @@
       return false;
     }
 
-    function safeName(value) {
-      return String(value || "edsizer").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 80);
-    }
-
-    function fileExtension(type) {
-      return ({
-        "image/png": "png",
-        "image/jpeg": "jpg",
-        "image/webp": "webp",
-        "image/avif": "avif",
-        "image/svg+xml": "svg",
-        "image/x-icon": "ico"
-      })[type] || "png";
-    }
-
-    function download(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-    }
-
-    function toBlob(source, type = "image/png", quality = .9) {
-      return new Promise((resolve, reject) => {
-        source.toBlob(
-          (blob) => blob ? resolve(blob) : reject(new Error("Encoding failed. Try a smaller image.")),
-          type,
-          quality
-        );
-      });
-       }
-     function drawFit(context, image, x, y, width, height, mode = "contain") {
-      if (mode === "stretch") {
-        context.drawImage(image, x, y, width, height);
-        return;
-      }
-
-      const ratio = (mode === "cover" ? Math.max : Math.min)(
-        width / image.width,
-        height / image.height
-      );
-
-      context.save();
-      context.beginPath();
-      context.rect(x, y, width, height);
-      context.clip();
-      context.drawImage(
-        image,
-        x + (width - image.width * ratio) / 2,
-        y + (height - image.height * ratio) / 2,
-        image.width * ratio,
-        image.height * ratio
-      );
-      context.restore();
-         }
-     function roundedPath(context, x, y, width, height, radius) {
-      const r = Math.min(radius, width / 2, height / 2);
-      context.beginPath();
-      context.moveTo(x + r, y);
-      context.arcTo(x + width, y, x + width, y + height, r);
-      context.arcTo(x + width, y + height, x, y + height, r);
-      context.arcTo(x, y + height, x, y, r);
-      context.arcTo(x, y, x + width, y, r);
-      context.closePath();
-    }
-
-    function wrapText(context, text, x, y, maxWidth, lineHeight, maxLines = 6) {
-      const lines = [];
-
-      for (const paragraph of String(text).split("\n")) {
-        let line = "";
-
-        for (const word of paragraph.split(" ")) {
-          const next = line ? `${line} ${word}` : word;
-
-          if (line && context.measureText(next).width > maxWidth) {
-            lines.push(line);
-            line = word;
-          } else {
-            line = next;
-          }
-        }
-
-        lines.push(line);
-      }
-
-      lines.slice(0, maxLines).forEach((line, index) => {
-        context.fillText(line, x, y + index * lineHeight, maxWidth);
-      });
-    }
-
     /* ==========================================================
        02. HISTORY — IMMUTABLE BASE IMAGE REFERENCES
        ========================================================== */
 
-    function snapshot() {
-      return {
-        source: app.source,
-        adjustments: { ...app.adjustments },
-        style: app.style,
-        layers: structuredClone(app.layers)
-      };
-       }
-     function recordHistory() {
-      app.history.push(snapshot());
+    const historyManager = createHistoryManager({
+      state: app,
+      onUpdate: () => {
+        $("undo").disabled = !app.history.length;
+        $("redo").disabled = !app.future.length;
+      },
+      syncControls,
+      scheduleRender,
+      scheduleAutosave
+    });
+    const { recordHistory, updateHistory, mutate } = historyManager;
 
-      // Keep fewer snapshots for larger images.
-      const limit = app.source && app.source.width * app.source.height > 8000000 ? 3 : 8;
-      while (app.history.length > limit) app.history.shift();
+    $("undo").onclick = historyManager.undo;
+    $("redo").onclick = historyManager.redo;
 
-      app.future = [];
-      updateHistory();
-    }
-
-    function updateHistory() {
-      $("undo").disabled = !app.history.length;
-      $("redo").disabled = !app.future.length;
-    }
-
-    function restoreSnapshot(saved) {
-      app.source = saved.source;
-      app.adjustments = saved.adjustments;
-      app.style = saved.style;
-      app.layers = saved.layers;
-      app.selectedLayer = app.layers.at(-1)?.id || null;
-      syncControls();
-      scheduleRender();
-      scheduleAutosave();
-    }
-
-    function mutate(callback) {
-      recordHistory();
-      callback();
-      syncControls();
-      scheduleRender();
-      scheduleAutosave();
-    }
-
-    $("undo").onclick = () => {
-      if (!app.history.length) return;
-      app.future.push(snapshot());
-      restoreSnapshot(app.history.pop());
-    };
-
-    $("redo").onclick = () => {
-      if (!app.future.length) return;
-      app.history.push(snapshot());
-      restoreSnapshot(app.future.pop());
-    };
-/* ==========================================================
+    /* ==========================================================
        03. PROFESSIONAL ADJUSTMENT PIPELINE
        ========================================================== */
 
@@ -323,230 +185,12 @@
       );
     });
 
-    function hexRGB(value) {
-      return [1, 3, 5].map((index) => parseInt(value.slice(index, index + 2), 16));
-    }
-
-    function convolve(context, width, height, kernel, divisor = 1, bias = 0) {
-      const input = context.getImageData(0, 0, width, height);
-      const output = context.createImageData(width, height);
-      const src = input.data;
-      const dst = output.data;
-
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          const position = (y * width + x) * 4;
-
-          for (let channel = 0; channel < 3; channel++) {
-            let sum = 0;
-
-            for (let ky = -1; ky <= 1; ky++) {
-              for (let kx = -1; kx <= 1; kx++) {
-                const sx = Math.min(width - 1, Math.max(0, x + kx));
-                const sy = Math.min(height - 1, Math.max(0, y + ky));
-                sum += src[(sy * width + sx) * 4 + channel] * kernel[(ky + 1) * 3 + kx + 1];
-              }
-            }
-
-            dst[position + channel] = sum / divisor + bias;
-          }
-
-          dst[position + 3] = src[position + 3];
-        }
-      }
-
-      context.putImageData(output, 0, 0);
-         }
-     function adjustedImage(source, maxSide = Infinity) {
-      const scale = Math.min(1, maxSide / Math.max(source.width, source.height));
-      const width = Math.max(1, Math.round(source.width * scale));
-      const height = Math.max(1, Math.round(source.height * scale));
-      const result = createCanvas(width, height);
-      const context = result.getContext("2d", { willReadFrequently: true });
-      const a = app.adjustments;
-
-      context.filter = [
-        `brightness(${a.brightness}%)`,
-        `contrast(${a.contrast}%)`,
-        `saturate(${a.saturation}%)`,
-        `blur(${a.blur * scale}px)`
-      ].join(" ");
-
-      context.drawImage(source, 0, 0, width, height);
-      context.filter = "none";
-
-      const needPixels = a.exposure || a.shadows || a.highlights || a.temperature
-        || a.tint || a.vibrance || a.grain || app.style !== "none";
-
-      if (needPixels) {
-        const image = context.getImageData(0, 0, width, height);
-        const pixels = image.data;
-        const exposure = Math.pow(2, a.exposure / 100);
-        const dark = hexRGB(app.brand.primary);
-        const light = hexRGB(app.brand.secondary);
-        let seed = 271828;
-
-        for (let i = 0; i < pixels.length; i += 4) {
-          let red = pixels[i] * exposure;
-          let green = pixels[i + 1] * exposure;
-          let blue = pixels[i + 2] * exposure;
-
-          const luminance = Math.min(1, (.2126 * red + .7152 * green + .0722 * blue) / 255);
-          const shadowWeight = Math.pow(1 - luminance, 2);
-          const highlightWeight = luminance * luminance;
-          const tone = a.shadows * shadowWeight * .7 + a.highlights * highlightWeight * .7;
-
-          red += tone + a.temperature * .45 + a.tint * .2;
-          green += tone - a.tint * .35;
-          blue += tone - a.temperature * .45 + a.tint * .2;
-
-          const average = (red + green + blue) / 3;
-          const range = Math.max(red, green, blue) - Math.min(red, green, blue);
-          const vibrance = 1 + a.vibrance / 100 * (1 - Math.min(1, range / 255));
-red = average + (red - average) * vibrance;
-          green = average + (green - average) * vibrance;
-          blue = average + (blue - average) * vibrance;
-
-          if (app.style === "mono") {
-            red = green = blue = .2126 * red + .7152 * green + .0722 * blue;
-          } else if (app.style === "sepia") {
-            const r = red, g = green, b = blue;
-            red = .393 * r + .769 * g + .189 * b;
-            green = .349 * r + .686 * g + .168 * b;
-            blue = .272 * r + .534 * g + .131 * b;
-          } else if (app.style === "invert") {
-            red = 255 - red;
-            green = 255 - green;
-            blue = 255 - blue;
-          } else if (app.style === "duotone") {
-            const l = Math.min(1, Math.max(0, (.2126 * red + .7152 * green + .0722 * blue) / 255));
-            red = dark[0] + (light[0] - dark[0]) * l;
-            green = dark[1] + (light[1] - dark[1]) * l;
-            blue = dark[2] + (light[2] - dark[2]) * l;
-                                         }
-           if (a.grain) {
-            seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
-            const noise = ((seed >>> 0) / 4294967296 - .5) * a.grain * 2;
-            red += noise;
-            green += noise;
-            blue += noise;
-          }
-
-          pixels[i] = red;
-          pixels[i + 1] = green;
-          pixels[i + 2] = blue;
-        }
-
-        context.putImageData(image, 0, 0);
-      }
-
-      if (a.sharpen) {
-        const amount = a.sharpen / 100;
-        convolve(context, width, height, [
-          0, -amount, 0,
-          -amount, 1 + amount * 4, -amount,
-          0, -amount, 0
-        ]);
-      }
-
-      if (app.style === "emboss") {
-        convolve(context, width, height, [-2, -1, 0, -1, 1, 1, 0, 1, 2], 1, 128);
-      }
-
-      if (app.style === "edges") {
-        convolve(context, width, height, [-1, -1, -1, -1, 8, -1, -1, -1, -1]);
-      }
-
-      if (a.pixelate) {
-        const block = Math.max(1, a.pixelate * scale);
-        const small = createCanvas(
-          Math.max(1, Math.round(width / block)),
-          Math.max(1, Math.round(height / block))
-        );
-
-        small.getContext("2d").drawImage(result, 0, 0, small.width, small.height);
-        context.clearRect(0, 0, width, height);
-        context.imageSmoothingEnabled = false;
-        context.drawImage(small, 0, 0, width, height);
-        context.imageSmoothingEnabled = true;
-     }
-        if (a.vignette) {
-        context.save();
-        context.globalCompositeOperation = "source-atop";
-        const gradient = context.createRadialGradient(
-          width / 2, height / 2, Math.min(width, height) * .18,
-          width / 2, height / 2, Math.hypot(width, height) / 2
-        );
-
-        gradient.addColorStop(0, "rgba(0,0,0,0)");
-        gradient.addColorStop(1, `rgba(0,0,0,${a.vignette / 100})`);
-        context.fillStyle = gradient;
-        context.fillRect(0, 0, width, height);
-        context.restore();
-      }
-
-      return result;
-           }
+    const adjustedImage = createImageAdjuster({ state: app, createCanvas, hexRGB, convolve });
      /* ==========================================================
        04. EDITABLE OVERLAY LAYERS
        ========================================================== */
 
-    function drawLayers(context, width, height) {
-      for (const layer of app.layers) {
-        context.save();
-        context.globalAlpha = layer.opacity / 100;
-        context.globalCompositeOperation = layer.blend;
-        context.fillStyle = layer.color;
-        context.translate(width * layer.x / 100, height * layer.y / 100);
-        context.rotate(layer.rotation * Math.PI / 180);
-
-        if (layer.type === "image") {
-          let image = layerImageCache.get(layer.src);
-          if (!image && layer.src) {
-            image = new Image();
-            layerImageCache.set(layer.src, image);
-            image.onload = () => scheduleRender();
-            image.onerror = () => { layerImageCache.delete(layer.src); notify("This photo could not be loaded. Try another image."); };
-            image.src = layer.src;
-          }
-          if (image && image.complete && image.naturalWidth) {
-            drawFit(context, image, 0, 0, width * layer.width / 100, height * layer.height / 100, "cover");
-          } else {
-            context.fillStyle = "#e8ece8";
-            context.fillRect(0, 0, width * layer.width / 100, height * layer.height / 100);
-            context.strokeStyle = "#7d958c";
-            context.lineWidth = Math.max(2, width * .002);
-            context.strokeRect(0, 0, width * layer.width / 100, height * layer.height / 100);
-          }
-        } else if (layer.type === "text") {
-          context.font = `700 ${width * layer.size / 100}px "Manrope", sans-serif`;
-          context.textBaseline = "top";
-          wrapText(context, layer.content, 0, 0, width * layer.width / 100, width * layer.size / 100 * 1.25);
-        } else if (layer.kind === "background") {
-          context.fillRect(0, 0, width * layer.width / 100, height * layer.height / 100);
-        } else if (layer.kind === "ellipse") {
-          context.beginPath();
-          context.ellipse(
-            width * layer.width / 200,
-            height * layer.height / 200,
-            width * layer.width / 200,
-            height * layer.height / 200,
-            0, 0, Math.PI * 2
-          );
-          context.fill();
-        } else {
-          roundedPath(
-            context, 0, 0,
-            width * layer.width / 100,
-            height * layer.height / 100,
-            width * .015
-          );
-          context.fill();
-        }
-
-        context.restore();
-      }
-    }
+    const drawLayers = createLayerRenderer({ getLayers: () => app.layers, imageCache: layerImageCache, createImage: () => new Image(), scheduleRender, notify, drawFit, wrapText, roundedPath });
 
     function selectedLayer() {
       return app.layers.find((layer) => layer.id === app.selectedLayer);
@@ -1771,91 +1415,6 @@ $("share-image").onclick = async () => {
        08. SELF-CONTAINED ZIP PACKAGING
        ========================================================== */
 
-    function crc32(bytes) {
-      let crc = -1;
-
-      for (const byte of bytes) {
-        crc ^= byte;
-        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
-      }
-
-      return (crc ^ -1) >>> 0;
-    }
-
-    async function createZIP(entries) {
-      const local = [];
-      const central = [];
-      const encoder = new TextEncoder();
-      let offset = 0;
-
-      for (const entry of entries) {
-        const name = encoder.encode(entry.name);
-        const data = new Uint8Array(await entry.blob.arrayBuffer());
-        const checksum = crc32(data);
-
-        const header = new Uint8Array(30 + name.length);
-        const view = new DataView(header.buffer);
-        view.setUint32(0, 0x04034b50, true);
-        view.setUint16(4, 20, true);
-        view.setUint16(6, 0x800, true);
-        view.setUint16(12, 33, true);
-        view.setUint32(14, checksum, true);
-        view.setUint32(18, data.length, true);
-        view.setUint32(22, data.length, true);
-        view.setUint16(26, name.length, true);
-        header.set(name, 30);
-        local.push(header, data);
-const directory = new Uint8Array(46 + name.length);
-        const directoryView = new DataView(directory.buffer);
-        directoryView.setUint32(0, 0x02014b50, true);
-        directoryView.setUint16(4, 20, true);
-        directoryView.setUint16(6, 20, true);
-        directoryView.setUint16(8, 0x800, true);
-        directoryView.setUint16(14, 33, true);
-        directoryView.setUint32(16, checksum, true);
-        directoryView.setUint32(20, data.length, true);
-        directoryView.setUint32(24, data.length, true);
-        directoryView.setUint16(28, name.length, true);
-        directoryView.setUint32(42, offset, true);
-        directory.set(name, 46);
-        central.push(directory);
-
-        offset += header.length + data.length;
-      }
-const end = new Uint8Array(22);
-      const endView = new DataView(end.buffer);
-      endView.setUint32(0, 0x06054b50, true);
-      endView.setUint16(8, entries.length, true);
-      endView.setUint16(10, entries.length, true);
-      endView.setUint32(12, central.reduce((total, item) => total + item.length, 0), true);
-      endView.setUint32(16, offset, true);
-
-      return new Blob([...local, ...central, end], { type: "application/zip" });
-    }
-    function textEntry(name, content) {
-      return { name, blob: new Blob([content], { type: "text/plain" }) };
-     }
-    async function encodeOpaquePNG(source) {
-      if (typeof CompressionStream !== "function") throw new Error("This browser cannot create RGB-only PNG files. Use a current Chrome, Edge or Safari browser.");
-      const width = source.width, height = source.height;
-      const rgba = source.getContext("2d").getImageData(0, 0, width, height).data;
-      const raw = new Uint8Array(height * (width * 3 + 1));
-      for (let y = 0; y < height; y++) {
-        const row = y * (width * 3 + 1), src = y * width * 4;
-        raw[row] = 0;
-        for (let x = 0; x < width; x++) {
-          const si = src + x * 4, di = row + 1 + x * 3;
-          raw[di] = rgba[si]; raw[di + 1] = rgba[si + 1]; raw[di + 2] = rgba[si + 2];
-        }
-      }
-      const compressed = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
-      const table = encodeOpaquePNG.crcTable || (encodeOpaquePNG.crcTable = Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;return c>>>0;}));
-      const crc = bytes => { let c=0xffffffff; for(const b of bytes)c=table[(c^b)&255]^(c>>>8); return (c^0xffffffff)>>>0; };
-      const chunk = (type,data) => { const out=new Uint8Array(12+data.length), view=new DataView(out.buffer); view.setUint32(0,data.length); out.set(new TextEncoder().encode(type),4); out.set(data,8); view.setUint32(8+data.length,crc(out.subarray(4,8+data.length))); return out; };
-      const ihdr=new Uint8Array(13), view=new DataView(ihdr.buffer); view.setUint32(0,width); view.setUint32(4,height); ihdr[8]=8; ihdr[9]=2;
-      return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),chunk("IHDR",ihdr),chunk("IDAT",compressed),chunk("IEND",new Uint8Array())],{type:"image/png"});
-    }
-
  /* ==========================================================
        09. ICON DEVELOPMENT PACKAGES
        ========================================================== */
@@ -2032,20 +1591,6 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
        10. STORE STUDIO — MULTI-SLIDE, STORE-READY WORKFLOW
        Original vector device artwork; no third-party mock-up assets.
        ========================================================== */
-    const storeFormats = {
-      "play-phone": { platform:"Google Play", category:"Android phone portrait", width:1080, height:1920, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"2–8 screenshots; PNG/JPEG up to 8 MB each, 320–3840 px per side, max side no more than 2× the short side." },
-      "play-tablet": { platform:"Google Play", category:"Tablet portrait", width:1440, height:2560, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"Large-screen listing: at least 4 and up to 8 screenshots per supported device type; 1080–7680 px and 9:16 or 16:9." },
-      "play-landscape": { platform:"Google Play", category:"Phone landscape", width:1920, height:1080, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"landscape", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"Landscape screenshot preset. Verify current Play Console acceptance." },
-      "apple-69": { platform:"Apple App Store", category:"iPhone 6.9-inch portrait", width:1320, height:2868, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"Accepted iPhone 6.9-inch screenshot class. Opaque PNG/JPEG; verify device slot." },
-      "apple-67": { platform:"Apple App Store", category:"iPhone 6.5-inch large display", width:1284, height:2778, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"Apple accepted 6.5-inch large-display size. Up to 10 screenshots per device size; opaque PNG/JPEG." },
-      "apple-63": { platform:"Apple App Store", category:"iPhone 6.3-inch Dynamic Island display", width:1206, height:2622, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"Apple accepted 6.3-inch Dynamic Island size. Up to 10 screenshots per device size; opaque PNG/JPEG." },
-      "apple-ipad": { platform:"Apple App Store", category:"iPad 13-inch portrait", width:2064, height:2752, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"iPad 13-inch portrait. Opaque PNG/JPEG; verify current supported display class." },
-      "apple-ipad-landscape": { platform:"Apple App Store", category:"iPad 13-inch landscape", width:2752, height:2064, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"landscape", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"iPad 13-inch landscape. Opaque PNG/JPEG; verify current supported display class." },
-      "huawei": { platform:"Huawei AppGallery", category:"Android portrait", width:1080, height:1920, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, maxBytesByType:{"image/png":5*1024*1024,"image/jpeg":5*1024*1024,"image/webp":200*1024}, exportTypes:["image/png","image/jpeg","image/webp"], note:"Portrait 9:16 preset. Current AppGallery specifications list PNG/JPEG up to 5 MB and WebP up to 200 KB; verify product type and locale." },
-      "samsung": { platform:"Samsung Galaxy Store", category:"Custom Android portrait", width:1080, height:1920, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"Generic Samsung Galaxy Store canvas. Verify the exact accepted dimensions and file limits in Seller Portal." },
-      "feature": { platform:"Google Play", category:"Feature graphic", width:1024, height:500, safeArea:{top:.15,right:.10,bottom:.20,left:.10}, orientation:"landscape", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"1024 × 500 JPEG or opaque 24-bit PNG. Keep the focal point centered and avoid added slogans or logo duplication." },
-      "custom": { platform:"Custom", category:"Custom portrait", width:1080, height:1920, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:null, exportTypes:["image/png","image/jpeg"], note:"Custom output dimensions. Confirm requirements with your target store." }
-    };
     const storeThemes = {
       clean:{bg:"#eaf2ed",ink:"#193a32",accent:"#087d70",end:"#d4e7dc"}, dark:{bg:"#111a22",ink:"#f4f7f8",accent:"#77e0c0",end:"#263844"}, fintech:{bg:"#e3f4ef",ink:"#123c36",accent:"#07866f",end:"#c7e7dc"}, wellness:{bg:"#f1eee5",ink:"#34483b",accent:"#76977a",end:"#e6d9c6"}, productivity:{bg:"#f0f2ff",ink:"#20264c",accent:"#5659d8",end:"#d6dcff"}, playful:{bg:"#fff0e8",ink:"#39233b",accent:"#ed7656",end:"#f8d4c8"}, mono:{bg:"#f2f2f0",ink:"#151515",accent:"#555555",end:"#dededb"}, soft:{bg:"#f0eaff",ink:"#33264f",accent:"#8c69d9",end:"#d8d0f7"}, contrast:{bg:"#ffffff",ink:"#101010",accent:"#005fcc",end:"#e9f1ff"}, business:{bg:"#edf1f5",ink:"#1b2b40",accent:"#315f88",end:"#d7e2ed"}, editorial:{bg:"#f4eadc",ink:"#3b2923",accent:"#b45c3e",end:"#ead5bf"}, blue:{bg:"#e5f2ff",ink:"#122f50",accent:"#1677d2",end:"#c8e3ff"}, green:{bg:"#e8f4e7",ink:"#1d3d29",accent:"#39874e",end:"#cde5ca"}, purple:{bg:"#f0e9ff",ink:"#33234f",accent:"#8753c7",end:"#ded0f4"}, orange:{bg:"#fff0dc",ink:"#422819",accent:"#d86c20",end:"#f7d5ad"}, navy:{bg:"#14243b",ink:"#f4f6fb",accent:"#78b7ed",end:"#263f60"}, "light-accent":{bg:"#f8fbf9",ink:"#182f2a",accent:"#087d70",end:"#e5f2eb"}, neon:{bg:"#10151f",ink:"#f4f8ff",accent:"#7bffcf",end:"#242c40"}
     };
@@ -2057,8 +1602,6 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
     function makeStoreSlide(data={}) {
       return { id: data.id || `slide-${Date.now()}-${Math.random().toString(36).slice(2,7)}`, name:data.name || "App screen", screenshot:data.screenshot || "", secondaryScreenshot:data.secondaryScreenshot || "", screenFit:data.screenFit || "cover", screenZoom:Number(data.screenZoom)||100, screenX:Number(data.screenX)||0, screenY:Number(data.screenY)||0, headline:data.headline ?? "Everything you need, in one place.", subtitle:data.subtitle ?? "A simpler way to get more from every day.", layout:data.layout || "hero", angle:Number(data.angle)||0, accent:data.accent || storeThemes.clean.accent, background:data.background || storeThemes.clean.bg, device:data.device || "iphone", finish:data.finish || "light", callout:data.callout || "", subtitleOffset:Number(data.subtitleOffset)||0, titleSize:Number(data.titleSize)||100, titleWeight:Number(data.titleWeight)||800, textWidth:Number(data.textWidth)||100, bodySize:Number(data.bodySize)||100, lineHeight:Number(data.lineHeight)||112, letterSpacing:Number(data.letterSpacing)||0, textAlign:data.textAlign||(data.layout==="split"?"left":"center"), titleOffset:Number(data.titleOffset)||0, createdAt:data.createdAt || new Date().toISOString() };
     }
-    function storeSlideLimit(formatKey){if(formatKey==="feature")return 1;if(formatKey?.startsWith("apple-"))return 10;if(formatKey==="huawei")return 5;return 8;}
-    function storeSlideMinimum(formatKey){if(formatKey==="huawei")return 3;if(formatKey==="play-tablet")return 4;if(formatKey==="play-phone"||formatKey==="play-landscape")return 2;return 1;}
     function currentStoreSlide(){ return app.storeProject?.slides?.[app.storeSelected] || null; }
     function setStoreDirty(message="Unsaved changes") { app.storeDirty=true; const status=$("ss-save-status"); if(status) status.textContent=message; const button=$("project-save"); if(button) button.hidden=!app.storeProject; }
     function setStoreControlsEnabled(enabled){ ["ss-headline","ss-subtitle","ss-callout","ss-screen-fit","ss-screen-zoom","ss-screen-x","ss-screen-y","ss-secondary","ss-secondary-remove","ss-add-text","ss-duplicate-text","ss-remove-text","ss-layout","ss-frame-angle","ss-accent","ss-background","ss-title-size","ss-title-weight","ss-text-width","ss-body-size","ss-line-height","ss-letter-spacing","ss-text-align","ss-title-offset","ss-subtitle-offset","ss-replace","ss-duplicate","ss-delete","ss-reset","ss-move-up","ss-move-down","ss-export-one","ss-export-all"].forEach(id=>{const el=$(id); if(el) el.disabled=!enabled;}); }
@@ -2164,8 +1707,8 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
       if(!project||!slide){$("ss-quality").innerHTML="<strong>Preflight checks</strong><span>Add screenshots to review your set.</span>";return;}
       $("ss-quality").innerHTML="<strong>Preparing preview…</strong><span>Rendering the selected screenshot and device frame.</span>";
       try{const {canvas:art,format,titleOverflow,subtitleOverflow,sourceRatio}=await renderStoreArtwork(slide,project.format||$("ss-format").value,Math.min(1,700/Math.max((storeFormats[project.format]||storeFormats["play-phone"]).width,(storeFormats[project.format]||storeFormats["play-phone"]).height)));if(token!==storeRenderToken)return;const preview=$("ss-canvas");preview.width=art.width;preview.height=art.height;const previewContext=preview.getContext("2d");if(!previewContext)throw new Error("Your browser could not create the screenshot preview canvas.");previewContext.clearRect(0,0,preview.width,preview.height);previewContext.drawImage(art,0,0);preview.hidden=false;$("ss-preview-fallback").hidden=true;preview.dataset.outputWidth=format.width;preview.dataset.outputHeight=format.height;
-        const warnings=[];const theme=storeThemes[project.theme]||storeThemes.clean;if(!slide.screenshot)warnings.push("Missing app screenshot");if(slide.layout==="duo"&&!slide.secondaryScreenshot)warnings.push("Duo layout needs a second device screenshot.");if(project.format==="feature"&&sourceRatio&&Math.abs(sourceRatio-1024/500)>.35)warnings.push("Feature graphic input should be wide 1024 × 500 artwork; portrait phone screens will appear narrow.");if(sourceRatio&&project.format!=="feature"&&["iphone","android","tablet","laptop"].includes(slide.device)&&Math.abs(sourceRatio-(slide.device==="tablet"?.78:slide.device==="laptop"?1.6:.5))>.18)warnings.push("Screen crop may hide important UI; replace or adjust the source screenshot.");if(!slide.headline.trim())warnings.push("Missing headline");if(project.format==="feature"&&(String(slide.headline||"").trim()||String(slide.subtitle||"").trim()||String(slide.callout||"").trim()))warnings.push("Google Play guidance recommends feature graphics without added text or duplicated app-icon branding.");if(slide.headline.length>48||slide.subtitle.length>82||(slide.callout||"").length>36)warnings.push("Copy may be too dense at store-thumbnail size");if(titleOverflow||subtitleOverflow)warnings.push("Text may overflow its text area");if(contrastRatio(theme.ink,slide.background)<4.5)warnings.push("Headline contrast may be too low");if(contrastRatio(slide.accent,slide.background)<3)warnings.push("Accent contrast is low against the background");if(slide.titleOffset < -3)warnings.push("Headline is close to the top safe area");if(slide.background!==theme.bg||slide.accent!==theme.accent)warnings.push("This slide differs from the shared theme colors");if(project.slides.length<storeSlideMinimum(project.format))warnings.push(`This store format recommends at least ${storeSlideMinimum(project.format)} screenshot${storeSlideMinimum(project.format)>1?"s":""}.`);if(project.slides.length>storeSlideLimit(project.format))warnings.push(`This format supports up to ${storeSlideLimit(project.format)} slides; remove extra slides before exporting.`);const safe=format.safeArea||{top:.06,right:.06,bottom:.06,left:.06};const safeNote=project.format==="feature"?"Feature graphic focal safe zone: approximately 15% top, 20% bottom and 10% sides; keep key artwork centered.":`Composition guide: keep key copy inside top ${(safe.top*100).toFixed(0)}%, bottom ${(safe.bottom*100).toFixed(0)}% and side ${(safe.left*100).toFixed(0)}% margins.`;if(warnings.length)$("ss-quality").innerHTML="<strong>Review this slide</strong>"+warnings.map(w=>`<span>• ${escapeHTML(w)}</span>`).join("")+`<span>${safeNote}</span>`;else $("ss-quality").innerHTML=`<strong>Looks good at a glance</strong><span>${safeNote} Review device-screen cropping and verify current store requirements.</span>`;
-        $("ss-format-note").textContent=`${format.platform} · ${format.category} · ${format.width} × ${format.height} px · ${format.orientation} · ${format.note}`;$("ss-preview-label").textContent=slide.name; $("ss-secondary-remove").disabled=!slide.secondaryScreenshot;
+        const warnings=[];const theme=storeThemes[project.theme]||storeThemes.clean;if(!slide.screenshot)warnings.push("Missing app screenshot");if(slide.layout==="duo"&&!slide.secondaryScreenshot)warnings.push("Duo layout needs a second device screenshot.");if(project.format==="feature"&&sourceRatio&&Math.abs(sourceRatio-1024/500)>.35)warnings.push("Feature graphic input should be wide 1024 × 500 artwork; portrait phone screens will appear narrow.");if(sourceRatio&&project.format!=="feature"&&["iphone","android","tablet","laptop"].includes(slide.device)&&Math.abs(sourceRatio-(slide.device==="tablet"?.78:slide.device==="laptop"?1.6:.5))>.18)warnings.push("Screen crop may hide important UI; replace or adjust the source screenshot.");if(!slide.headline.trim())warnings.push("Missing headline");if(project.format==="feature"&&(String(slide.headline||"").trim()||String(slide.subtitle||"").trim()||String(slide.callout||"").trim()))warnings.push("Google Play guidance recommends feature graphics without added text or duplicated app-icon branding.");if(slide.headline.length>48||slide.subtitle.length>82||(slide.callout||"").length>36)warnings.push("Copy may be too dense at store-thumbnail size");if(titleOverflow||subtitleOverflow)warnings.push("Text may overflow its text area");if(contrastRatio(theme.ink,slide.background)<4.5)warnings.push("Headline contrast may be too low");if(contrastRatio(slide.accent,slide.background)<3)warnings.push("Accent contrast is low against the background");if(slide.titleOffset < -3)warnings.push("Headline is close to the top safe area");if(slide.background!==theme.bg||slide.accent!==theme.accent)warnings.push("This slide differs from the shared theme colors");if(["play-phone","play-landscape"].includes(project.format)&&project.slides.length<4)warnings.push("Google Play recommends 4+ high-resolution screenshots for recommendation surfaces. Its separate publication minimum is 2 screenshots across different device types.");if(project.slides.length<storeSlideMinimum(project.format))warnings.push(`This store format recommends at least ${storeSlideMinimum(project.format)} screenshot${storeSlideMinimum(project.format)>1?"s":""}.`);if(project.slides.length>storeSlideLimit(project.format))warnings.push(`This format supports up to ${storeSlideLimit(project.format)} slides; remove extra slides before exporting.`);const safe=format.safeArea||{top:.06,right:.06,bottom:.06,left:.06};const safeNote=project.format==="feature"?"Feature graphic focal safe zone: approximately 15% top, 20% bottom and 10% sides; keep key artwork centered.":`Composition guide: keep key copy inside top ${(safe.top*100).toFixed(0)}%, bottom ${(safe.bottom*100).toFixed(0)}% and side ${(safe.left*100).toFixed(0)}% margins.`;if(warnings.length)$("ss-quality").innerHTML="<strong>Review this slide</strong>"+warnings.map(w=>`<span>• ${escapeHTML(w)}</span>`).join("")+`<span>${safeNote}</span>`;else $("ss-quality").innerHTML=`<strong>Looks good at a glance</strong><span>${safeNote} Review device-screen cropping and verify current store requirements.</span>`;
+        $("ss-format-note").textContent=`${format.platform} · ${format.category} · ${format.width} × ${format.height} px · ${format.orientation} · Output follows this selected preset; source-image orientation does not change the export canvas. ${format.note}`;$("ss-preview-label").textContent=slide.name; $("ss-secondary-remove").disabled=!slide.secondaryScreenshot;
       }catch(error){if(token!==storeRenderToken)return;const fallback=$("ss-preview-fallback");if(slide?.screenshot){fallback.src=slide.screenshot;fallback.hidden=false;$("ss-canvas").hidden=true;}$("ss-quality").innerHTML=`<strong>Preview fallback shown</strong><span>${escapeHTML(error.message||"The designed preview could not be rendered")}</span><span>Your uploaded source image is still visible. Try a PNG or JPEG export if the device frame cannot be rendered.</span>`;console.warn("Store Studio preview render failed:",error);}
     }
     function contrastRatio(hexA,hexB){const lum=hex=>{const rgb=hex.match(/[a-f\d]{2}/gi)?.map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)||[0,0,0];return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};const a=lum(hexA),b=lum(hexB);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);}
@@ -2248,7 +1791,7 @@ entries.push(textEntry("manifest.webmanifest", JSON.stringify({
         app.storeSelected=index;setStoreDirty("Screenshot replaced · save project to keep this change");await renderStoreStudio();notify("Screenshot replaced successfully.");
       }catch(error){$("ss-save-status").textContent="Replacement failed · original screenshot retained";notify(error.message||"Could not replace this screenshot.");}
     });
-    function updateStoreExportOptions(){const fmt=storeFormats[$("ss-format").value]||storeFormats["play-phone"];const select=$("ss-export-format");[...select.options].forEach(option=>{option.disabled=!fmt.exportTypes.includes(option.value);});if(!fmt.exportTypes.includes(select.value))select.value=fmt.exportTypes[0];}
+    function updateStoreExportOptions(){const fmt=storeFormats[$("ss-format").value]||storeFormats["play-phone"];const select=$("ss-export-format");[...select.options].forEach(option=>{option.disabled=!fmt.exportTypes.includes(option.value);});if(!fmt.exportTypes.includes(select.value))select.value=fmt.exportTypes[0];$("ss-format-note").textContent=`${fmt.platform} · ${fmt.category} · ${fmt.width} × ${fmt.height} px · ${fmt.orientation} · Output follows this selected preset; source-image orientation does not change the export canvas. ${fmt.note}`;}
     $("ss-project-name").addEventListener("input",()=>{if(app.storeProject){app.storeProject.name=$("ss-project-name").value.slice(0,80);setStoreDirty("Project name changed");}});
     $("ss-format").addEventListener("change",()=>{if(!app.storeProject)return;app.storeProject.format=$("ss-format").value;updateStoreExportOptions();setStoreDirty("Store format changed");renderStoreStudio();});
     $("ss-template").addEventListener("change",()=>{const template=$("ss-template").value,defaults=storeTemplateDefaults[template]||storeTemplateDefaults.clean;if(!app.storeProject){$("ss-device").value=defaults.device;return;}app.storeProject.template=template;app.storeProject.device=defaults.device;$("ss-device").value=defaults.device;app.storeProject.slides.forEach(slide=>{slide.layout=defaults.layout;slide.device=defaults.device;});setStoreDirty("Template system changed");renderStoreStudio();});
@@ -2805,25 +2348,67 @@ const BRAND_KITS_KEY = "edsizer-brand-kits-v1";
       } catch (error) { if (error.name !== "AbortError") notify("Sharing is unavailable in this browser."); }
     });
 
-    // Contact form deliberately opens the user's email client; no server submission is implied.
+    // Contact form submits to the same-origin PHP endpoint. Success is shown
+    // only when the server confirms that its mail system accepted the message.
     const contactForm = $("contact-form");
-    if (contactForm) contactForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const data = new FormData(contactForm);
-      const clean = (value, max) => String(value ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
-      const name = clean(data.get("name"), 100);
-      const email = clean(data.get("email"), 160);
-      const topic = clean(data.get("topic"), 80);
-      const message = clean(data.get("message"), 3000);
-      if (!name || !email || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        notify("Please check your name, email address and message.");
-        return;
-      }
-      const subject = `[Edsizer] ${topic || "Inquiry"}`;
-      const body = `Name: ${name}\nReply email: ${email}\nTopic: ${topic}\n\n${message}`;
-      location.href = `mailto:edsizer23tech@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      notify("Your email app is opening. Review and send the message there.");
-    });
+    if (contactForm) {
+      const contactStatus = contactForm.querySelector(".contact-status");
+      const contactButton = contactForm.querySelector('button[type="submit"]');
+      const setContactStatus = (message, state = "info") => {
+        if (!contactStatus) return;
+        contactStatus.textContent = message;
+        contactStatus.dataset.state = state;
+      };
+      contactForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const data = new FormData(contactForm);
+        const clean = (value, max) => String(value ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
+        const payload = {
+          name: clean(data.get("name"), 100),
+          email: clean(data.get("email"), 160),
+          topic: clean(data.get("topic"), 80),
+          message: clean(data.get("message"), 3000),
+          website: clean(data.get("website"), 200)
+        };
+        if (!payload.name || !payload.email || !payload.message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+          setContactStatus("Please check your name, email address and message before sending.", "error");
+          notify("Please check your contact form.");
+          return;
+        }
+        if (contactButton) {
+          contactButton.disabled = true;
+          contactButton.setAttribute("aria-busy", "true");
+        }
+        setContactStatus("Sending your message…", "pending");
+        try {
+          const response = await fetch("contact.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload),
+            credentials: "same-origin"
+          });
+          let result = {};
+          try { result = await response.json(); } catch {}
+          if (!response.ok || result.ok !== true) {
+            throw new Error(result.message || `The contact service returned HTTP ${response.status}.`);
+          }
+          setContactStatus(result.message || "Your message was accepted by the server's mail system. Delivery to the inbox is not confirmed.", "success");
+          contactForm.reset();
+          notify("The server accepted your message for delivery.");
+        } catch (error) {
+          const message = !navigator.onLine
+            ? "You appear to be offline. Reconnect to the internet and try sending again."
+            : (error?.message || "The contact service could not accept your message. Please try again later or email edsizer23tech@gmail.com.");
+          setContactStatus(message, "error");
+          notify("Your message was not submitted.");
+        } finally {
+          if (contactButton) {
+            contactButton.disabled = false;
+            contactButton.removeAttribute("aria-busy");
+          }
+        }
+      });
+    }
 
     // Installation is intentionally delegated to the browser's native PWA UI.
     // No custom install control is shown; unsupported browsers remain unobtrusive.

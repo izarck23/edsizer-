@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#006A60">
   <meta name="application-name" content="Edsizer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; base-uri 'self' file:; object-src 'none'; form-action 'self' mailto:; script-src 'self' file: https://esm.sh; connect-src 'self' file: https://esm.sh; style-src 'self' 'unsafe-inline' file:; img-src 'self' file: data: blob:; font-src 'self' file: data:; worker-src 'self' file: blob:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; base-uri 'self' file:; object-src 'none'; form-action 'self'; script-src 'self' file: https://esm.sh; connect-src 'self' file: https://esm.sh; style-src 'self' 'unsafe-inline' file:; img-src 'self' file: data: blob:; font-src 'self' file: data:; worker-src 'self' file: blob:">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icons/edsizer.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icons/favicon-64.png" sizes="64x64" type="image/png">
@@ -30,11 +30,11 @@
   <meta name="twitter:image" content="https://izarck23.github.io/edsizer-/assets/images/edsizer-workspace.webp">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Edsizer","url":"https://izarck23.github.io/edsizer-/","applicationCategory":"DesignApplication","operatingSystem":"Web","description":"Free online image editor, image resize and crop tool, app icon creator, batch image converter and Google Play or App Store screenshot maker. Core editing and exports run locally in the browser.","featureList":["Browser image editor","Image resize and crop","App icon creation","App Store and Google Play screenshot design","Batch image conversion","Local project export"],"browserRequirements":"Modern browser with Canvas, Blob and download support; internet for hosting and optional external icon library","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <title>Edsizer — Free Online Image Editor & App Screenshot Maker</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=23.5">
-  <link rel="stylesheet" href="assets/css/responsive.css?v=23.5">
-  <link rel="stylesheet" href="assets/css/polish.css?v=23.5">
-  <link rel="stylesheet" href="assets/css/iconpark.css?v=23.5">
-  <link rel="stylesheet" href="assets/css/store-studio.css?v=23.5">
+  <link rel="stylesheet" href="assets/css/style.css?v=23.5.3">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=23.5.3">
+  <link rel="stylesheet" href="assets/css/polish.css?v=23.5.3-r11">
+  <link rel="stylesheet" href="assets/css/iconpark.css?v=23.5.3">
+  <link rel="stylesheet" href="assets/css/store-studio.css?v=23.5.3">
 </head>
 <body>
   <section class="intro-screen" id="intro-screen" hidden aria-label="Welcome to Edsizer" aria-modal="true" role="dialog">
@@ -46,8 +46,8 @@
       <p class="intro-copy">Design better. Launch ready.</p>
       <div class="intro-showcase" aria-label="Three Edsizer workspace previews">
         <article class="intro-shot"><div class="intro-shot-head"><b>Template Studio</b><span>01</span></div><img class="intro-shot-image" loading="eager" decoding="async" src="assets/previews/templates.webp" alt="Edsizer editable template library"><div class="intro-shot-foot"><span>Editable layouts</span><b>01 / 03</b></div></article>
-        <article class="intro-shot"><div class="intro-shot-head"><b>Image Editor</b><span>02</span></div><img class="intro-shot-image" loading="eager" decoding="async" src="assets/previews/editor.webp" alt="Edsizer image editor workspace"><div class="intro-shot-foot"><span>Refine every detail</span><b>02 / 03</b></div></article>
-        <article class="intro-shot"><div class="intro-shot-head"><b>Projects &amp; Brand</b><span>03</span></div><img class="intro-shot-image" loading="eager" decoding="async" src="assets/previews/projects.webp" alt="Edsizer projects and brand kit workspace"><div class="intro-shot-foot"><span>Keep work organized</span><b>03 / 03</b></div></article>
+        <article class="intro-shot"><div class="intro-shot-head"><b>Image Editor</b><span>02</span></div><img class="intro-shot-image" loading="lazy" decoding="async" src="assets/previews/editor.webp" alt="Edsizer image editor workspace"><div class="intro-shot-foot"><span>Refine every detail</span><b>02 / 03</b></div></article>
+        <article class="intro-shot"><div class="intro-shot-head"><b>Projects &amp; Brand</b><span>03</span></div><img class="intro-shot-image" loading="lazy" decoding="async" src="assets/previews/projects-showcase.svg" alt="Illustrative Edsizer projects dashboard with three sample project thumbnails and a populated brand kit; examples are not user-saved files"><div class="intro-shot-foot"><span>Keep work organized</span><b>03 / 03</b></div></article>
       </div>
       <button class="button primary intro-start" id="intro-start" type="button">Start creating <span aria-hidden="true">→</span></button>
       <button class="intro-skip" id="intro-skip" type="button">Skip</button>
@@ -320,11 +320,12 @@
           <a class="store-guide-card" href="https://support.google.com/googleplay/android-developer/answer/9866151?hl=en" target="_blank" rel="noopener noreferrer"><img class="store-brand-lockup" src="assets/icons/google-play-lockup.svg" alt="Google Play" width="320" height="92"><strong>Google Play</strong><span>Official Android developer listing and screenshot guidance ↗</span></a>
           <a class="store-guide-card" href="https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/" target="_blank" rel="noopener noreferrer"><img class="store-brand-lockup" src="assets/icons/app-store-lockup.svg" alt="Apple App Store" width="320" height="92"><strong>Apple App Store</strong><span>Official iPhone and iPad screenshot specifications ↗</span></a>
           <a class="store-guide-card" href="https://apkpure.com/" target="_blank" rel="noopener noreferrer"><img class="store-brand-lockup" src="assets/icons/apkpure-lockup.svg" alt="APKPure" width="320" height="92"><strong>APKPure</strong><span>Visit the official APKPure website and publishing information ↗</span></a>
+          <a class="store-guide-card" href="https://developer.huawei.com/consumer/en/doc/agc-release_app" target="_blank" rel="noopener noreferrer"><span class="store-guide-wordmark" aria-hidden="true">AppGallery</span><strong>Huawei AppGallery</strong><span>Official mobile app listing and visual asset requirements ↗</span></a>
         </section>
         <div class="store-workflow" id="store-workflow" hidden>
           <div class="store-config-bar">
             <label>Project name<input id="ss-project-name" type="text" maxlength="80" value="Store screenshot set"></label>
-            <label>Store format<select id="ss-format"><option value="play-phone">Google Play · Android phone · 1080 × 1920</option><option value="play-tablet">Google Play · Tablet portrait · 1440 × 2560</option><option value="play-landscape">Google Play · Landscape · 1920 × 1080</option><option value="apple-69">Apple · iPhone 6.9″ · 1320 × 2868</option><option value="apple-67">Apple · iPhone 6.5″ · 1284 × 2778</option><option value="apple-63">Apple · iPhone 6.3″ · 1206 × 2622</option><option value="apple-ipad">Apple · iPad 13″ · 2064 × 2752</option><option value="apple-ipad-landscape">Apple · iPad 13″ landscape · 2752 × 2064</option><option value="huawei">Huawei AppGallery · Portrait · 1080 × 1920</option><option value="samsung">Samsung Galaxy Store · Custom portrait · 1080 × 1920</option><option value="feature">Google Play feature graphic · 1024 × 500</option><option value="custom">Custom portrait · 1080 × 1920</option></select></label>
+            <label>Store format<select id="ss-format"><option value="play-phone">Google Play · Android phone · 1080 × 1920</option><option value="play-tablet">Google Play · Tablet portrait · 1440 × 2560</option><option value="play-tablet-landscape">Google Play · Tablet landscape · 2560 × 1440</option><option value="play-landscape">Google Play · Landscape · 1920 × 1080</option><option value="apple-18-pro-max">Apple · iPhone 18 Pro Max · 1260 × 2736</option><option value="apple-18-pro-max-landscape">Apple · iPhone 18 Pro Max landscape · 2736 × 1260</option><option value="apple-air">Apple · iPhone Air · 1290 × 2796</option><option value="apple-air-landscape">Apple · iPhone Air landscape · 2796 × 1290</option><option value="apple-69">Apple · iPhone 16 Pro Max · 1320 × 2868</option><option value="apple-18-pro">Apple · iPhone 18 Pro · 1179 × 2556</option><option value="apple-18-pro-landscape">Apple · iPhone 18 Pro landscape · 2556 × 1179</option><option value="apple-67">Apple · iPhone 6.5″ · 1284 × 2778</option><option value="apple-63">Apple · iPhone 6.3″ · 1206 × 2622</option><option value="apple-ipad">Apple · iPad 13″ · 2064 × 2752</option><option value="apple-ipad-alt">Apple · iPad 13″ · 2048 × 2732</option><option value="apple-ipad-landscape">Apple · iPad 13″ landscape · 2752 × 2064</option><option value="huawei">Huawei AppGallery · Portrait · 450 × 800</option><option value="huawei-landscape">Huawei AppGallery · Landscape · 800 × 450</option><option value="samsung">Samsung Galaxy Store · Custom portrait · 1080 × 1920</option><option value="feature">Google Play feature graphic · 1024 × 500</option><option value="custom">Custom portrait · 1080 × 1920</option></select></label>
             <label>Visual system<select id="ss-template"><option value="clean">01 · Clean product</option><option value="bold">02 · Bold statement</option><option value="editorial">03 · Warm editorial</option><option value="gradient">04 · Soft gradient</option></select></label>
             <label>Theme<select id="ss-theme"><option value="clean">Clean neutral</option><option value="dark">Dark editorial</option><option value="fintech">Modern fintech</option><option value="wellness">Calm wellness</option><option value="productivity">Bold productivity</option><option value="playful">Playful consumer</option><option value="mono">Minimal monochrome</option><option value="soft">Soft gradient</option><option value="contrast">High contrast</option><option value="business">Professional business</option><option value="editorial">Warm editorial</option><option value="blue">Tech blue</option><option value="green">Green growth</option><option value="purple">Purple creative</option><option value="orange">Orange energy</option><option value="navy">Deep navy</option><option value="light-accent">Light mode · accent</option><option value="neon">Dark mode · neon accent</option></select></label>
             <label>Device presentation<select id="ss-device"><option value="iphone">Generic phone · iOS-ready screen</option><option value="android">Android · graphite glass</option><option value="tablet">Tablet · precision frame</option><option value="laptop">Laptop · wide display</option><option value="multi">Phone + tablet + laptop</option><option value="none">No device frame</option></select></label><label>Frame finish<select id="ss-finish"><option value="light">Light titanium</option><option value="dark">Graphite dark</option></select></label>
@@ -471,11 +472,12 @@
       <article class="contact-social-card"><span class="label">STAY CONNECTED</span><h3>Contact Edsizer</h3><p>Reach the independent developer through the active WhatsApp channel.</p><div class="contact-social-icons"><a href="https://wa.me/254768014559" target="_blank" rel="noopener noreferrer" aria-label="Edsizer on WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3 20.3l1.2-4.9A8.4 8.4 0 1 1 20.5 11.7Z"/><path d="M8.4 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.6 1.1 1.5 2 2.6 2.6.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.2-.7 1.6-.5.5-1.2.7-2 .6-1.1-.2-2.5-.8-4-2.2-1.2-1.1-2.1-2.5-2.4-3.6-.3-1 .1-2 .7-2.9Z"/></svg></a></div><small class="contact-social-caption">WhatsApp contact</small></article>
       <div class="contact-help-note"><b>For a faster fix</b><p>Include your device, browser, the Edsizer workspace, and the steps that caused the issue. Please do not share passwords or private account details.</p></div>
     </div>
-    <form id="contact-form" class="contact-form contact-form-pro"><div class="contact-form-heading"><span>MESSAGE THE DEVELOPER</span><h3>How can we help?</h3><p>Complete the form and your email app will open with the message ready for you to review. Nothing is submitted until you send it.</p></div>
+    <form id="contact-form" class="contact-form contact-form-pro" method="post" action="contact.php"><div class="contact-form-heading"><span>MESSAGE THE DEVELOPER</span><h3>How can we help?</h3><p>Send your message through the Edsizer contact service. We will show whether the server accepted it or whether submission failed.</p></div>
       <div class="contact-form-grid"><label>Your name<input name="name" autocomplete="name" required maxlength="100" placeholder="Your full name"></label><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="160" placeholder="you@example.com"></label></div>
       <label>What is this about?<select name="topic"><option>General inquiry</option><option>Technical support / bug report</option><option>Feature request</option><option>Partnership / collaboration</option><option>Feedback about Edsizer</option></select></label>
       <label>Your message<textarea name="message" rows="6" required maxlength="3000" placeholder="Tell us what happened or what you would like to achieve..."></textarea></label>
-      <button class="button primary contact-submit" type="submit">Prepare email <span aria-hidden="true">→</span></button><p class="hint">This form opens your device's email application. It does not upload your message to an Edsizer server.</p>
+      <div class="contact-honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button class="button primary contact-submit" type="submit">Send message <span aria-hidden="true">→</span></button><p class="hint contact-status" role="status" aria-live="polite">Your message is sent only after you press Send message. Do not include passwords or sensitive information.</p>
     </form>
   </div>
 </section>
@@ -484,7 +486,7 @@
     <p class="label">LEGAL · PRIVACY</p>
     <h2>Privacy policy</h2>
     <button class="button" id="privacy-info" type="button">Your data and local projects</button>
-    <p><strong>Effective date: 30 November 2026</strong></p>
+    <p><strong>Effective date: 8 December 2026</strong></p>
     <p><strong>About the operator:</strong> Edsizer is an independent creative software project founded by Codertech and developed by Isaac. For privacy questions, contact <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>.</p>
     <h3>1. How Edsizer works</h3>
     <p>Edsizer is a browser-based creative workspace. Images you open in the editor and Store Studio are processed in your browser. Projects and preferences may be stored in your browser using IndexedDB and localStorage. Edsizer does not currently provide user accounts or cloud project storage.</p>
@@ -493,7 +495,7 @@
     <h3>3. Website and connection data</h3>
     <p>When you visit Edsizer, the active hosting and content-delivery providers may process ordinary technical information such as your IP address, browser and device details, requested files, request times and security logs to deliver, maintain and protect the site. The hosting provider may change if the site moves between GitHub Pages and Hostinger. Each provider's own privacy notice and terms apply to its processing of this information.</p>
     <h3>4. Contact messages</h3>
-    <p>The contact form prepares a message in your device's email application. It does not submit the message to an Edsizer form server. If you send the email, your email provider and the recipient's mailbox will process and store it. Please do not include passwords, payment details or sensitive personal information.</p>
+    <p>When you submit the contact form, the service receives your name, reply email address, topic and message, then asks the hosting server's mail system to send them to edsizer23tech@gmail.com. A success response means the host mail system accepted the message for delivery; it does not guarantee inbox delivery. The endpoint temporarily stores timestamps with a one-way hash of the connection IP address to limit repeated submissions. The hosting provider may retain ordinary security logs. Contact messages may remain in the recipient mailbox and provider backups. Please do not submit passwords, payment details or sensitive personal information.</p>
     <h3>5. Browser storage and offline access</h3>
     <p>Edsizer uses browser storage and service-worker caching for project persistence and application functionality. The application is designed to use HTTPS hosting and browser security controls; the hosting platform remains responsible for its infrastructure and server-side protections. Browser storage is not a separate encrypted vault. Anyone with access to your unlocked device or browser profile may be able to access locally stored work. Export backups of important projects and secure your device.</p>
     <h3>6. External resources</h3>
@@ -512,7 +514,7 @@
   <div class="section legal-copy">
     <p class="label">LEGAL · SERVICE TERMS</p>
     <h2>Terms of service</h2>
-    <p><strong>Effective date: 30 November 2026</strong></p>
+    <p><strong>Effective date: 8 December 2026</strong></p>
     <p><strong>About Edsizer:</strong> Edsizer is an independent creative software project founded by Codertech and developed by Isaac. Questions about these terms may be sent to <a href="mailto:edsizer23tech@gmail.com">edsizer23tech@gmail.com</a>.</p>
     <h3>1. Using the service</h3>
     <p>These terms apply when you use Edsizer's browser-based image editing, design, template, icon, batch and Store Studio features. By using the service, you agree to use it lawfully and responsibly. Stop using the service if you do not agree to these terms.</p>
@@ -553,7 +555,7 @@
     <h3>How Edsizer connects to other services</h3>
     <div class="integration-list">
       <article class="integration"><h3>Icon library</h3><p>The Icon Packs workspace loads the open-source IconPark library when you open it. This requires an internet connection. Your image projects are not sent to the library provider.</p></article>
-      <article class="integration"><h3>Email and contact</h3><p>The contact form opens your device's email application so you can review and send your message. Edsizer does not receive form submissions through a website server.</p></article>
+      <article class="integration"><h3>Email and contact</h3><p>The contact form sends your name, reply address, topic and message to the website's PHP mail endpoint, which forwards it to the Edsizer support mailbox. Server acceptance is not proof of inbox delivery. A PHP-enabled host with outbound mail configured is required.</p></article>
       <article class="integration"><h3>External platform resources</h3><p>Links to app-store documentation and other resources open websites operated by their respective providers. Their own terms and privacy notices apply.</p></article>
       <article class="integration"><h3>Your files stay on your device</h3><p>Image editing and project storage run in your browser. Keep a downloaded backup of important projects and avoid clearing site data until you have saved your work.</p></article>
     </div>
@@ -719,8 +721,8 @@
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="assets/js/app.js?v=23.5" defer></script>
-  <script src="assets/js/iconpark.js?v=23.5" defer></script>
-  <script src="assets/js/pwa.js?v=23.5" defer></script>
+  <script type="module" src="assets/js/app.js?v=23.5.3-r11"></script>
+  <script src="assets/js/iconpark.js?v=23.5.3-r12" defer></script>
+  <script src="assets/js/pwa.js?v=23.5.3" defer></script>
 </body>
 </html>

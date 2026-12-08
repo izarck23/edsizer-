@@ -1,6 +1,6 @@
 # Edsizer Privacy Policy
 
-**Effective date:** 30 November 2026
+**Effective date:** 8 December 2026
 **Project:** Edsizer — an independent creative software project founded by Codertech and developed by Isaac
 **Contact:** edsizer23tech@gmail.com
 
@@ -14,11 +14,13 @@ Your source images and project files are not routinely uploaded to an Edsizer ap
 
 ## 3. Website and connection data
 
-When you visit Edsizer, the active hosting and content-delivery providers may process ordinary technical information such as your IP address, browser and device details, requested files, request times, and security logs to deliver, maintain and protect the site. The hosting provider may change if the site moves between GitHub Pages and Hostinger. Each provider's own privacy notice and terms apply to its processing of this information.
+When you visit Edsizer, the active hosting and content-delivery providers may process ordinary technical information such as your IP address, browser and device details, requested files, request times, and security logs to deliver, maintain and protect the site. The selected hosting provider processes ordinary website requests and security logs to deliver, maintain and protect the site. Its own privacy notice and terms apply to that processing.
 
 ## 4. Contact messages
 
-The contact form prepares a message in your device's email application. It does not submit the message to an Edsizer form server. If you send the email, your email provider and the recipient's mailbox will process and store it. Please do not include passwords, payment details, or sensitive personal information.
+When you submit the Edsizer contact form, the contact service receives the name, reply email address, topic and message you enter. The hosting server uses these details to prepare and send an email to edsizer23tech@gmail.com. The message may be processed by the hosting provider and its configured mail transport. The reply address is included so the developer can respond. A successful form response means the host mail system accepted the message for delivery; it does not guarantee inbox delivery.
+
+To limit abuse, the endpoint temporarily stores message timestamps associated with a one-way hash of the connection IP address. The raw IP address is not written into that rate-limit file. The host may also keep ordinary web-server security/access logs under its own retention policy. Contact messages may remain in the recipient mailbox and provider backups according to those providers' policies. Please do not submit passwords, payment details or sensitive personal information. For privacy questions or deletion requests, email edsizer23tech@gmail.com.
 
 ## 5. Browser storage and offline access
 
