@@ -1,9 +1,9 @@
 /* Edsizer Current service worker — lean versioned shell cache and safe upgrades. */
 "use strict";
-const CACHE_VERSION = "edsizer-shell-v24-5-0-home-project-features";
+const CACHE_VERSION = "edsizer-shell-v24-5-1-accessibility";
 const APP_SHELL = [
   "./index.html", "./manifest.json",
-  "./assets/css/style.css?v=23.5.3", "./assets/css/responsive.css?v=23.5.3", "./assets/css/polish.css?v=24.0.0-template-library-ux", "./assets/css/home-refresh.css?v=24.5.0-project-previews", "./assets/css/onboarding-premium.css?v=24.4.0-desktop-layout",
+  "./assets/css/style.css?v=23.5.3", "./assets/css/responsive.css?v=23.5.3", "./assets/css/polish.css?v=24.5.1-accessibility", "./assets/css/home-refresh.css?v=24.5.0-project-previews", "./assets/css/onboarding-premium.css?v=24.4.0-desktop-layout",
   "./assets/js/app.js?v=24.5.0-project-library-autosave", "./assets/js/home-refresh.js?v=24.5.0-project-previews", "./assets/js/core/canvas-utils.js?v=23.5.3", "./assets/js/core/file-utils.js?v=23.5.3", "./assets/js/core/zip-utils.js?v=23.5.3", "./assets/js/export/image-exports.js?v=23.5.3", "./assets/js/editor/pixel-processing.js?v=23.5.3", "./assets/js/editor/history.js?v=23.5.3", "./assets/js/editor/image-adjustments.js?v=23.5.3", "./assets/js/editor/layer-renderer.js?v=23.5.3", "./assets/js/store/formats.js?v=24.4.0-games", "./assets/js/pwa.js?v=24.5.0-project-library-autosave", "./assets/js/iconpark.js?v=23.5.3-r12", "./assets/css/iconpark.css?v=23.5.3", "./assets/css/store-studio.css?v=24.4.0-store-focus-game", "./assets/css/icon-studio.css?v=24.2.0-workspace-ux", "./assets/js/icon-studio.js?v=24.5.0-icon-project-autosave",
   "./assets/icons/edsizer.svg", "./assets/icons/google-play-lockup.svg", "./assets/icons/app-store-lockup.svg", "./assets/icons/apkpure-lockup.svg", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/favicon-64.png", "./assets/icons/apple-touch-icon-180.png",
   "./assets/previews/templates.webp", "./assets/previews/editor.webp", "./assets/previews/projects-showcase.svg", "./assets/previews/store-studio.svg",
