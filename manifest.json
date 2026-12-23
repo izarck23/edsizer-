@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Edsizer — Creative Asset Studio",
+  "name": "Edsizer \u2014 Creative Asset Studio",
   "short_name": "Edsizer",
-  "description": "A free, local-first creative studio with 34 editable designs, image editing, app-store screenshots, app icons, batch processing and private browser-based projects.",
+  "description": "A local-first creative studio with editable templates, image editing, app-store screenshot production, app icons, batch processing and private browser-based projects.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f3f5ef",
-  "theme_color": "#f3f5ef",
+  "background_color": "#f7f8fc",
+  "theme_color": "#f7f8fc",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",

@@ -1,12 +1,12 @@
 # Edsizer Privacy Policy
 
-**Effective date:** 8 December 2026
+**Effective date:** 23 December 2026
 **Project:** Edsizer — an independent creative software project founded by Codertech and developed by Isaac
 **Contact:** edsizer23tech@gmail.com
 
 ## 1. How Edsizer works
 
-Edsizer is a browser-based creative workspace. Images opened in the editor and Store Studio are processed in your browser. Projects and preferences may be stored in your browser using IndexedDB and localStorage. Edsizer does not currently provide user accounts or cloud project storage.
+Edsizer is a browser-based creative workspace. Images opened in the editor and Store Studio are processed in your browser. Projects and preferences may be stored in your browser using IndexedDB and localStorage. The current build can keep multiple saved image and Store Studio project records in the local project index, with autosave for supported Image Editor, Icon Studio and Store Studio changes. Edsizer does not currently provide user accounts or cloud project storage.
 
 ## 2. Images and projects
 
@@ -18,17 +18,17 @@ When you visit Edsizer, the active hosting and content-delivery providers may pr
 
 ## 4. Contact messages
 
-When you submit the Edsizer contact form, the contact service receives the name, reply email address, topic and message you enter. The hosting server uses these details to prepare and send an email to edsizer23tech@gmail.com. The message may be processed by the hosting provider and its configured mail transport. The reply address is included so the developer can respond. A successful form response means the host mail system accepted the message for delivery; it does not guarantee inbox delivery.
+When you submit the Edsizer contact form, the contact service receives the name, reply email address, topic and message you enter. Where the selected hosting configuration supports the Edsizer contact endpoint, the hosting service uses these details to prepare and send an email to edsizer23tech@gmail.com. Static-only hosting (including GitHub Pages) cannot execute the bundled PHP or Node contact endpoint, so contact delivery must be configured separately before the form can be offered as active there. The message may be processed by the hosting provider and its configured mail transport. The reply address is included so the developer can respond. A successful form response means the host mail system accepted the message for delivery; it does not guarantee inbox delivery.
 
 To limit abuse, the endpoint temporarily stores message timestamps associated with a one-way hash of the connection IP address. The raw IP address is not written into that rate-limit file. The host may also keep ordinary web-server security/access logs under its own retention policy. Contact messages may remain in the recipient mailbox and provider backups according to those providers' policies. Please do not submit passwords, payment details or sensitive personal information. For privacy questions or deletion requests, email edsizer23tech@gmail.com.
 
 ## 5. Browser storage and offline access
 
-Edsizer uses browser storage and service-worker caching for project persistence and application functionality. The application is designed to use HTTPS hosting and browser security controls; the hosting platform remains responsible for its infrastructure and server-side protections. Browser storage is not a separate encrypted vault. Anyone with access to your unlocked device or browser profile may be able to access locally stored work. Export backups of important projects and secure your device.
+Edsizer uses browser storage and service-worker caching for project persistence and application functionality. The application is designed to use HTTPS hosting and browser security controls; the hosting platform remains responsible for its infrastructure and server-side protections. Browser storage is not a separate encrypted vault. Anyone with access to your unlocked device or browser profile may be able to access locally stored work. Browser storage can be cleared or evicted and is not a cloud backup. Export backups of important projects and secure your device.
 
 ## 6. External resources
 
-Some links open third-party websites. The Icon Packs workspace loads its open-source icon library from the esm.sh content-delivery service when you open that workspace. Those providers may receive ordinary connection information such as your IP address and browser request metadata. Your image projects are not sent to the icon library provider.
+Some links open third-party websites. The Icon Packs workspace loads its open-source icon library from the esm.sh content-delivery service when you open that workspace. Those providers may receive ordinary connection information such as your IP address and browser request metadata. Your image projects are not sent to the icon library provider. Edsizer does not bundle Hero Patterns or Haikei downloadable asset packs as built-in content; if you use assets from those services, review the current licence, attribution and usage restrictions at the source.
 
 ## 7. Cookies, analytics, and advertising
 

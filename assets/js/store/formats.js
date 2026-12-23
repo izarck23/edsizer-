@@ -1,5 +1,8 @@
 /* Store-specific output presets and slide-count guidance. */
 export const storeFormats = {
+      "play-game-phone": { platform:"Google Play Games", category:"Game · phone portrait", width:1080, height:1920, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"Game listing screenshot canvas · 1080 × 1920 portrait. Show genuine gameplay, readable HUD and representative game scenes; do not imply unavailable gameplay or features." },
+      "play-game-landscape": { platform:"Google Play Games", category:"Game · phone landscape", width:1920, height:1080, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"landscape", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"Game listing screenshot canvas · 1920 × 1080 landscape. Prioritize gameplay action and keep key UI inside safe margins." },
+      "play-game-tablet": { platform:"Google Play Games", category:"Game · tablet landscape", width:2560, height:1440, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"landscape", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"Game listing screenshot canvas · 2560 × 1440 tablet landscape. Use authentic gameplay captured on the target device class." },
       "play-phone": { platform:"Google Play", category:"Android phone portrait", width:1080, height:1920, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"Google Play publication requires at least 2 screenshots across different device types. For recommendation surfaces, 4+ high-resolution screenshots are recommended: 9:16 portrait (minimum 1080 × 1920) or 16:9 landscape (minimum 1920 × 1080). PNG/JPEG up to 8 MB; 320–3840 px per side; max side no more than 2.3× the short side." },
       "play-tablet": { platform:"Google Play", category:"Tablet portrait", width:1440, height:2560, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"portrait", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"Large-screen portrait listing: at least 4 and up to 8 screenshots per supported device type; use 9:16 or 16:9 and verify the supported device class." },
       "play-tablet-landscape": { platform:"Google Play", category:"Tablet landscape", width:2560, height:1440, safeArea:{top:.06,right:.06,bottom:.06,left:.06}, orientation:"landscape", maxBytes:8*1024*1024, exportTypes:["image/png","image/jpeg"], note:"Large-screen landscape listing: at least 4 and up to 8 screenshots per supported device type; use 16:9 and verify the supported device class." },
@@ -33,6 +36,7 @@ export function storeSlideLimit(formatKey) {
 export function storeSlideMinimum(formatKey) {
   if (formatKey === "huawei" || formatKey === "huawei-landscape") return 3;
   if (formatKey === "play-tablet" || formatKey === "play-tablet-landscape") return 4;
-  if (formatKey === "play-phone" || formatKey === "play-landscape") return 2;
+  if (["play-phone","play-landscape","play-game-phone","play-game-landscape"].includes(formatKey)) return 2;
+  if (formatKey === "play-game-tablet") return 4;
   return 1;
 }

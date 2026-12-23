@@ -1,6 +1,6 @@
 # Edsizer Terms of Service
 
-**Effective date:** 30 November 2026
+**Effective date:** 23 December 2026
 **Project:** Edsizer — an independent creative software project founded by Codertech and developed by Isaac
 **Contact:** edsizer23tech@gmail.com
 
@@ -30,7 +30,7 @@ Dimensions, file limits, preflight checks, and design guidance are practical aid
 
 ## 7. Local projects and backups
 
-Projects may be stored in your browser profile. Browser resets, private browsing, storage eviction, device failure, or clearing site data can remove projects. Export backups of important work. Edsizer cannot recover local data deleted from your device.
+Projects may be saved and autosaved in your browser profile using IndexedDB and localStorage. Browser resets, private browsing, storage eviction, device failure, or clearing site data can remove projects. Export backups of important work. Edsizer cannot recover local data deleted from your device.
 
 ## 8. Third-party services
 

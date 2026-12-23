@@ -1,54 +1,118 @@
 /* Edsizer V23.5.3: welcome, workspace preparation, safe service-worker updates and PWA registration. */
 (() => {
   "use strict";
+  // Only show the blocking recovery card when the application bootstrap truly
+  // failed. A transient script/module error during startup must not leave a
+  // permanent overlay over every SPA workspace after the app becomes ready.
+  let startupFailure = null;
+  let startupFailureTimer = 0;
+  const showStartupFailure = () => {
+    if (document.documentElement.dataset.edsizerReady === "true" || document.getElementById("edsizer-startup-error")) return;
+    const notice = document.createElement("section");
+    notice.id = "edsizer-startup-error";
+    notice.setAttribute("role", "alert");
+    notice.innerHTML = '<div><strong>Edsizer could not finish loading.</strong><p>The app did not complete startup. Check that the extracted project contains index.html and the complete assets folder. If you are using Acode, open the project folder (not the ZIP) and run its preview.</p><button type="button">Retry loading</button><small class="startup-diagnostic"></small></div>';
+    const detail = notice.querySelector(".startup-diagnostic");
+    if (detail && startupFailure) detail.textContent = `Startup detail: ${startupFailure.message}`;
+    document.body.append(notice);
+    notice.querySelector("button").addEventListener("click", () => {
+      try { sessionStorage.setItem("edsizer-retry-startup", String(Date.now())); } catch (_) {}
+      window.location.reload();
+    });
+  };
+  const clearStartupFailure = () => {
+    window.clearTimeout(startupFailureTimer);
+    startupFailureTimer = 0;
+    document.getElementById("edsizer-startup-error")?.remove();
+  };
   window.addEventListener("error", (event) => {
-    const message = String(event.message || "Application startup failed").slice(0, 180);
-    console.error("Edsizer startup/runtime error:", message, event.filename || "", event.lineno || "");
+    // Ignore resource load errors; they are not proof that the app bootstrap failed.
+    if (!event.error && (!event.message || event.message === "Script error.")) return;
     if (document.documentElement.dataset.edsizerReady === "true") return;
-    let notice = document.getElementById("edsizer-startup-error");
-    if (!notice) {
-      notice = document.createElement("section");
-      notice.id = "edsizer-startup-error";
-      notice.setAttribute("role", "alert");
-      notice.innerHTML = '<div><strong>Edsizer could not finish loading.</strong><p>Check that the ZIP was fully extracted and that index.html, assets/css and assets/js are kept together. In Acode, open the extracted project folder and run its preview again.</p><button type="button">Reload Edsizer</button></div>';
-      document.body.append(notice);
-      notice.querySelector("button").addEventListener("click", () => window.location.reload());
-    }
+    startupFailure = { message: String(event.message || event.error?.message || "Unknown startup error").slice(0, 180) };
+    console.error("Edsizer startup error:", startupFailure.message, event.filename || "", event.lineno || "");
+    if (!startupFailureTimer) startupFailureTimer = window.setTimeout(showStartupFailure, 9000);
   });
+  window.addEventListener("edsizer:ready", clearStartupFailure, { once: true });
+  // A rejected promise is logged for diagnostics, but background failures must
+  // not block navigation or display a false fatal-startup screen.
+  window.setTimeout(() => {
+    if (document.documentElement.dataset.edsizerReady === "true") clearStartupFailure();
+  }, 9500);
   window.addEventListener("unhandledrejection", (event) => {
     console.warn("Edsizer background task:", event.reason);
   });
   const intro = document.getElementById("intro-screen");
   const start = document.getElementById("intro-start");
   const skip = document.getElementById("intro-skip");
+  const back = document.getElementById("intro-back");
+  let activeIntroIndex = 0;
   const headline = document.getElementById("intro-headline");
+  const description = document.getElementById("intro-description");
+  const introCopy = [
+    ["Design visuals that stand out", "Create editable templates and polished campaign graphics for every channel."],
+    ["Refine every detail, beautifully.", "Crop, adjust, and polish your images with precise controls and reusable brand colors."],
+    ["Every platform size, together.", "Resize one design for app stores, social channels, and the web—then export clean, optimized files."],
+    ["Make your app listing stand out.", "Build a complete screenshot story with live previews, editable layouts, device frames, and export-ready files."],
+    ["Create an icon that feels like yours.", "Design, preview, and export crisp app icons with practical platform size presets."],
+    ["Your creative work, organized.", "Save projects locally, return to your designs, and keep your creative workflow in one place."]
+  ];
+  const showcase = intro?.querySelector(".intro-showcase");
+  const introDots = [...(intro?.querySelectorAll("[data-intro-slide]") || [])];
+  const setIntroSlide = (index, shouldScroll = true) => {
+    if (!showcase || !introDots.length) return;
+    const safeIndex = Math.max(0, Math.min(introDots.length - 1, Number(index) || 0));
+    activeIntroIndex = safeIndex;
+    if (headline) headline.textContent = introCopy[safeIndex][0];
+    if (description) description.textContent = introCopy[safeIndex][1];
+    if (start) start.innerHTML = safeIndex === introDots.length - 1 ? 'Start Creating <span aria-hidden="true">→</span>' : 'Continue <span aria-hidden="true">→</span>';
+    [...showcase.children].forEach((card, cardIndex) => {
+      card.classList.toggle("is-current", cardIndex === safeIndex);
+      card.setAttribute("aria-pressed", String(cardIndex === safeIndex));
+    });
+    if (back) back.disabled = safeIndex === 0;
+    introDots.forEach((dot, dotIndex) => {
+      const active = dotIndex === safeIndex;
+      dot.classList.toggle("is-active", active);
+      dot.setAttribute("aria-pressed", String(active));
+    });
+    if (shouldScroll) {
+      const card = showcase.children[safeIndex];
+      const desktopCardsFit = window.matchMedia?.("(min-width: 700px)").matches && showcase.scrollWidth <= showcase.clientWidth + 40;
+      if (card && !desktopCardsFit) {
+        const left = card.offsetLeft - (showcase.clientWidth - card.clientWidth) / 2;
+        showcase.scrollTo({ left, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }
+    }
+  };
+  setIntroSlide(0, false);
+  back?.addEventListener("click", () => setIntroSlide(activeIntroIndex - 1));
+  introDots.forEach((dot) => dot.addEventListener("click", () => setIntroSlide(dot.dataset.introSlide)));
+  [...(showcase?.querySelectorAll("[data-intro-card]") || [])].forEach((card, index) => {
+    card.addEventListener("click", () => setIntroSlide(index));
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        setIntroSlide(index);
+      }
+    });
+  });
+  if (showcase && "IntersectionObserver" in window) {
+    const cardObserver = new IntersectionObserver((entries) => {
+      const mostVisible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (mostVisible) setIntroSlide([...showcase.children].indexOf(mostVisible.target), false);
+    }, { root: showcase, threshold: [0.5, 0.65, 0.8] });
+    [...showcase.children].forEach((card) => cardObserver.observe(card));
+  }
   const animateIntro = () => {
     if (!intro || intro.hidden) return;
-    const first = headline?.firstChild;
-    const second = headline?.querySelector("span");
-    if (!headline || !first || first.nodeType !== Node.TEXT_NODE || !second) { intro.classList.add("intro-animate"); return; }
-    const firstText = "Create. Refine.";
-    const secondText = "Launch.";
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { first.textContent = firstText; second.textContent = secondText; intro.classList.add("intro-animate"); return; }
-    first.textContent = ""; second.textContent = "";
-    const chars = [...firstText, ...secondText];
-    let index = 0;
-    const typeNext = () => {
-      if (!intro.isConnected || intro.hidden) return;
-      if (index < chars.length) {
-        if (index < firstText.length) first.textContent += chars[index];
-        else second.textContent += chars[index];
-        index += 1;
-        window.setTimeout(typeNext, 55);
-      } else intro.classList.add("intro-animate");
-    };
-    typeNext();
+    intro.classList.add("intro-animate");
   };
 
   // Dismiss synchronously. Never gate the primary action on app-ready events,
   // font promises, artificial progress timers, or orientation/resize state.
   let introClosed = false;
+  let lastTouchIntroAction = 0;
   const closeIntro = (event) => {
     if (event) { event.preventDefault(); event.stopPropagation(); }
     if (!intro || intro.hidden || introClosed) return;
@@ -71,7 +135,7 @@
       intro.style.removeProperty("display");
       intro.removeAttribute("aria-hidden");
       document.body.classList.add("intro-open");
-      (start || skip)?.focus({ preventScroll: true });
+      intro.focus({ preventScroll: true });
       animateIntro();
     } else {
       intro.hidden = true;
@@ -85,18 +149,30 @@
     [start, skip].forEach((button) => {
       if (!button) return;
       // Keep the native click path for mouse, keyboard and assistive technology.
-      button.addEventListener("click", closeIntro);
+      button.addEventListener("click", button === start ? (event) => {
+        if (Date.now() - lastTouchIntroAction < 650) return;
+        if (activeIntroIndex < introDots.length - 1) {
+          event.preventDefault(); event.stopPropagation();
+          setIntroSlide(activeIntroIndex + 1);
+          return;
+        }
+        closeIntro(event);
+      } : closeIntro);
       // Modern Android Chrome dispatches PointerEvents. Older embedded browsers
       // may only dispatch TouchEvents, so provide a touchend fallback there.
       if ("PointerEvent" in window) {
         button.addEventListener("pointerup", (event) => {
           if (event.pointerType !== "touch" || !event.isPrimary) return;
-          closeIntro(event);
+          lastTouchIntroAction = Date.now();
+          if (button === start && activeIntroIndex < introDots.length - 1) { event.preventDefault(); setIntroSlide(activeIntroIndex + 1); }
+          else closeIntro(event);
         }, { passive: false });
       } else {
         button.addEventListener("touchend", (event) => {
           if (event.changedTouches?.length !== 1) return;
-          closeIntro(event);
+          lastTouchIntroAction = Date.now();
+          if (button === start && activeIntroIndex < introDots.length - 1) { event.preventDefault(); setIntroSlide(activeIntroIndex + 1); }
+          else closeIntro(event);
         }, { passive: false });
       }
     });
@@ -110,46 +186,57 @@
 
   // Native PWA installation where supported; otherwise explain the browser menu.
   const isStandalone = () => window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  // Android WebView/packaged APKs must not show a redundant browser PWA install CTA.
+  const isInstalledAndroidWrapper = () => {
+    const ua = String(navigator.userAgent || "");
+    const android = /android/i.test(ua);
+    const webView = /;\s*wv\)|\bwv\b|edsizer-native/i.test(ua) || String(document.referrer || "").startsWith("android-app://");
+    return isStandalone() || (android && webView);
+  };
   let installPrompt = null;
-  let installButton = null;
-  const makeInstallButton = () => {
-    if (installButton || isStandalone()) return;
-    installButton = document.createElement("button");
-    installButton.type = "button";
-    installButton.className = "edsizer-install-cta";
-    installButton.textContent = "Install Edsizer";
-    installButton.setAttribute("aria-label", "Install Edsizer as an app");
-    installButton.addEventListener("click", async () => {
-      if (!installPrompt) {
-        const ua = navigator.userAgent || "";
-        const instructions = /iphone|ipad|ipod/i.test(ua)
-          ? "In Safari, tap Share, then Add to Home Screen."
-          : "Open your browser menu (⋮ or Share) and choose Install app or Add to Home screen. If the option is absent, make sure you are visiting the HTTPS site and it has finished loading.";
-        window.alert(instructions);
-        return;
-      }
+  let installPromptCard = null;
+  const showInstallPrompt = () => {
+    if (installPromptCard || !installPrompt || isInstalledAndroidWrapper()) return;
+    installPromptCard = document.createElement("aside");
+    installPromptCard.className = "edsizer-install-prompt";
+    installPromptCard.setAttribute("role", "dialog");
+    installPromptCard.setAttribute("aria-label", "Download Edsizer");
+    const copy = document.createElement("div");
+    copy.innerHTML = "<strong>Take Edsizer with you</strong><span>Open your creative studio from your home screen.</span>";
+    const download = document.createElement("button");
+    download.type = "button";
+    download.className = "edsizer-install-download";
+    download.textContent = "Download";
+    download.addEventListener("click", async () => {
       const promptEvent = installPrompt;
+      if (!promptEvent) return;
       installPrompt = null;
       try {
         await promptEvent.prompt();
-        const choice = await promptEvent.userChoice;
-        if (choice?.outcome === "accepted") installButton?.remove();
+        await promptEvent.userChoice;
+        installPromptCard?.remove();
+        installPromptCard = null;
       } catch (error) { console.warn("PWA install prompt could not be shown:", error); }
     });
-    document.body.append(installButton);
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = "edsizer-install-dismiss";
+    dismiss.textContent = "×";
+    dismiss.setAttribute("aria-label", "Dismiss download prompt");
+    dismiss.addEventListener("click", () => { installPromptCard?.remove(); installPromptCard = null; });
+    installPromptCard.append(copy, download, dismiss);
+    document.body.append(installPromptCard);
   };
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     installPrompt = event;
-    makeInstallButton();
-    if (installButton) installButton.textContent = "Install Edsizer";
+    window.setTimeout(showInstallPrompt, 1400);
   });
   window.addEventListener("appinstalled", () => {
     installPrompt = null;
-    installButton?.remove();
-    installButton = null;
+    installPromptCard?.remove();
+    installPromptCard = null;
   });
-  window.addEventListener("load", () => { if (!isStandalone()) makeInstallButton(); }, { once: true });
 
   if ("serviceWorker" in navigator) {
     const hadController = Boolean(navigator.serviceWorker.controller);
