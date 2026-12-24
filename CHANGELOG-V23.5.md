@@ -1,1 +1,0 @@
-## V23.5.1 — Free plan comparison refresh\n\n- Reworked Premium Studio into responsive Basic vs Premium comparison.\n- All plans currently free; no active billing.\n- Updated service-worker cache namespace.\n
