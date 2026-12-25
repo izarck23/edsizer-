@@ -26,29 +26,37 @@
     const image = dialog.querySelector('img'); image.src = project.preview; image.alt = `Preview of ${project.name}`;
     if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open','');
   };
-  const openProject = async project => {
-    if (project.projectType === 'store' || project.projectType === 'icon') {
-      window.dispatchEvent(new CustomEvent('edsizer:open-project', { detail: project }));
-      openWorkspace(project.projectType === 'store' ? 'store' : 'icons'); return;
-    }
-    try {
-      const request = indexedDB.open('edsizer-studio', 2);
-      request.onsuccess = () => {
-        const db = request.result;
-        if (!db.objectStoreNames.contains('workspace')) { db.close(); return; }
-        const tx = db.transaction('workspace', 'readwrite');
-        tx.objectStore('workspace').put(project, 'current');
-        tx.oncomplete = () => { db.close(); openWorkspace('editor'); window.setTimeout(() => document.getElementById('restore-local')?.click(), 180); };
-        tx.onerror = () => db.close();
-      };
-    } catch (error) { console.warn('Could not open saved project:', error); }
+  const openProject = project => {
+    // Navigate first so unsaved-work confirmation can cancel without changing the project.
+    const workspace = project.projectType === 'store' ? 'store' : project.projectType === 'icon' ? 'icons' : 'editor';
+    openWorkspace(workspace);
+    if (document.body.dataset.workspace !== workspace) return;
+    window.dispatchEvent(new CustomEvent('edsizer:open-project', { detail: project }));
   };
+  const clearButton = document.getElementById('home-clear-recent');
+  const historyKey = 'edsizer-hidden-recent-v1';
+  const readHidden = () => {
+    try { return JSON.parse(localStorage.getItem(historyKey) || '{}') || {}; }
+    catch (_) { return {}; }
+  };
+  const recordKey = project => String(project.id);
+  const recordVersion = project => project.stamp?.toISOString() || 'legacy';
+  let visibleProjects = [];
+  clearButton?.addEventListener('click', () => {
+    if (!visibleProjects.length || !confirm('Clear the recent list? Saved projects will not be deleted.')) return;
+    try {
+      const hidden = readHidden();
+      visibleProjects.forEach(project => { hidden[recordKey(project)] = recordVersion(project); });
+      localStorage.setItem(historyKey, JSON.stringify(hidden));
+      refresh();
+    } catch (_) { alert('Recent history could not be cleared in this browser.'); }
+  });
   const makeCard = project => {
     const card = document.createElement('article'); card.className = 'home-saved-project';
-    const preview = document.createElement('button'); preview.type = 'button'; preview.className = 'home-project-preview'; preview.setAttribute('aria-label', `Preview ${project.name}`);
+    const preview = document.createElement('button'); preview.type = 'button'; preview.className = 'home-project-preview'; preview.setAttribute('aria-label', `Open ${project.name}`);
     if (project.preview) { const image = document.createElement('img'); image.src = project.preview; image.alt = ''; image.loading = 'lazy'; preview.append(image); }
     else { const mark = document.createElement('span'); mark.className = 'home-project-fallback'; mark.textContent = project.projectType === 'store' ? '▣' : project.projectType === 'icon' ? '◈' : '✦'; preview.append(mark); }
-    preview.addEventListener('click', () => openPreview(project));
+    preview.addEventListener('click', () => openProject(project));
     const info = document.createElement('div'); info.className = 'home-saved-project-info';
     const title = document.createElement('strong'); title.textContent = project.name;
     const meta = document.createElement('small'); meta.textContent = `${project.kind}${project.stamp ? ` · ${project.stamp.toLocaleDateString()}` : ''}`;
@@ -91,13 +99,16 @@
           saved.push({ ...value, id, projectType: type, kind: type === 'store' ? 'Store Studio' : type === 'icon' ? 'Icon Studio' : 'Image Editor', name: String(value.name || value.filename || (type === 'store' ? 'Store screenshot set' : 'Image project')).replace(/\.[^.]+$/, '').trim(), stamp: parsed && !Number.isNaN(parsed.getTime()) ? parsed : null, preview });
         }
         saved.sort((a,b) => (b.stamp?.getTime() || 0) - (a.stamp?.getTime() || 0));
+        const hidden = readHidden();
+        visibleProjects = saved.filter(project => hidden[recordKey(project)] !== recordVersion(project));
+        if (clearButton) clearButton.hidden = !visibleProjects.length;
         list.replaceChildren();
-        if (!saved.length) {
+        if (!visibleProjects.length) {
           const empty = document.createElement('div'); empty.className = 'home-project-empty';
           empty.innerHTML = '<span class="home-empty-icon">▱</span><div><strong>Your next great project starts here.</strong><p>Saved and autosaved work will appear here as preview cards.</p></div><button type="button" data-go="store">Create your first project →</button>';
           list.append(empty); return;
         }
-        saved.slice(0,12).forEach(project => list.append(makeCard(project)));
+        visibleProjects.slice(0,12).forEach(project => list.append(makeCard(project)));
       };
       tx.onerror = () => db.close();
     };

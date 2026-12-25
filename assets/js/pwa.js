@@ -52,9 +52,9 @@
   const introCopy = [
     ["Design visuals that stand out", "Create editable templates and polished campaign graphics for every channel."],
     ["Refine every detail, beautifully.", "Crop, adjust, and polish your images with precise controls and reusable brand colors."],
-    ["Every platform size, together.", "Resize one design for app stores, social channels, and the web—then export clean, optimized files."],
     ["Make your app listing stand out.", "Build a complete screenshot story with live previews, editable layouts, device frames, and export-ready files."],
     ["Create an icon that feels like yours.", "Design, preview, and export crisp app icons with practical platform size presets."],
+    ["Find an icon. Make it yours.", "Browse the IconPacks library, customize vector artwork, and open icons directly in Icon Studio."],
     ["Your creative work, organized.", "Save projects locally, return to your designs, and keep your creative workflow in one place."]
   ];
   const showcase = intro?.querySelector(".intro-showcase");
@@ -68,7 +68,6 @@
     if (start) start.innerHTML = safeIndex === introDots.length - 1 ? 'Start Creating <span aria-hidden="true">→</span>' : 'Continue <span aria-hidden="true">→</span>';
     [...showcase.children].forEach((card, cardIndex) => {
       card.classList.toggle("is-current", cardIndex === safeIndex);
-      card.setAttribute("aria-pressed", String(cardIndex === safeIndex));
     });
     if (back) back.disabled = safeIndex === 0;
     introDots.forEach((dot, dotIndex) => {
@@ -90,14 +89,9 @@
   introDots.forEach((dot) => dot.addEventListener("click", () => setIntroSlide(dot.dataset.introSlide)));
   [...(showcase?.querySelectorAll("[data-intro-card]") || [])].forEach((card, index) => {
     card.addEventListener("click", () => setIntroSlide(index));
-    card.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        setIntroSlide(index);
-      }
-    });
+
   });
-  if (showcase && "IntersectionObserver" in window) {
+  if (showcase && "IntersectionObserver" in window && window.matchMedia?.("(max-width: 699px)").matches) {
     const cardObserver = new IntersectionObserver((entries) => {
       const mostVisible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (mostVisible) setIntroSlide([...showcase.children].indexOf(mostVisible.target), false);
@@ -130,14 +124,31 @@
   if (intro) {
     let seen = false;
     try { seen = sessionStorage.getItem("edsizer-intro-seen-v14") === "1"; } catch (_) {}
-    if (!seen) {
-      intro.hidden = false;
-      intro.style.removeProperty("display");
-      intro.removeAttribute("aria-hidden");
-      document.body.classList.add("intro-open");
-      intro.focus({ preventScroll: true });
-      animateIntro();
+    let splashSeen = false;
+    try { splashSeen = sessionStorage.getItem("edsizer-splash-seen-v1") === "1"; } catch (_) {}
+    const splash = document.getElementById("edsizer-splash");
+    const revealIntro = () => {
+      if (!seen) {
+        intro.hidden = false;
+        intro.style.removeProperty("display");
+        intro.removeAttribute("aria-hidden");
+        document.body.classList.add("intro-open");
+        intro.focus({ preventScroll: true });
+        animateIntro();
+      }
+    };
+    if (!splashSeen && splash) {
+      splash.hidden = false;
+      const finishSplash = () => {
+        splash.classList.add("splash-exit");
+        window.setTimeout(() => { splash.hidden = true; try { sessionStorage.setItem("edsizer-splash-seen-v1", "1"); } catch (_) {} revealIntro(); }, 180);
+      };
+      window.setTimeout(finishSplash, window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 100 : 300);
     } else {
+      if (splash) splash.hidden = true;
+      revealIntro();
+    }
+    if (seen) {
       intro.hidden = true;
       intro.style.setProperty("display", "none", "important");
       intro.setAttribute("aria-hidden", "true");
